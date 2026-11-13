@@ -1,0 +1,3755 @@
+0: 
+1: 
+2: 
+3: 
+4: MỘC GIA COMMERCE
+5: Đặc tả yêu cầu phần mềm nền tảng thương mại điện tử nội thất
+6: Software Requirements Specification
+7: 
+8: 
+9: Thông tin
+10: Giá trị
+11: Phiên bản
+12: 1.0
+13: Trạng thái
+14: Bản cơ sở để xác nhận phạm vi và lập kế hoạch phát triển
+15: Mô hình
+16: B2C một nhà bán hàng, thị trường Việt Nam, web responsive và cổng quản trị
+17: Ngày phát hành
+18: 11 tháng 11 năm 2026
+19: Chủ sở hữu tài liệu
+20: Nhóm dự án Mộc Gia Commerce
+21: 
+22: Tên Mộc Gia Commerce là tên làm việc và có thể thay thế bằng thương hiệu chính thức.
+23: 
+24: Kiểm soát tài liệu
+25: Tài liệu này là nguồn yêu cầu cơ sở cho Product Owner, BA, UX, kiến trúc sư, lập trình viên, kiểm thử viên, DevOps và đội vận hành. Mọi thay đổi làm ảnh hưởng phạm vi, quy tắc nghiệp vụ, dữ liệu, tích hợp hoặc tiêu chí nghiệm thu phải đi qua quy trình kiểm soát thay đổi ở Chương 13.
+26: Lịch sử phiên bản
+27: Phiên bản
+28: Ngày
+29: Nội dung
+30: Trạng thái
+31: 0.1
+32: 11/11/2026
+33: Khung phạm vi, nghiệp vụ và kiến trúc khái niệm
+34: Hợp nhất vào 1.0
+35: 1.0
+36: 11/11/2026
+37: Bản SRS đầy đủ để review và baseline
+38: Chờ phê duyệt
+39: 
+40: Phê duyệt
+41: Vai trò
+42: Trách nhiệm phê duyệt
+43: Kết quả
+44: Ngày
+45: Sponsor
+46: Mục tiêu, ngân sách và phạm vi kinh doanh
+47: Chưa phê duyệt
+48: 
+49: Product Owner
+50: Ưu tiên backlog và tiêu chí nghiệm thu
+51: Chưa phê duyệt
+52: 
+53: Business Owner
+54: Quy trình bán hàng, giao lắp và hậu mãi
+55: Chưa phê duyệt
+56: 
+57: Solution Architect
+58: Kiến trúc, tích hợp và ràng buộc kỹ thuật
+59: Chưa phê duyệt
+60: 
+61: QA Lead
+62: Khả năng kiểm thử và chiến lược chất lượng
+63: Chưa phê duyệt
+64: 
+65: 
+66: Quy ước yêu cầu
+67: Tiền tố
+68: Loại yêu cầu
+69: Ví dụ
+70: OBJ
+71: Mục tiêu kinh doanh
+72: OBJ-03 giảm đơn cần can thiệp thủ công
+73: FR
+74: Yêu cầu chức năng
+75: FR-CHK-07 khóa giá và tồn trước thanh toán
+76: BR
+77: Quy tắc nghiệp vụ
+78: BR-INV-04 tồn khả dụng không được âm
+79: NFR
+80: Yêu cầu phi chức năng
+81: NFR-PERF-02 p95 API đọc dưới 500 ms
+82: UC
+83: Use case
+84: UC-05 đặt hàng và thanh toán
+85: TS
+86: Kịch bản kiểm thử
+87: TS-PAY-03 webhook gửi lặp
+88: 
+89: Mỗi yêu cầu dùng động từ bắt buộc “phải”, có mã duy nhất, có thể kiểm thử và được phân loại MoSCoW: Must là bắt buộc cho phiên bản đầu; Should có giá trị cao nhưng có thể trì hoãn ngắn; Could là tối ưu; Won't là ngoài phạm vi baseline.
+90: Mục lục
+91: Nội dung
+92: Trang
+93: Tóm tắt điều hành
+94: 4
+95: 1 Giới thiệu
+96: 5
+97: 2 Phân tích kinh doanh
+98: 6
+99: 3 Quy trình nghiệp vụ mục tiêu
+100: 9
+101: 4 Quy tắc nghiệp vụ và phân quyền
+102: 12
+103: 5 Tổng quan hệ thống
+104: 16
+105: 6 Yêu cầu chức năng
+106: 18
+107: 7 Đặc tả use case trọng yếu
+108: 28
+109: 8 Yêu cầu dữ liệu
+110: 37
+111: 9 Giao diện ngoài và API
+112: 41
+113: 10 Yêu cầu phi chức năng
+114: 43
+115: 11 Yêu cầu giao diện và trải nghiệm
+116: 49
+117: 12 Quy trình phát triển và quản trị dự án
+118: 54
+119: 13 Chiến lược kiểm thử và nghiệm thu
+120: 58
+121: 14 Kế hoạch triển khai tham chiếu
+122: 61
+123: 15 Truy vết yêu cầu
+124: 63
+125: Phụ lục A Danh sách quyết định cần chốt
+126: 64
+127: Phụ lục B Mẫu decision log
+128: 66
+129: Phụ lục C Checklist sẵn sàng go live
+130: 67
+131: Phụ lục D Nguồn tham chiếu
+132: 68
+133: Phụ lục E Tiêu chí chất lượng của một yêu cầu
+134: 69
+135: 
+136: Các heading dùng đúng cấp Word để có thể tạo lại mục lục tự động khi nội dung được chỉnh sửa.
+137: 
+138: Tóm tắt điều hành
+139: Bản SRS đề xuất một nền tảng thương mại điện tử nội thất B2C một nhà bán hàng, trong đó trải nghiệm mua hàng và vận hành được thiết kế chung quanh năm điểm khó của ngành: sản phẩm nhiều biến thể, giá trị đơn cao, giao hàng cồng kềnh, nhu cầu lắp đặt và quy trình hậu mãi kéo dài. Giải pháp gồm storefront responsive cho khách hàng và admin portal cho danh mục, tồn kho, đơn hàng, thanh toán, giao lắp, đổi trả, nội dung và báo cáo.
+140: Kết luận thiết kế chính là tách rõ trạng thái đơn hàng, thanh toán, giao vận, lắp đặt và hoàn tiền; sử dụng SKU làm đơn vị giá và tồn; chụp snapshot dữ liệu tại thời điểm đặt hàng; dự trữ tồn có thời hạn; xử lý webhook theo nguyên tắc idempotent; và duy trì nhật ký kiểm toán cho mọi thao tác nhạy cảm. Những quyết định này giảm bán vượt tồn, sai lệch đối soát và tranh chấp hậu mãi.
+141: Phạm vi phiên bản đầu
+142: Tìm kiếm và duyệt sản phẩm theo phòng, loại, phong cách, vật liệu, màu, kích thước, mức giá và trạng thái sẵn hàng.
+143: Trang chi tiết sản phẩm có biến thể SKU, hình ảnh, kích thước, vật liệu, bảo hành, tồn/lead time và ước tính giao lắp theo địa chỉ.
+144: Giỏ hàng, voucher, tính phí giao lắp, checkout, COD, chuyển khoản/QR, ví hoặc thẻ qua cổng thanh toán.
+145: Quản lý đơn, phân bổ kho hoặc hàng đặt làm, giao hàng, lịch lắp đặt, đổi trả, hoàn tiền và bảo hành.
+146: Admin portal có RBAC, quản lý catalog, giá, tồn, khuyến mại, nội dung, CSKH, đối soát, báo cáo và audit log.
+147: Các nền tảng chất lượng gồm bảo mật, quyền riêng tư, khả năng truy cập, SEO, quan sát hệ thống, sao lưu và khôi phục.
+148: Sáu giả định baseline và tác động khi thay đổi được tập hợp tại Phụ lục A để Product Owner chuyển thành quyết định có người phê duyệt trước khi đóng gói release.
+149: 
+150: 1 Giới thiệu
+151: 1.1 Mục đích
+152: Tài liệu xác định đầy đủ yêu cầu nghiệp vụ, yêu cầu người dùng, yêu cầu chức năng, dữ liệu, giao diện, chất lượng, bảo mật, nghiệm thu và quy trình phát triển cho Mộc Gia Commerce. Đây là baseline để ước lượng, thiết kế, phát triển, kiểm thử, UAT, triển khai và quản lý thay đổi.
+153: 1.2 Đối tượng đọc
+154: Đối tượng
+155: Nội dung cần sử dụng
+156: Sponsor và Business Owner
+157: Mục tiêu, phạm vi, KPI, chính sách và rủi ro kinh doanh.
+158: Product Owner và BA
+159: Backlog, use case, quy tắc nghiệp vụ, truy vết và change control.
+160: UX/UI
+161: Persona, journey, luồng, nội dung bắt buộc và wireframe tham chiếu.
+162: Kỹ thuật
+163: Ranh giới module, dữ liệu, API, tích hợp, trạng thái và NFR.
+164: QA và người dùng UAT
+165: Tiêu chí nghiệm thu, test scenario, dữ liệu kiểm thử và exit criteria.
+166: Vận hành và CSKH
+167: SLA, hàng đợi công việc, xử lý ngoại lệ, báo cáo và audit.
+168: 
+169: 1.3 Phạm vi sản phẩm
+170: Sản phẩm bao gồm hai ứng dụng web dùng chung backend: storefront cho khách hàng và admin portal cho nhân viên. Backend quản lý tài khoản, catalog, SKU, giá, tồn, giỏ, checkout, đơn, thanh toán, fulfillment, giao lắp, hậu mãi, nội dung và báo cáo; đồng thời tích hợp đối tác thanh toán, vận chuyển và nhắn tin.
+171: 
+172: Hình 1 Bối cảnh hệ thống và các tích hợp chính
+173: 1.4 Ngoài phạm vi baseline
+174: Marketplace nhiều nhà bán, chia hoa hồng và thanh toán cho nhà bán.
+175: Ứng dụng di động native; storefront responsive phải đủ dùng trên điện thoại.
+176: Thiết kế nội thất theo dự án, CAD/BIM, cấu hình 3D hoặc AR đặt đồ trong phòng.
+177: Quản trị sản xuất/MRP đầy đủ; baseline chỉ theo dõi lead time và trạng thái hàng đặt làm.
+178: Chương trình điểm thành viên phức tạp, affiliate và subscription.
+179: Mở rộng quốc tế, đa tiền tệ, đa thuế và đa ngôn ngữ.
+180: 1.5 Tài liệu tham chiếu và phương pháp
+181: Cấu trúc yêu cầu tham chiếu ISO/IEC/IEEE 29148; nhóm chất lượng tham chiếu ISO/IEC 25010:2023; bảo mật tham chiếu OWASP ASVS 5.0.0; khả năng truy cập đặt mục tiêu WCAG 2.2 AA. Các điều khoản thương mại điện tử, bảo vệ dữ liệu cá nhân và quyền lợi người tiêu dùng được chuyển thành yêu cầu hệ thống ở mức hỗ trợ tuân thủ, nhưng phải được pháp chế xác nhận trước go-live.
+182: 1.6 Thuật ngữ chính
+183: Thuật ngữ
+184: Định nghĩa sử dụng trong tài liệu
+185: SKU
+186: Đơn vị bán cụ thể của sản phẩm theo tổ hợp vật liệu, màu, kích thước hoặc cấu hình.
+187: SPU/Product
+188: Sản phẩm cha dùng mô tả chung và nhóm nhiều SKU.
+189: ATP
+190: Available to Promise; tồn có thể bán = tồn thực tế trừ tồn đã giữ và tồn không khả dụng.
+191: Lead time
+192: Thời gian dự kiến từ xác nhận đơn đến sẵn sàng giao, đặc biệt cho hàng đặt làm.
+193: OMS
+194: Order Management System; năng lực quản lý vòng đời đơn hàng.
+195: Fulfillment
+196: Phân bổ, soạn, đóng gói, bàn giao, giao và lắp đặt.
+197: Idempotency
+198: Cùng một yêu cầu hoặc sự kiện xử lý lặp không tạo tác động nghiệp vụ trùng.
+199: Webhook
+200: Thông báo máy tới máy từ đối tác về giao dịch hoặc vận đơn.
+201: RBAC
+202: Phân quyền theo vai trò, kết hợp phạm vi kho hoặc đơn vị nếu cần.
+203: RTO/RPO
+204: Mục tiêu thời gian khôi phục và mức mất dữ liệu tối đa chấp nhận được.
+205: SLA
+206: Cam kết thời gian phản hồi hoặc hoàn thành một công việc.
+207: UAT
+208: Kiểm thử chấp nhận người dùng dựa trên quy trình nghiệp vụ thực tế.
+209: 
+210: 2 Phân tích kinh doanh
+211: 2.1 Tuyên bố vấn đề
+212: Mua nội thất online có ma sát cao hơn hàng tiêu dùng thông thường vì khách khó hình dung kích thước và vật liệu, phí giao lắp phụ thuộc địa chỉ, sản phẩm có thể vừa sẵn kho vừa đặt làm, và đổi trả tốn chi phí lớn. Về vận hành, nếu website không tách SKU, tồn giữ, tiến độ giao lắp và hoàn tiền, đội ngũ phải xử lý bằng tin nhắn hoặc bảng tính, làm tăng sai giá, vượt tồn, giao trễ và tranh chấp.
+213: 2.2 Cơ hội và giá trị kỳ vọng
+214: Mã
+215: Mục tiêu
+216: Chỉ số đề xuất
+217: Cách đo
+218: OBJ-01
+219: Tăng chuyển đổi từ xem sản phẩm đến đặt hàng.
+220: Conversion rate và add-to-cart rate tăng theo baseline.
+221: Funnel analytics theo phiên và nguồn truy cập.
+222: OBJ-02
+223: Giảm bỏ checkout do phí và lịch giao không rõ.
+224: Tỷ lệ rời bước giao lắp giảm; ≥95% báo phí tự động trong vùng chuẩn.
+225: Sự kiện checkout và log quote.
+226: OBJ-03
+227: Giảm thao tác thủ công và lỗi đơn.
+228: ≥90% đơn chuẩn đi thẳng từ thanh toán đến hàng đợi fulfillment.
+229: Tỷ lệ manual hold và reason code.
+230: OBJ-04
+231: Kiểm soát tồn và cam kết giao.
+232: Không phát sinh ATP âm; tỷ lệ hủy do hết hàng <0,5%.
+233: Inventory ledger và lý do hủy.
+234: OBJ-05
+235: Minh bạch hậu mãi.
+236: 100% yêu cầu đổi trả/bảo hành có SLA và audit trail.
+237: Báo cáo case aging.
+238: OBJ-06
+239: Tạo nền dữ liệu cho tối ưu kinh doanh.
+240: Dashboard doanh thu, biên, tồn và fulfillment dùng cùng định nghĩa.
+241: Data reconciliation và catalog chỉ số.
+242: 
+243: Giá trị KPI cụ thể phải được chốt sau khi đo baseline tối thiểu bốn tuần hoặc nhập số liệu lịch sử; SRS quy định cơ chế đo và không tự đặt cam kết doanh thu.
+244: 2.3 Phân tích bên liên quan
+245: Bên liên quan
+246: Mối quan tâm
+247: Quyền quyết định
+248: Cách tham gia
+249: Sponsor
+250: ROI, thời gian, rủi ro
+251: Phạm vi và ngân sách
+252: Steering mỗi 2 tuần; phê duyệt gate
+253: Product Owner
+254: Giá trị và thứ tự ưu tiên
+255: Backlog và acceptance
+256: Daily clarification; sprint review
+257: Kinh doanh
+258: Giá, khuyến mại, conversion
+259: Chính sách bán
+260: Workshop catalog/checkout
+261: Kho và fulfillment
+262: Tồn, soạn, giao lắp
+263: Quy trình kho
+264: Shadowing và UAT tại kho
+265: CSKH
+266: Tra cứu, SLA, khiếu nại
+267: Quy trình case
+268: Workshop ngoại lệ; UAT
+269: Tài chính
+270: Thanh toán, refund, đối soát
+271: Kiểm soát tài chính
+272: Reconciliation design; sign-off
+273: Marketing và nội dung
+274: SEO, CMS, chiến dịch
+275: Nội dung và promo
+276: Prototype review; content migration
+277: Kỹ thuật và bảo mật
+278: Khả thi, chất lượng, vận hành
+279: Giải pháp kỹ thuật
+280: Architecture review; threat model
+281: Khách hàng
+282: Tin cậy, rõ giá, giao đúng
+283: Phản hồi trải nghiệm
+284: Phỏng vấn, usability test, beta
+285: Đối tác
+286: Hợp đồng API và SLA
+287: Khả năng tích hợp
+288: Sandbox test; readiness review
+289: 
+290: 2.4 Persona và nhu cầu
+291: Persona
+292: Bối cảnh
+293: Mục tiêu
+294: Nỗi đau cần giải quyết
+295: Lan, khách mua căn hộ
+296: Dùng điện thoại, đo phòng tại nhà
+297: Chọn đúng kích thước, biết tổng chi phí
+298: Không chắc màu/kích thước; phí giao xuất hiện muộn
+299: Minh, khách mua giá trị cao
+300: So sánh nhiều mẫu, cần tư vấn
+301: Thông tin vật liệu và bảo hành đáng tin
+302: Sợ ảnh khác thực tế; khó theo dõi giao lắp
+303: Hà, nhân viên CSKH
+304: Xử lý nhiều kênh
+305: Xem một timeline đầy đủ
+306: Dữ liệu đơn, thanh toán, vận đơn rời rạc
+307: Dũng, quản lý kho
+308: Tồn theo SKU và nhiều kho
+309: Soạn đúng, không vượt tồn
+310: Giữ hàng thủ công, chênh tồn không có lý do
+311: Trang, marketing
+312: Chạy chiến dịch theo mùa
+313: Tự quản nội dung và voucher
+314: Phụ thuộc developer; khó biết promo nào hiệu quả
+315: Nam, tài chính
+316: Đối soát hàng ngày
+317: Giao dịch và refund khớp sổ
+318: Webhook lặp, lệch số tiền, thiếu tham chiếu
+319: 
+320: 2.5 Customer journey mục tiêu
+321: Giai đoạn
+322: Việc khách làm
+323: Điểm chạm
+324: Yêu cầu trải nghiệm
+325: Chỉ số
+326: Khám phá
+327: Tìm ý tưởng theo phòng/phong cách
+328: SEO, homepage, category
+329: Ảnh rõ, facet đúng, tải nhanh
+330: CTR, search success
+331: Đánh giá
+332: Xem kích thước, vật liệu, review
+333: PDP, Q&A, tư vấn
+334: Thông tin đủ và có bằng chứng
+335: PDP engagement
+336: Cân nhắc
+337: Chọn biến thể, kiểm tra giao lắp
+338: PDP, wishlist, cart
+339: Không chọn tổ hợp không tồn tại
+340: Add-to-cart
+341: Mua
+342: Nhập địa chỉ, voucher, thanh toán
+343: Checkout, payment
+344: Tổng tiền minh bạch; không nhập lặp
+345: Checkout completion
+346: Chờ nhận
+347: Theo dõi, đổi lịch
+348: Order tracking, notification
+349: Timeline đáng tin, chủ động báo trễ
+350: On-time delivery
+351: Hậu mãi
+352: Đánh giá, đổi trả, bảo hành
+353: Account, case portal
+354: SLA rõ, tải được bằng chứng
+355: CSAT, case aging
+356: 
+357: 2.6 Phạm vi theo năng lực
+358: Năng lực
+359: MVP Must
+360: Sau MVP
+361: Catalog
+362: Danh mục, SKU, thuộc tính, media, giá, tồn/lead time
+363: Bộ sưu tập động, bundle nâng cao, 3D/AR
+364: Discovery
+365: SEO, search, autocomplete, filter, sort
+366: Cá nhân hóa và semantic search
+367: Commerce
+368: Cart, voucher, checkout, payment, order
+369: Trả góp, B2B quotation, loyalty
+370: Fulfillment
+371: Phân bổ, pick/pack, shipment, giao lắp
+372: Tối ưu tuyến, app tài xế/lắp đặt
+373: After sales
+374: Hủy, đổi trả, refund, bảo hành
+375: Self-service đổi lịch và chatbot trợ lý
+376: Operations
+377: Admin, RBAC, CMS, report, audit
+378: Workflow builder và data warehouse nâng cao
+379: 
+380: 3 Quy trình nghiệp vụ mục tiêu
+381: Quy trình mục tiêu ưu tiên straight-through processing cho đơn chuẩn, nhưng mọi bước đều có đường xử lý ngoại lệ. Hệ thống phải hiển thị cùng một timeline cho khách và nhân viên, trong khi vẫn giữ các trạng thái chuyên môn tách biệt để đối soát chính xác.
+382: 
+383: Hình 2 Luồng checkout đến hoàn tất đơn
+384: 3.1 Khám phá và lựa chọn sản phẩm
+385: Khách vào từ trang chủ, SEO, chiến dịch hoặc link sản phẩm; hệ thống ghi nhận nguồn truy cập theo chính sách consent.
+386: Khách tìm kiếm hoặc duyệt taxonomy; filter chỉ hiển thị giá trị còn kết quả và cập nhật số lượng kết quả.
+387: PDP trình bày sản phẩm cha; khi chọn thuộc tính, hệ thống resolve đúng SKU, giá, media, tồn hoặc lead time.
+388: Khách nhập mã bưu chính/địa chỉ để nhận ước tính giao lắp; quote chỉ là dự kiến đến khi checkout xác nhận.
+389: Nếu tổ hợp biến thể không tồn tại, UI vô hiệu hóa và gợi ý tổ hợp hợp lệ; không được tạo SKU giả.
+390: 3.2 Giỏ hàng và checkout
+391: Giỏ khách vãng lai lưu bằng định danh an toàn; khi đăng nhập, hệ thống hợp nhất có kiểm soát và không cộng trùng ngoài ý muốn.
+392: Mỗi lần mở cart/checkout, hệ thống re-price và re-validate SKU, số lượng, promo, vùng giao, năng lực lắp đặt và điều kiện COD.
+393: Khi khách xác nhận đặt hàng, backend thực hiện giao dịch nguyên tử: kiểm tra lại, tạo order snapshot, tạo reservation và trả order number.
+394: Thanh toán online được xác nhận bằng webhook đã xác thực; redirect của trình duyệt chỉ dùng hiển thị trạng thái chờ, không phải nguồn sự thật.
+395: Nếu thanh toán không hoàn tất trong thời gian cấu hình, reservation hết hạn và đơn chuyển trạng thái phù hợp; khách có thể thử lại theo chính sách.
+396: 3.3 Phân bổ, giao hàng và lắp đặt
+397: OMS tách dòng hàng theo nguồn fulfillment: kho sẵn, chuyển kho hoặc đặt làm. Một đơn có thể có nhiều shipment nhưng tổng tiền không thay đổi ngoài nghiệp vụ được kiểm soát.
+398: Kho nhận pick list theo SLA, quét SKU/serial nếu áp dụng, ghi nhận thiếu/hỏng và không được tự thay sản phẩm.
+399: Đối tác vận chuyển nhận thông tin tối thiểu cần thiết; mã vận đơn và trạng thái được đồng bộ bằng webhook hoặc polling có kiểm soát.
+400: Lịch lắp đặt gắn với shipment/đơn, có khung giờ và năng lực; đổi lịch lưu lý do, người thực hiện và thông báo khách.
+401: Đơn chỉ hoàn tất khi điều kiện giao và lắp đạt; nếu không cần lắp, giao thành công đủ điều kiện chuyển completed sau thời gian cấu hình.
+402: 3.4 Đổi trả, hoàn tiền và bảo hành
+403: 
+404: Hình 3 Quy trình đổi trả và hoàn tiền
+405: Khách chọn đúng order item, số lượng, lý do, giải pháp mong muốn và tải ảnh/video bằng chứng.
+406: Hệ thống đánh giá điều kiện tự động nhưng quyết định cuối cho case ngoại lệ thuộc vai trò được ủy quyền.
+407: Mọi phương án đổi, trả, sửa, bù tiền hoặc từ chối phải có reason code và nội dung giải thích cho khách.
+408: Refund chỉ được tạo sau phê duyệt và theo số tiền không vượt phần đã thu; ưu tiên trả về nguồn thanh toán gốc khi đối tác hỗ trợ.
+409: Kho kiểm tra hàng trả và cập nhật disposition: bán lại, tân trang, hỏng hoặc loại bỏ; mỗi disposition tạo bút toán tồn tương ứng.
+410: 3.5 Quản lý catalog, giá và khuyến mại
+411: Catalog team tạo product, thuộc tính và SKU ở trạng thái draft; chỉ publish khi vượt qua validation bắt buộc.
+412: Giá có hiệu lực theo thời gian và không ghi đè lịch sử; order item luôn lưu price snapshot và discount allocation.
+413: Promotion engine đánh giá điều kiện theo thứ tự xác định, có stacking rule, usage limit, customer eligibility và budget guard.
+414: Thay đổi có phạm vi lớn phải có preview số SKU bị ảnh hưởng, maker-checker nếu rủi ro cao và khả năng rollback.
+415: 3.6 Quản lý tồn kho
+416: Nguồn sự thật tồn là inventory ledger; số tổng hợp on-hand, reserved và available được tái tạo từ giao dịch hoặc đối soát định kỳ.
+417: Mọi điều chỉnh tồn cần reason code; điều chỉnh vượt ngưỡng phải có người duyệt khác người tạo.
+418: Reservation liên kết order/cart, có expires_at và job giải phóng an toàn; giải phóng lặp không làm tăng tồn hai lần.
+419: Đồng thời nhiều khách mua SKU cuối phải dùng khóa/optimistic version hoặc giao dịch tương đương để bảo đảm ATP không âm.
+420: 3.7 Trạng thái vòng đời
+421: 
+422: Hình 4 Trạng thái cấp cao của đơn hàng
+423: Hình 4 là trạng thái hiển thị cấp cao. Thiết kế dữ liệu phải lưu riêng order_status, payment_status, fulfillment_status, installation_status, return_status và refund_status; không dùng một cột trạng thái duy nhất để suy diễn toàn bộ quy trình.
+424: 4 Quy tắc nghiệp vụ và phân quyền
+425: 4.1 Quy tắc nghiệp vụ cốt lõi
+426: Mã
+427: Quy tắc
+428: BR-CAT-01
+429: Một product phải có ít nhất một SKU hợp lệ trước khi publish.
+430: BR-CAT-02
+431: Mã SKU là duy nhất, không tái sử dụng sau khi ngừng bán.
+432: BR-CAT-03
+433: Tổ hợp thuộc tính của SKU trong cùng product không được trùng.
+434: BR-CAT-04
+435: SKU ngừng bán vẫn hiển thị trong lịch sử đơn nhưng không thể thêm mới vào cart.
+436: BR-PRC-01
+437: Giá bán có thời điểm hiệu lực; tại một thời điểm chỉ có một giá cơ sở hiệu lực cho SKU và kênh.
+438: BR-PRC-02
+439: Order item lưu giá, thuế, giảm giá, tên và thuộc tính SKU dạng snapshot.
+440: BR-PRM-01
+441: Mỗi mã voucher có thời gian, quota tổng, quota theo khách và điều kiện giỏ hàng.
+442: BR-PRM-02
+443: Quy tắc cộng dồn khuyến mại phải cấu hình rõ; mặc định không cộng dồn hai mã voucher.
+444: BR-INV-01
+445: ATP = on_hand − reserved − blocked; ATP không được nhỏ hơn 0.
+446: BR-INV-02
+447: Reservation chỉ được tạo sau re-validation và phải có thời điểm hết hạn.
+448: BR-INV-03
+449: Job hết hạn và webhook thanh toán cạnh tranh phải được tuần tự hóa để không vừa giải phóng vừa xác nhận cùng một reservation.
+450: BR-INV-04
+451: Điều chỉnh tồn phải lưu before, delta, after, reason, người tạo, người duyệt nếu có.
+452: BR-CAR-01
+453: Cart không khóa giá; giá và điều kiện phải kiểm tra lại trước đặt hàng.
+454: BR-CHK-01
+455: Tổng tiền server tính là nguồn sự thật; client không được truyền tổng tiền có quyền quyết định.
+456: BR-CHK-02
+457: Địa chỉ giao lưu snapshot trong order để thay đổi sổ địa chỉ không sửa lịch sử.
+458: BR-SHP-01
+459: Phí giao/lắp phụ thuộc vùng, loại SKU, khối lượng/thể tích, tầng, thang máy, khung giờ và phụ phí cấu hình.
+460: BR-SHP-02
+461: Nếu không thể báo phí tự động, order phải vào trạng thái chờ xác nhận và khách thấy rõ trước khi cam kết thanh toán.
+462: BR-PAY-01
+463: Mỗi payment attempt có idempotency key và provider reference duy nhất.
+464: BR-PAY-02
+465: Chỉ webhook đã xác thực và khớp amount/currency/order mới được cập nhật trạng thái đã thanh toán.
+466: BR-PAY-03
+467: Không lưu CVV; không log PAN đầy đủ hoặc secret của đối tác.
+468: BR-ORD-01
+469: Order number thân thiện người dùng khác khóa nội bộ và không tiết lộ số lượng đơn toàn hệ thống.
+470: BR-ORD-02
+471: Không xóa cứng đơn, thanh toán, refund hoặc audit event.
+472: BR-CAN-01
+473: Khách chỉ tự hủy khi đơn chưa vượt mốc cấu hình; sau mốc phải tạo yêu cầu CSKH.
+474: BR-RET-01
+475: Cửa sổ đổi trả là cấu hình theo loại hàng/chính sách; hàng đặt làm chỉ áp dụng trường hợp được chính sách và pháp luật cho phép.
+476: BR-RET-02
+477: Tổng số lượng trả của một order item không vượt số lượng đã giao trừ phần đã trả thành công.
+478: BR-REF-01
+479: Tổng refund thành công không vượt số tiền thực thu sau điều chỉnh.
+480: BR-REF-02
+481: Refund vượt ngưỡng cấu hình cần maker-checker.
+482: BR-REV-01
+483: Chỉ khách có order item đã giao mới được gắn nhãn mua hàng xác thực.
+484: BR-REV-02
+485: Moderation không được sửa nội dung đánh giá; chỉ duyệt, ẩn hoặc yêu cầu xử lý theo reason code.
+486: BR-SEC-01
+487: Mọi thao tác giá, tồn, hoàn tiền, vai trò và cấu hình phải ghi audit log bất biến ở tầng ứng dụng.
+488: BR-PRV-01
+489: Consent marketing tách biệt điều khoản mua hàng và có thể rút lại mà không khóa tài khoản.
+490: BR-PRV-02
+491: Xóa tài khoản phải tuân thủ retention bắt buộc; dữ liệu giao dịch được hạn chế và/hoặc ẩn danh thay vì xóa sai quy định.
+492: 
+493: 4.2 Vai trò hệ thống
+494: Vai trò
+495: Quyền chính
+496: Giới hạn
+497: Guest
+498: Duyệt, tìm kiếm, cart, checkout khách nếu bật
+499: Không xem dữ liệu khách khác
+500: Customer
+501: Tài khoản, đơn, wishlist, review, yêu cầu hậu mãi
+502: Chỉ dữ liệu sở hữu
+503: Sales/CS
+504: Tìm đơn/khách, ghi chú, tạo case, hỗ trợ hủy
+505: Không tự hoàn tiền vượt quyền
+506: Catalog Editor
+507: Product, SKU, media, content
+508: Không duyệt giá nhạy cảm nếu maker-checker
+509: Marketing
+510: Banner, landing, promotion, voucher
+511: Không sửa đơn/tồn
+512: Warehouse
+513: Nhận việc, pick/pack, tồn và hàng trả
+514: Theo kho được gán
+515: Fulfillment
+516: Vận đơn, lịch giao/lắp, sự cố
+517: Không xem dữ liệu tài chính không cần thiết
+518: Finance
+519: Payment, refund, reconciliation
+520: Không sửa product/tồn
+521: Operations Manager
+522: Giám sát đơn, override có kiểm soát
+523: Mọi override có reason và audit
+524: Administrator
+525: Người dùng nội bộ, vai trò, cấu hình
+526: Không được xóa audit log
+527: Auditor
+528: Đọc báo cáo và nhật ký
+529: Read only
+530: 
+531: 
+532: 4.3 Ma trận quyền nhạy cảm
+533: Ký hiệu: C tạo hoặc đề xuất; R xem hoặc thực hiện trong phạm vi; A phê duyệt. Quyền thực tế phải được cấu hình chi tiết theo action, resource và scope, không chỉ dựa trên ẩn/hiện menu.
+534: Tác vụ
+535: CS
+536: Catalog
+537: Kho
+538: Finance
+539: Admin
+540: Ops Mgr
+541: Auditor
+542: Publish sản phẩm
+543: -
+544: C/R
+545: -
+546: -
+547: -
+548: A
+549: R
+550: Thay đổi giá
+551: -
+552: R
+553: -
+554: -
+555: -
+556: A
+557: R
+558: Điều chỉnh tồn
+559: -
+560: -
+561: C
+562: -
+563: -
+564: A
+565: R
+566: Hủy đơn
+567: C giới hạn
+568: -
+569: -
+570: -
+571: -
+572: A
+573: R
+574: Tạo refund
+575: -
+576: -
+577: -
+578: C
+579: -
+580: A
+581: R
+582: Duyệt refund lớn
+583: -
+584: -
+585: -
+586: R
+587: -
+588: A
+589: R
+590: Gán vai trò
+591: -
+592: -
+593: -
+594: -
+595: C/A
+596: -
+597: R
+598: Xem audit log
+599: R hạn chế
+600: R
+601: R
+602: R
+603: R
+604: R
+605: R
+606: 
+607: 5 Tổng quan hệ thống
+608: 5.1 Tác nhân và ca sử dụng
+609: 
+610: Hình 5 Bản đồ ca sử dụng cấp cao
+611: 5.2 Kiến trúc logic đề xuất
+612: Đối với MVP, kiến trúc modular monolith có ranh giới module rõ, hàng đợi nền và cơ sở dữ liệu giao dịch chung là lựa chọn cân bằng giữa tốc độ giao hàng và tính nhất quán. Thiết kế phải cho phép tách module có tải hoặc vòng đời độc lập sau này, nhưng không tạo microservice sớm chỉ vì mục tiêu hình thức.
+613: 
+614: Hình 6 Kiến trúc logic tham chiếu
+615: 5.3 Ranh giới module
+616: Module
+617: Trách nhiệm
+618: Không chịu trách nhiệm
+619: Identity
+620: Đăng ký, đăng nhập, session/token, MFA nội bộ, consent
+621: Giá và đơn hàng
+622: Catalog
+623: Product, SKU, taxonomy, thuộc tính, media
+624: Tồn và thanh toán
+625: Pricing & Promotion
+626: Giá hiệu lực, rule giảm, voucher, allocation
+627: Xác nhận giao dịch ngân hàng
+628: Inventory
+629: Ledger, on-hand, reservation, ATP, transfer
+630: Theo dõi vận đơn
+631: Cart & Checkout
+632: Giỏ, quote, validation, orchestration tạo đơn
+633: Nguồn sự thật payment status
+634: Order
+635: Order snapshot, state transition, timeline
+636: Xử lý dữ liệu thẻ
+637: Payment
+638: Attempt, webhook, refund, reconciliation
+639: Tính giá catalog
+640: Fulfillment
+641: Allocation, pick/pack, shipment, giao lắp
+642: Promotion
+643: After Sales
+644: Hủy, return, exchange, warranty, case SLA
+645: Quản lý nội dung marketing
+646: CMS & Search
+647: Trang nội dung, SEO, index và query
+648: Dữ liệu giao dịch gốc
+649: Notification
+650: Template, preference, gửi và delivery log
+651: Quyết định trạng thái nghiệp vụ
+652: Reporting & Audit
+653: Event, chỉ số, export, audit trail
+654: Cho phép sửa giao dịch nguồn
+655: 
+656: 5.4 Nguyên tắc dữ liệu và sự kiện
+657: Mỗi aggregate có nguồn sự thật duy nhất; dữ liệu search/report là bản chiếu và có thể tái lập.
+658: Giao dịch quan trọng ghi dữ liệu và outbox event trong cùng transaction; worker phát sự kiện lại an toàn.
+659: Consumer xử lý ít nhất một lần phải idempotent; lưu event_id hoặc business key đã xử lý.
+660: Thời gian lưu theo UTC trong backend; hiển thị theo múi giờ Asia/Ho_Chi_Minh; mọi timestamp có timezone rõ.
+661: Số tiền dùng kiểu số nguyên theo đơn vị nhỏ nhất hoặc decimal chính xác; không dùng floating point.
+662: Dữ liệu nhạy cảm được phân loại, tối thiểu hóa, mã hóa và che trong log/report theo nhu cầu công việc.
+663: 6 Yêu cầu chức năng
+664: Các yêu cầu dưới đây mô tả hành vi quan sát được của hệ thống. Mỗi yêu cầu Must phải có ít nhất một test case và liên kết tới story hoặc task triển khai trước khi được đưa vào sprint.
+665: 6.1 Danh tính, tài khoản và quyền riêng tư
+666: Mã
+667: Yêu cầu
+668: Ưu tiên
+669: Tiêu chí chấp nhận tóm tắt
+670: FR-IDN-01
+671: Hệ thống phải cho phép đăng ký bằng email hoặc số điện thoại sau khi xác minh kênh tương ứng.
+672: Must
+673: Mã xác minh đúng và còn hạn tạo tài khoản duy nhất; mã sai/quá hạn bị từ chối có giới hạn thử.
+674: FR-IDN-02
+675: Hệ thống phải cho phép đăng nhập, đăng xuất mọi phiên và duy trì phiên an toàn trên thiết bị tin cậy.
+676: Must
+677: Đăng xuất vô hiệu phiên; token/cookie hết hạn không dùng lại được.
+678: FR-IDN-03
+679: Hệ thống phải hỗ trợ quên mật khẩu bằng liên kết hoặc OTP dùng một lần.
+680: Must
+681: Không tiết lộ tài khoản tồn tại; credential cũ bị vô hiệu theo chính sách.
+682: FR-IDN-04
+683: Hệ thống phải áp dụng rate limit, lockout tăng dần và phát hiện thử credential bất thường.
+684: Must
+685: Vượt ngưỡng bị chặn tạm; sự kiện được log và không khóa vĩnh viễn ngoài ý muốn.
+686: FR-IDN-05
+687: Khách phải quản lý họ tên, số điện thoại, ngày sinh tùy chọn và sổ địa chỉ.
+688: Must
+689: Thêm/sửa/xóa địa chỉ hợp lệ; địa chỉ đã dùng không làm đổi order snapshot.
+690: FR-IDN-06
+691: Khách phải xem danh sách thiết bị/phiên và thu hồi phiên khác.
+692: Should
+693: Phiên bị thu hồi không truy cập API bảo vệ sau thời gian truyền cấu hình.
+694: FR-IDN-07
+695: Tài khoản nội bộ phải dùng MFA và chính sách mật khẩu/SSO theo cấu hình tổ chức.
+696: Must
+697: Không qua MFA thì không truy cập admin; recovery được audit.
+698: FR-IDN-08
+699: Hệ thống phải tách consent điều khoản, privacy và marketing theo phiên bản.
+700: Must
+701: Lưu loại, phiên bản, thời gian, nguồn và bằng chứng; marketing không được pre-checked.
+702: FR-IDN-09
+703: Khách phải rút consent marketing và quản lý tùy chọn kênh.
+704: Must
+705: Thay đổi có hiệu lực trong SLA; không ảnh hưởng thông báo giao dịch bắt buộc.
+706: FR-IDN-10
+707: Khách phải yêu cầu tải dữ liệu cá nhân và đóng tài khoản.
+708: Should
+709: Yêu cầu có định danh, SLA, trạng thái; retention bắt buộc được giải thích.
+710: FR-IDN-11
+711: Admin phải quản lý người dùng nội bộ, vai trò và scope bằng RBAC.
+712: Must
+713: Quyền mới có hiệu lực theo session policy; thay đổi ghi before/after và actor.
+714: FR-IDN-12
+715: Hệ thống phải ngăn sửa email/số điện thoại sang giá trị đã được tài khoản khác xác minh.
+716: Must
+717: Xung đột trả lỗi rõ, không ghi đè hoặc gộp tài khoản tự động.
+718: 
+719: 6.2 Catalog, taxonomy và media
+720: Mã
+721: Yêu cầu
+722: Ưu tiên
+723: Tiêu chí chấp nhận tóm tắt
+724: FR-CAT-01
+725: Admin phải tạo, sửa, sao chép, archive và xem trước product ở trạng thái draft.
+726: Must
+727: Draft không xuất hiện công khai; preview cần quyền hoặc link có hạn.
+728: FR-CAT-02
+729: Mỗi product phải gắn category, collection, brand, phong cách, phòng và thuộc tính lọc cấu hình.
+730: Must
+731: Validation chặn publish khi thiếu trường bắt buộc theo category.
+732: FR-CAT-03
+733: Admin phải tạo SKU theo tổ hợp thuộc tính và phát hiện tổ hợp trùng.
+734: Must
+735: Không lưu hai SKU cùng tổ hợp trong một product; mã SKU duy nhất toàn hệ thống.
+736: FR-CAT-04
+737: SKU phải lưu kích thước đóng gói và sử dụng, trọng lượng, vật liệu, màu, lead time và loại fulfillment.
+738: Must
+739: Các trường ảnh hưởng phí/tồn được validate theo đơn vị chuẩn.
+740: FR-CAT-05
+741: Hệ thống phải hỗ trợ media theo product và override theo SKU.
+742: Must
+743: Chọn SKU đổi đúng ảnh; ảnh có alt text và thứ tự hiển thị.
+744: FR-CAT-06
+745: Upload media phải kiểm tra loại, dung lượng, malware và tạo nhiều kích thước tối ưu.
+746: Must
+747: Tệp không hợp lệ bị cách ly/từ chối; ảnh công khai không lộ URL upload riêng.
+748: FR-CAT-07
+749: Admin phải lên lịch publish/unpublish product theo thời gian.
+750: Should
+751: Job chạy idempotent; timezone hiển thị rõ; lịch sử thay đổi được lưu.
+752: FR-CAT-08
+753: Hệ thống phải quản lý tài liệu hướng dẫn, bảo hành và chăm sóc sản phẩm.
+754: Should
+755: PDP hiển thị đúng phiên bản tài liệu của product/SKU.
+756: FR-CAT-09
+757: Admin phải import/export catalog bằng mẫu có kiểm tra trước khi ghi.
+758: Should
+759: Dry-run trả lỗi theo dòng; import một phần phải có báo cáo và idempotency key.
+760: FR-CAT-10
+761: Hệ thống phải hỗ trợ product liên quan, phụ kiện và gợi ý thay thế do admin cấu hình.
+762: Should
+763: Không gợi ý SKU ngừng bán; thứ tự thủ công được tôn trọng.
+764: FR-CAT-11
+765: Mỗi product phải có slug duy nhất, canonical URL, title và meta description.
+766: Must
+767: Đổi slug tạo redirect cấu hình; không tạo chuỗi redirect vòng.
+768: FR-CAT-12
+769: Admin phải xem preview số item bị ảnh hưởng trước thay đổi taxonomy hàng loạt.
+770: Should
+771: Chỉ commit sau xác nhận; có báo cáo kết quả và lỗi.
+772: 
+773: 6.3 Tìm kiếm, điều hướng và khám phá
+774: Mã
+775: Yêu cầu
+776: Ưu tiên
+777: Tiêu chí chấp nhận tóm tắt
+778: FR-SRH-01
+779: Storefront phải hỗ trợ tìm kiếm tiếng Việt không phân biệt hoa thường và có xử lý dấu phù hợp.
+780: Must
+781: Truy vấn có/không dấu trả tập kết quả hợp lý theo bộ test từ khóa.
+782: FR-SRH-02
+783: Search phải có autocomplete cho sản phẩm, category và từ khóa phổ biến.
+784: Should
+785: Gợi ý dưới SLA, không hiển thị item unpublished và có điều hướng đúng.
+786: FR-SRH-03
+787: Hệ thống phải hỗ trợ synonym, typo tolerance có kiểm soát và no-result suggestion.
+788: Should
+789: Không sửa sai truy vấn thành thương hiệu khác; admin xem được zero-result query.
+790: FR-SRH-04
+791: PLP phải lọc theo category, phòng, phong cách, vật liệu, màu, kích thước, giá, rating và availability.
+792: Must
+793: Facet kết hợp đúng AND/OR theo đặc tả; URL phản ánh filter để chia sẻ.
+794: FR-SRH-05
+795: Facet phải hiển thị count từ cùng tập kết quả và ẩn giá trị không còn lựa chọn.
+796: Must
+797: Count khớp kết quả; bỏ filter phục hồi đúng tập.
+798: FR-SRH-06
+799: Khách phải sắp xếp theo liên quan, bán chạy, mới, giá tăng/giảm và rating.
+800: Must
+801: Sort ổn định, có tie-breaker, không làm trùng/mất item giữa trang.
+802: FR-SRH-07
+803: PLP phải hỗ trợ phân trang hoặc infinite scroll có URL và lịch sử back phù hợp.
+804: Must
+805: Quay lại giữ vị trí và filter; bot SEO truy cập được trang chuẩn.
+806: FR-SRH-08
+807: Hệ thống phải ghi nhận search query, filter, click và conversion khi consent cho phép.
+808: Should
+809: Sự kiện không chứa PII thừa; event schema được version hóa.
+810: FR-SRH-09
+811: Admin phải pin/boost/bury sản phẩm theo truy vấn hoặc collection với thời gian hiệu lực.
+812: Could
+813: Quy tắc không đưa item ngoài điều kiện filter; có preview trước publish.
+814: FR-SRH-10
+815: Khách phải tạo và quản lý wishlist khi đăng nhập.
+816: Should
+817: Thêm/xóa idempotent; item ngừng bán được đánh dấu thay vì biến mất.
+818: 
+819: 6.4 Trang chi tiết và cấu hình sản phẩm
+820: Mã
+821: Yêu cầu
+822: Ưu tiên
+823: Tiêu chí chấp nhận tóm tắt
+824: FR-PDP-01
+825: PDP phải hiển thị tên, media, giá, trạng thái giá, mô tả, kích thước, vật liệu, bảo hành và hướng dẫn chăm sóc.
+826: Must
+827: Trường bắt buộc có nhãn/đơn vị; nội dung không làm vỡ layout mobile.
+828: FR-PDP-02
+829: Khi chọn thuộc tính, hệ thống phải resolve một SKU hợp lệ và cập nhật URL, media, giá, availability.
+830: Must
+831: Không thể add-to-cart khi lựa chọn chưa đủ hoặc tổ hợp không tồn tại.
+832: FR-PDP-03
+833: PDP phải hiển thị tồn định tính hoặc lead time thay vì lộ số tồn chính xác nếu business cấu hình.
+834: Must
+835: Trạng thái khớp ATP/fulfillment type và được cập nhật trong TTL.
+836: FR-PDP-04
+837: Khách phải nhập địa chỉ/khu vực để nhận ước tính phí và ngày giao lắp.
+838: Must
+839: Quote ghi điều kiện và thời hạn; khu vực ngoài vùng có đường liên hệ.
+840: FR-PDP-05
+841: PDP phải có bảng kích thước và hướng dẫn đo lối vào, thang máy, cửa.
+842: Must
+843: Nội dung truy cập được bằng bàn phím và có bản text thay cho ảnh.
+844: FR-PDP-06
+845: Khách phải chọn số lượng trong giới hạn tồn, max order và policy SKU.
+846: Must
+847: Server từ chối số âm, 0, vượt giới hạn hoặc vượt ATP.
+848: FR-PDP-07
+849: PDP phải hiển thị điều kiện đổi trả của loại hàng và cảnh báo hàng đặt làm trước add-to-cart.
+850: Must
+851: Cảnh báo xuất hiện trước cam kết; order snapshot lưu acknowledgement khi cần.
+852: FR-PDP-08
+853: PDP phải hiển thị rating tổng hợp, phân bố sao và đánh giá đã duyệt.
+854: Should
+855: Tính toán chỉ trên review eligible; không đếm review ẩn.
+856: FR-PDP-09
+857: PDP phải cung cấp structured data phù hợp cho product, offer, availability và review.
+858: Should
+859: Markup qua validator; dữ liệu không mâu thuẫn nội dung hiển thị.
+860: FR-PDP-10
+861: Hệ thống phải cho phép chia sẻ link giữ lựa chọn SKU hợp lệ.
+862: Should
+863: Mở link khôi phục đúng biến thể hoặc fallback rõ nếu SKU ngừng bán.
+864: 
+865: 6.5 Giỏ hàng và định giá
+866: Mã
+867: Yêu cầu
+868: Ưu tiên
+869: Tiêu chí chấp nhận tóm tắt
+870: FR-CAR-01
+871: Khách vãng lai và khách đăng nhập phải thêm, sửa số lượng, xóa item trong cart.
+872: Must
+873: Thao tác idempotent; tổng được backend tính lại; item lỗi được đánh dấu cụ thể.
+874: FR-CAR-02
+875: Cart phải lưu SKU, số lượng, dịch vụ tùy chọn và metadata cấu hình cần thiết.
+876: Must
+877: Không lưu giá client làm nguồn sự thật; SKU không hợp lệ không checkout được.
+878: FR-CAR-03
+879: Khi đăng nhập, hệ thống phải hợp nhất cart khách và cart tài khoản theo quy tắc xác định.
+880: Must
+881: Không vượt giới hạn; xung đột lựa chọn hiển thị cho khách xác nhận.
+882: FR-CAR-04
+883: Cart phải re-price và hiển thị thay đổi giá, availability hoặc lead time kể từ lần trước.
+884: Must
+885: Khách phải thấy và xác nhận thay đổi trước checkout.
+886: FR-CAR-05
+887: Khách phải áp dụng, thay hoặc gỡ voucher.
+888: Must
+889: Lỗi có reason; discount allocation hiển thị và tính lại sau mọi thay đổi.
+890: FR-CAR-06
+891: Cart phải ước tính phí giao/lắp dựa trên địa chỉ và item.
+892: Must
+893: Quote không dùng được sau expiry; thay địa chỉ làm invalid quote cũ.
+894: FR-CAR-07
+895: Cart phải cảnh báo item không thể giao cùng đợt hoặc có lead time khác nhau.
+896: Should
+897: Khách hiểu khả năng split shipment trước checkout.
+898: FR-CAR-08
+899: Khách phải chuyển item giữa cart và wishlist.
+900: Could
+901: Chuyển không tạo bản trùng; item giữ nguyên SKU khi còn hợp lệ.
+902: FR-CAR-09
+903: Hệ thống phải giới hạn số item, số lượng và tốc độ cập nhật để bảo vệ tài nguyên.
+904: Must
+905: Vượt ngưỡng trả lỗi thân thiện và không làm hỏng cart hiện tại.
+906: FR-CAR-10
+907: Cart bỏ quên chỉ được dùng remarketing khi consent cho phép.
+908: Should
+909: Rút consent chặn chiến dịch sau SLA; link không lộ dữ liệu cart cho người khác.
+910: 
+911: 6.6 Checkout, địa chỉ và giao lắp
+912: Mã
+913: Yêu cầu
+914: Ưu tiên
+915: Tiêu chí chấp nhận tóm tắt
+916: FR-CHK-01
+917: Checkout phải hỗ trợ mua khi đăng nhập và tùy cấu hình cho phép guest checkout.
+918: Must
+919: Cả hai luồng tạo order hợp lệ; guest nhận link tra cứu có xác thực.
+920: FR-CHK-02
+921: Khách phải chọn hoặc nhập địa chỉ theo cấu trúc tỉnh/thành, phường/xã và chi tiết.
+922: Must
+923: Validation chấp nhận dữ liệu hợp lệ hiện hành và giữ bản text đối tác trả về.
+924: FR-CHK-03
+925: Hệ thống phải thu thập thông tin giao hàng cồng kềnh như tầng, thang máy, lối vào và ghi chú.
+926: Must
+927: Trường bắt buộc thay đổi theo rule vùng/SKU; thông tin đi cùng fulfillment task.
+928: FR-CHK-04
+929: Hệ thống phải trả phương án giao, lắp, ngày/khung giờ và phí đủ điều kiện.
+930: Must
+931: Chỉ phương án còn năng lực được chọn; quote có expiry và version.
+932: FR-CHK-05
+933: Checkout phải hiển thị đầy đủ item, giá, giảm, phí, thuế, tổng và điều kiện giao trước xác nhận.
+934: Must
+935: Tổng hiển thị khớp backend; không có phí bắt buộc xuất hiện sau đặt hàng.
+936: FR-CHK-06
+937: Khách phải nhập thông tin hóa đơn theo loại cá nhân/doanh nghiệp nếu áp dụng.
+938: Should
+939: Mã số thuế và trường bắt buộc được validate; order lưu snapshot.
+940: FR-CHK-07
+941: Khi đặt hàng, hệ thống phải re-validate toàn bộ cart và tạo order/reservation trong giao dịch nhất quán.
+942: Must
+943: Một request idempotency key chỉ tạo một order; thất bại không để bản ghi mồ côi.
+944: FR-CHK-08
+945: Hệ thống phải xử lý cạnh tranh mua SKU cuối mà không tạo ATP âm.
+946: Must
+947: Test đồng thời chỉ xác nhận tối đa số lượng có thể bán; request còn lại nhận lỗi hết hàng.
+948: FR-CHK-09
+949: Khách phải đồng ý điều khoản mua, chính sách đổi trả và acknowledgement hàng đặt làm khi áp dụng.
+950: Must
+951: Lưu phiên bản và thời gian; không dùng checkbox được chọn sẵn.
+952: FR-CHK-10
+953: Checkout phải khôi phục an toàn sau refresh hoặc quay lại từ cổng thanh toán.
+954: Must
+955: Không tạo đơn/trừ tồn lần hai; hiển thị trạng thái hiện tại từ server.
+956: FR-CHK-11
+957: Hệ thống phải cho phép CSKH tạo order hỗ trợ nếu quyền và chính sách cho phép.
+958: Should
+959: Order ghi kênh, actor, consent/confirmation của khách và không bỏ qua giá/tồn rule.
+960: FR-CHK-12
+961: Nếu quote giao lắp không tự động, hệ thống phải chuyển sang luồng yêu cầu báo giá rõ ràng.
+962: Must
+963: Khách không bị thu tiền cuối cùng khi tổng chưa xác định; case có SLA.
+964: 
+965: 6.7 Thanh toán, hoàn tiền và đối soát
+966: Mã
+967: Yêu cầu
+968: Ưu tiên
+969: Tiêu chí chấp nhận tóm tắt
+970: FR-PAY-01
+971: Hệ thống phải hỗ trợ các phương thức được cấu hình: COD, QR/chuyển khoản, ví và thẻ qua PSP.
+972: Must
+973: Chỉ phương thức đủ điều kiện theo order/địa chỉ được hiển thị.
+974: FR-PAY-02
+975: Mỗi lần thanh toán phải tạo payment attempt riêng với idempotency key, expiry và provider reference.
+976: Must
+977: Retry không ghi đè attempt cũ; có thể truy vết từng lần.
+978: FR-PAY-03
+979: Hệ thống phải ký/xác thực request và webhook theo đặc tả đối tác.
+980: Must
+981: Sai chữ ký, timestamp hoặc source policy bị từ chối và cảnh báo.
+982: FR-PAY-04
+983: Webhook phải xử lý idempotent và hỗ trợ sự kiện đến sai thứ tự.
+984: Must
+985: Gửi lặp không cộng tiền/trừ tồn hai lần; state machine không lùi sai.
+986: FR-PAY-05
+987: Hệ thống chỉ đánh dấu paid khi order, amount và currency khớp, hoặc theo tolerance được phê duyệt.
+988: Must
+989: Sai lệch đưa vào manual review, không tự xác nhận.
+990: FR-PAY-06
+991: Redirect từ PSP phải hiển thị pending/success/failure dựa trên trạng thái server.
+992: Must
+993: Sửa query string không làm đổi payment status.
+994: FR-PAY-07
+995: Tài chính phải tìm, lọc và đối soát giao dịch với settlement report của đối tác.
+996: Must
+997: Phân loại matched, missing, duplicate, amount mismatch và export được.
+998: FR-PAY-08
+999: Người có quyền phải tạo refund toàn phần hoặc một phần gắn order item/reason.
+1000: Must
+1001: Không vượt số tiền khả hoàn; refund lớn qua maker-checker.
+1002: FR-PAY-09
+1003: Hệ thống phải theo dõi refund từ requested đến succeeded/failed và retry an toàn.
+1004: Must
+1005: Provider timeout không tạo refund trùng; có reconciliation.
+1006: FR-PAY-10
+1007: Hệ thống phải lưu payment timeline và hiển thị dữ liệu đã che cho CSKH.
+1008: Must
+1009: Không hiển thị PAN/CVV; actor và event có timestamp.
+1010: FR-PAY-11
+1011: COD phải có giới hạn theo giá trị, khu vực, lịch sử rủi ro và SKU.
+1012: Should
+1013: Không đủ điều kiện thì không hiển thị; lý do nội bộ được log.
+1014: FR-PAY-12
+1015: Hệ thống phải phát hiện payment/order bất nhất và tạo cảnh báo vận hành.
+1016: Must
+1017: Job định kỳ phát hiện paid nhưng chưa confirmed, refund lệch hoặc settlement thiếu.
+1018: 
+1019: 6.8 Đơn hàng và dịch vụ khách hàng
+1020: Mã
+1021: Yêu cầu
+1022: Ưu tiên
+1023: Tiêu chí chấp nhận tóm tắt
+1024: FR-ORD-01
+1025: Khách phải xem danh sách và chi tiết đơn với timeline, item, thanh toán, giao lắp và tài liệu.
+1026: Must
+1027: Chỉ chủ đơn hoặc link guest hợp lệ truy cập; trạng thái có ngôn ngữ dễ hiểu.
+1028: FR-ORD-02
+1029: Admin phải tìm đơn theo order number, khách, số điện thoại đã che phù hợp, payment ref và tracking.
+1030: Must
+1031: Search theo quyền; truy vấn nhạy cảm được audit nếu chính sách yêu cầu.
+1032: FR-ORD-03
+1033: Hệ thống phải hỗ trợ split order thành nhiều fulfillment group mà giữ liên kết đơn gốc.
+1034: Must
+1035: Khách thấy từng đợt và tổng; không nhân đôi payment/tổng tiền.
+1036: FR-ORD-04
+1037: Mọi chuyển trạng thái phải kiểm tra transition hợp lệ và ghi actor, reason, source.
+1038: Must
+1039: API không cho nhảy trạng thái trái phép; event history bất biến.
+1040: FR-ORD-05
+1041: Khách phải tự hủy item/đơn khi còn trong cửa sổ cho phép.
+1042: Must
+1043: Hủy cập nhật reservation/refund đúng một lần và thông báo kết quả.
+1044: FR-ORD-06
+1045: CSKH phải tạo ghi chú nội bộ và ghi chú hiển thị cho khách với phân loại rõ.
+1046: Must
+1047: Ghi chú nội bộ không rò ra storefront/email; chỉnh sửa được audit.
+1048: FR-ORD-07
+1049: CSKH phải đặt hold/release đơn bằng reason code khi cần xác minh.
+1050: Should
+1051: Hold chặn task tiếp theo nhưng không làm mất trạng thái; có SLA/owner.
+1052: FR-ORD-08
+1053: Hệ thống phải hỗ trợ sửa thông tin giao trước mốc khóa theo chính sách.
+1054: Should
+1055: Thay đổi sau quote kích hoạt tính lại và audit; snapshot cũ được giữ lịch sử.
+1056: FR-ORD-09
+1057: Khách và nhân viên phải tải hóa đơn/biên nhận khi sẵn sàng.
+1058: Should
+1059: Tài liệu có access control, version và link có hạn nếu gửi email.
+1060: FR-ORD-10
+1061: Hệ thống phải ghi nguồn đơn, campaign attribution và assisted-by khi hợp lệ.
+1062: Should
+1063: Không để client tự gán nhân viên nhận hoa hồng; attribution có TTL/rule.
+1064: FR-ORD-11
+1065: Admin phải export đơn theo bộ lọc trong giới hạn an toàn.
+1066: Should
+1067: Export chạy nền, che PII theo quyền, có expiry và audit.
+1068: FR-ORD-12
+1069: Hệ thống phải phát hiện đơn vượt SLA và đưa vào hàng đợi ưu tiên.
+1070: Must
+1071: SLA clock tạm dừng/tiếp tục theo rule; dashboard hiển thị aging và owner.
+1072: 
+1073: 6.9 Tồn kho, kho và fulfillment
+1074: Mã
+1075: Yêu cầu
+1076: Ưu tiên
+1077: Tiêu chí chấp nhận tóm tắt
+1078: FR-FUL-01
+1079: Hệ thống phải quản lý on-hand, reserved, blocked và ATP theo SKU và kho.
+1080: Must
+1081: Số tổng hợp khớp ledger; không cho ATP âm.
+1082: FR-FUL-02
+1083: Admin kho phải nhận, điều chỉnh, chuyển và kiểm kê tồn bằng transaction có reason.
+1084: Must
+1085: Mỗi nghiệp vụ sinh ledger entry; chênh lệch vượt ngưỡng cần duyệt.
+1086: FR-FUL-03
+1087: OMS phải phân bổ dòng hàng theo kho, vùng, ATP, lead time và rule ưu tiên.
+1088: Must
+1089: Cùng input/rule cho kết quả giải thích được; không phân bổ kho không phục vụ.
+1090: FR-FUL-04
+1091: Hệ thống phải hỗ trợ fulfillment type stock, transfer và made-to-order.
+1092: Must
+1093: Mỗi loại có task và lead time riêng; khách thấy ETA tổng hợp.
+1094: FR-FUL-05
+1095: Kho phải có pick list, scan xác nhận và báo thiếu/hỏng.
+1096: Must
+1097: Scan sai SKU bị chặn; exception tạo task xử lý, không tự thay thế.
+1098: FR-FUL-06
+1099: Hệ thống phải tạo shipment và label/tracking qua API hoặc nhập tay có kiểm soát.
+1100: Must
+1101: Tracking duy nhất theo carrier; lỗi đối tác retry không tạo vận đơn trùng.
+1102: FR-FUL-07
+1103: Trạng thái vận chuyển phải đồng bộ và ánh xạ về taxonomy nội bộ.
+1104: Must
+1105: Event đối tác lặp/sai thứ tự không làm trạng thái lùi trái phép.
+1106: FR-FUL-08
+1107: Điều phối phải quản lý lịch giao và lắp theo khu vực, đội và capacity.
+1108: Must
+1109: Không overbook vượt override quyền; thay lịch thông báo các bên.
+1110: FR-FUL-09
+1111: Nhân viên phải ghi nhận giao thành công, thất bại, bằng chứng và lý do.
+1112: Must
+1113: Bằng chứng có quyền truy cập; thất bại tạo retry/exception flow.
+1114: FR-FUL-10
+1115: Hệ thống phải cho phép partial delivery và backorder theo chính sách.
+1116: Should
+1117: Số giao lũy kế không vượt số đặt; khách thấy phần còn lại và ETA.
+1118: FR-FUL-11
+1119: Hệ thống phải cảnh báo tồn thấp, reservation lâu và chênh đối soát.
+1120: Must
+1121: Ngưỡng theo SKU/kho; alert có owner và trạng thái xử lý.
+1122: FR-FUL-12
+1123: Dashboard phải hiển thị throughput, aging, on-time và failure reason.
+1124: Should
+1125: Định nghĩa KPI thống nhất với report catalog; drill-down ra dữ liệu nguồn.
+1126: 
+1127: 6.10 Hủy, đổi trả, hoàn tiền và bảo hành
+1128: Mã
+1129: Yêu cầu
+1130: Ưu tiên
+1131: Tiêu chí chấp nhận tóm tắt
+1132: FR-AFT-01
+1133: Khách phải tạo yêu cầu cho order item đã giao hoặc đang đủ điều kiện hủy.
+1134: Must
+1135: Danh sách action phản ánh policy; item không sở hữu không truy cập được.
+1136: FR-AFT-02
+1137: Form phải thu lý do, số lượng, giải pháp mong muốn, mô tả và media bằng chứng.
+1138: Must
+1139: Trường bắt buộc theo reason; upload an toàn và có progress.
+1140: FR-AFT-03
+1141: Hệ thống phải kiểm tra tự động cửa sổ, loại hàng, số lượng và lịch sử case.
+1142: Must
+1143: Kết quả explainable; case ngoại lệ chuyển manual review.
+1144: FR-AFT-04
+1145: CSKH phải duyệt, từ chối hoặc yêu cầu bổ sung với reason và nội dung khách thấy.
+1146: Must
+1147: Mọi quyết định có actor/time; khách nhận thông báo.
+1148: FR-AFT-05
+1149: Hệ thống phải hỗ trợ resolution: hủy, trả-refund, đổi, sửa chữa, linh kiện thay thế hoặc bù tiền.
+1150: Must
+1151: Mỗi resolution tạo task/tài chính/tồn đúng loại và có liên kết.
+1152: FR-AFT-06
+1153: Điều phối phải đặt lịch thu hồi hàng hoặc tạo hướng dẫn/nhãn trả.
+1154: Must
+1155: Không tạo nhiều pickup ngoài ý muốn; trạng thái đồng bộ.
+1156: FR-AFT-07
+1157: Kho phải kiểm tra hàng trả và ghi disposition cùng bằng chứng.
+1158: Must
+1159: Disposition sinh ledger phù hợp; hàng lỗi không tự cộng ATP.
+1160: FR-AFT-08
+1161: Refund phải chỉ bắt đầu sau gate nghiệp vụ cấu hình và maker-checker khi cần.
+1162: Must
+1163: Không refund trước phê duyệt/kiểm nhận nếu policy không cho; không vượt khả hoàn.
+1164: FR-AFT-09
+1165: Bảo hành phải quản lý serial nếu có, thời hạn, triệu chứng, lịch sửa và kết quả.
+1166: Should
+1167: Kiểm tra entitlement theo order/SKU; toàn bộ lần xử lý nằm trong một timeline.
+1168: FR-AFT-10
+1169: Khách phải theo dõi trạng thái case, SLA dự kiến và trao đổi bổ sung.
+1170: Must
+1171: Tin nhắn/bằng chứng gắn case; nội bộ và công khai được phân tách.
+1172: FR-AFT-11
+1173: Hệ thống phải ngăn số lượng return/exchange cộng dồn vượt số đã giao.
+1174: Must
+1175: Kiểm tra cạnh tranh ở server; case đồng thời không vượt hạn mức.
+1176: FR-AFT-12
+1177: Dashboard phải theo dõi aging, lý do, chi phí và tỷ lệ đổi trả theo SKU.
+1178: Should
+1179: Có drill-down và loại trừ case test/cancel đúng định nghĩa.
+1180: 
+1181: 6.11 Đánh giá, hỏi đáp và nội dung người dùng
+1182: Mã
+1183: Yêu cầu
+1184: Ưu tiên
+1185: Tiêu chí chấp nhận tóm tắt
+1186: FR-REV-01
+1187: Khách đăng nhập phải đánh giá product sau khi item được giao.
+1188: Should
+1189: Một review hoạt động trên một order item; sửa có lịch sử.
+1190: FR-REV-02
+1191: Review phải hỗ trợ rating, tiêu đề, nội dung và media theo giới hạn.
+1192: Should
+1193: Upload qua kiểm tra an toàn; nội dung bắt buộc có validation.
+1194: FR-REV-03
+1195: Hệ thống phải gắn nhãn mua hàng xác thực khi review liên kết order hợp lệ.
+1196: Must
+1197: Không thể tự khai nhãn; nhãn mất nếu order gian lận theo policy.
+1198: FR-REV-04
+1199: Moderator phải duyệt/ẩn review bằng reason code mà không sửa nội dung người dùng.
+1200: Must
+1201: Action có audit; người dùng nhận thông báo nếu policy yêu cầu.
+1202: FR-REV-05
+1203: Khách phải báo cáo nội dung vi phạm và hệ thống chống spam/rate abuse.
+1204: Should
+1205: Một người không spam báo cáo; queue moderation có priority.
+1206: FR-REV-06
+1207: Rating aggregate phải cập nhật từ review đủ điều kiện.
+1208: Must
+1209: Ẩn/xóa theo policy cập nhật lại count/average nhất quán.
+1210: FR-REV-07
+1211: Nhân viên được ủy quyền phải trả lời review hoặc câu hỏi dưới danh nghĩa thương hiệu.
+1212: Could
+1213: Câu trả lời có badge, actor nội bộ và lịch sử audit.
+1214: 
+1215: 6.12 Khuyến mại, CMS, thông báo và báo cáo
+1216: Mã
+1217: Yêu cầu
+1218: Ưu tiên
+1219: Tiêu chí chấp nhận tóm tắt
+1220: FR-OPS-01
+1221: Marketing phải tạo promotion theo SKU/category, ngưỡng, nhóm khách, thời gian và quota.
+1222: Must
+1223: Rule có preview, priority, stacking và timezone; không áp dụng ngoài thời gian.
+1224: FR-OPS-02
+1225: Hệ thống phải phát hành voucher dạng chung hoặc duy nhất và theo dõi redemption.
+1226: Must
+1227: Redemption nguyên tử; hủy/hoàn trả quota theo policy.
+1228: FR-OPS-03
+1229: Admin phải quản lý trang nội dung, menu, banner và landing page với draft/preview/publish.
+1230: Must
+1231: Draft không public; nội dung có version và rollback.
+1232: FR-OPS-04
+1233: CMS phải hỗ trợ metadata SEO, canonical, redirect và sitemap.
+1234: Must
+1235: Không tạo duplicate canonical; redirect vòng bị chặn.
+1236: FR-OPS-05
+1237: Hệ thống phải gửi email/SMS/Zalo hoặc kênh cấu hình cho sự kiện giao dịch.
+1238: Must
+1239: Template đúng locale, không lộ dữ liệu thừa; delivery status được log.
+1240: FR-OPS-06
+1241: Thông báo phải dùng event và queue, retry có backoff và dead-letter handling.
+1242: Must
+1243: Lỗi kênh không rollback giao dịch; không gửi trùng ngoài ngưỡng.
+1244: FR-OPS-07
+1245: Admin phải quản lý template có biến cho phép và preview dữ liệu mẫu.
+1246: Should
+1247: Biến không hợp lệ bị chặn; HTML được sanitize.
+1248: FR-OPS-08
+1249: Hệ thống phải cung cấp dashboard doanh thu, đơn, conversion, tồn, fulfillment và hậu mãi.
+1250: Must
+1251: KPI có định nghĩa, thời điểm cập nhật và filter nhất quán.
+1252: FR-OPS-09
+1253: Người có quyền phải export báo cáo chạy nền và nhận link tải có hạn.
+1254: Should
+1255: Export theo phạm vi quyền, che PII, có audit và tự xóa theo retention.
+1256: FR-OPS-10
+1257: Hệ thống phải lưu audit log cho thao tác nhạy cảm với before/after hợp lý.
+1258: Must
+1259: Không cho sửa/xóa từ admin; tìm kiếm theo actor/resource/time.
+1260: FR-OPS-11
+1261: Admin phải quản lý cấu hình nghiệp vụ có version và effective time.
+1262: Must
+1263: Thay đổi rủi ro cao cần review; runtime đọc version xác định.
+1264: FR-OPS-12
+1265: Hệ thống phải có feature flag cho rollout an toàn theo môi trường/nhóm người dùng.
+1266: Should
+1267: Tắt flag phục hồi hành vi cũ; action được audit.
+1268: FR-OPS-13
+1269: Dashboard vận hành phải hiển thị hàng đợi cần can thiệp và cảnh báo ưu tiên.
+1270: Must
+1271: Mỗi alert có owner, severity, tuổi và link tới dữ liệu liên quan.
+1272: FR-OPS-14
+1273: Hệ thống phải hỗ trợ health/status cho tích hợp và job nền.
+1274: Must
+1275: Ops thấy độ trễ, lỗi gần nhất, backlog và có runbook liên kết.
+1276: 
+1277: 6.13 Phân tích sự kiện
+1278: Sự kiện
+1279: Thuộc tính tối thiểu
+1280: Quy tắc dữ liệu
+1281: page_view
+1282: page_type, canonical_url, referrer, consent_state
+1283: Không gửi nội dung form/PII trong URL
+1284: search
+1285: query_normalized, result_count, filters
+1286: Query cần lọc dữ liệu nhạy cảm
+1287: view_item
+1288: product_id, sku_id, price, availability
+1289: Giá theo VND và timestamp
+1290: add_to_cart
+1291: sku_id, quantity, source_component
+1292: Không tin tổng do client gửi
+1293: begin_checkout
+1294: cart_id pseudonymous, totals, item_count
+1295: Không gửi địa chỉ chi tiết
+1296: shipping_quote
+1297: zone, method, fee, lead_time, result
+1298: Ghi reason khi quote thất bại
+1299: payment_result
+1300: method, status, error_category
+1301: Không gửi token, PAN hoặc provider secret
+1302: purchase
+1303: order_id pseudonymous, revenue, discount, items
+1304: Chỉ phát sau trạng thái xác nhận
+1305: return_requested
+1306: reason_category, item_count, resolution
+1307: Không gửi mô tả tự do/media
+1308: 
+1309: 7 Đặc tả use case trọng yếu
+1310: Use case tập trung vào các luồng có rủi ro nghiệp vụ hoặc tích hợp cao. Các thao tác CRUD đơn giản vẫn phải tuân theo yêu cầu chức năng, phân quyền, audit và NFR tương ứng.
+1311: 7.1 Danh mục use case chi tiết
+1312: UC-01 Đăng ký và xác minh tài khoản
+1313: Thuộc tính
+1314: Nội dung
+1315: Mục tiêu
+1316: Tạo một tài khoản khách duy nhất và xác minh quyền kiểm soát email hoặc số điện thoại.
+1317: Tác nhân
+1318: Khách vãng lai; dịch vụ email/SMS.
+1319: Kích hoạt
+1320: Khách chọn Đăng ký hoặc cần tạo tài khoản trong checkout.
+1321: Tiền điều kiện
+1322: Kênh xác minh hoạt động; định danh chưa thuộc tài khoản đã xác minh khác.
+1323: Hậu điều kiện
+1324: Tài khoản active hoặc pending theo policy; consent và audit event được lưu.
+1325: Quy tắc liên quan
+1326: BR-PRV-01; rate limit; mã dùng một lần; không tiết lộ account enumeration.
+1327: 
+1328: Luồng chính
+1329: Khách nhập email/số điện thoại và thông tin tối thiểu.
+1330: Backend chuẩn hóa định danh, kiểm tra xung đột và rate limit.
+1331: Hệ thống tạo challenge có TTL, lưu bản băm mã và gửi qua kênh được chọn.
+1332: Khách nhập mã; backend kiểm tra mã, TTL, số lần thử và trạng thái challenge.
+1333: Hệ thống tạo tài khoản, đánh dấu kênh đã xác minh và vô hiệu challenge.
+1334: Khách đọc, đồng ý điều khoản bắt buộc và chọn consent marketing riêng.
+1335: Hệ thống tạo phiên an toàn, ghi audit/consent và điều hướng về mục tiêu ban đầu.
+1336: Luồng thay thế và ngoại lệ
+1337: A1 Định danh đã tồn tại: đề nghị đăng nhập hoặc khôi phục, không cho biết trạng thái nhạy cảm quá mức.
+1338: A2 Mã sai/quá hạn: tăng attempt, cho gửi lại theo cooldown; vượt ngưỡng khóa challenge.
+1339: A3 Dịch vụ gửi lỗi: không tạo nhiều challenge trùng; cho retry và hiển thị thông báo trung tính.
+1340: A4 Guest checkout: cho tiếp tục không tạo tài khoản nếu cấu hình cho phép; đề nghị thiết lập sau mua.
+1341: Tiêu chí nghiệm thu
+1342: Hai request xác minh đồng thời không tạo hai tài khoản cho cùng định danh chuẩn hóa.
+1343: Mã xác minh không xuất hiện trong log, analytics hoặc response.
+1344: Rút consent marketing không ảnh hưởng quyền truy cập đơn hàng.
+1345: UC-02 Tìm kiếm và lọc sản phẩm
+1346: Thuộc tính
+1347: Nội dung
+1348: Mục tiêu
+1349: Giúp khách tìm tập sản phẩm phù hợp theo ý định và ràng buộc không gian/ngân sách.
+1350: Tác nhân
+1351: Khách vãng lai hoặc khách hàng; search service.
+1352: Kích hoạt
+1353: Khách nhập truy vấn hoặc mở category/collection.
+1354: Tiền điều kiện
+1355: Search index có bản dữ liệu publish gần nhất; storefront truy cập được.
+1356: Hậu điều kiện
+1357: Kết quả, filter và sort được hiển thị; sự kiện được ghi khi consent cho phép.
+1358: Quy tắc liên quan
+1359: Chỉ item publish; facet count cùng tập; URL có trạng thái filter; không rò dữ liệu nội bộ.
+1360: 
+1361: Luồng chính
+1362: Client gửi query, filter, sort và cursor/page đã chuẩn hóa.
+1363: Backend xác thực tham số, áp dụng giới hạn và rule visibility.
+1364: Search engine thực hiện full text, synonym và facet aggregation.
+1365: Backend hydrate dữ liệu giá/availability theo TTL và loại bỏ item không còn public.
+1366: Storefront hiển thị kết quả, count, filter đang chọn và sort.
+1367: Khách thay filter; URL và kết quả cập nhật mà vẫn hỗ trợ back/forward.
+1368: Khách chọn sản phẩm; hệ thống mở canonical PDP và ghi click attribution hợp lệ.
+1369: Luồng thay thế và ngoại lệ
+1370: A1 Không kết quả: hiển thị gợi ý sửa truy vấn, bỏ filter hoặc category liên quan.
+1371: A2 Search service lỗi: trả thông báo và fallback collection phổ biến nếu đã thiết kế, không trả dữ liệu cũ sai phạm vi.
+1372: A3 Cursor hết hạn: client tải lại trang đầu và thông báo nhẹ nếu cần.
+1373: Tiêu chí nghiệm thu
+1374: Filter nhiều giá trị cho kết quả đúng theo ma trận AND/OR đã duyệt.
+1375: Thay sort không tạo sản phẩm trùng giữa hai trang trong cùng snapshot hợp lý.
+1376: Sản phẩm unpublish không xuất hiện quá TTL index được cam kết.
+1377: UC-03 Chọn biến thể và ước tính giao lắp
+1378: Thuộc tính
+1379: Nội dung
+1380: Mục tiêu
+1381: Chọn đúng SKU có thể bán và biết chi phí, thời gian giao lắp trước khi thêm cart.
+1382: Tác nhân
+1383: Khách; catalog, pricing, inventory và shipping quote modules.
+1384: Kích hoạt
+1385: Khách mở PDP và chọn vật liệu, màu hoặc kích thước.
+1386: Tiền điều kiện
+1387: Product publish; có ít nhất một SKU active.
+1388: Hậu điều kiện
+1389: SKU hợp lệ được thêm cart cùng lựa chọn dịch vụ, hoặc khách nhận lý do không thể mua.
+1390: Quy tắc liên quan
+1391: Không tạo tổ hợp SKU giả; quote có TTL; cảnh báo hàng đặt làm phải xuất hiện trước cam kết.
+1392: 
+1393: Luồng chính
+1394: PDP tải product, danh sách tổ hợp hợp lệ và default SKU nếu có.
+1395: Khách chọn từng thuộc tính; UI vô hiệu lựa chọn dẫn đến tập rỗng.
+1396: Khi đủ thuộc tính, backend trả sku_id, giá, media, ATP/lead time và policy.
+1397: Khách nhập khu vực hoặc chọn địa chỉ; hệ thống thu thêm tầng/thang máy khi cần.
+1398: Quote engine trả phương án, phí, ETA, điều kiện và expiry.
+1399: Khách chọn số lượng/dịch vụ và xác nhận cảnh báo hàng đặt làm nếu có.
+1400: Backend kiểm tra lại SKU, quantity và thêm cart item; trả cart totals mới.
+1401: Luồng thay thế và ngoại lệ
+1402: A1 SKU hết hàng: hiển thị lead time/backorder nếu được phép hoặc gợi ý biến thể thay thế.
+1403: A2 Ngoài vùng giao: cho yêu cầu tư vấn/báo giá, không hứa phí và ngày giao.
+1404: A3 Quote service timeout: hiển thị thử lại hoặc luồng báo giá thủ công; không dùng giá quote cũ không còn hạn.
+1405: Tiêu chí nghiệm thu
+1406: Mọi tổ hợp hiển thị đều ánh xạ đúng một SKU; tổ hợp invalid không add-to-cart.
+1407: Thay địa chỉ hoặc item làm quote cũ invalid.
+1408: Cart item lưu sku_id, quantity và option dịch vụ, không chỉ lưu text hiển thị.
+1409: UC-04 Đặt hàng và giữ tồn
+1410: Thuộc tính
+1411: Nội dung
+1412: Mục tiêu
+1413: Chuyển cart hợp lệ thành một order duy nhất và giữ đúng tồn trong điều kiện cạnh tranh.
+1414: Tác nhân
+1415: Khách; checkout, pricing, inventory và order modules.
+1416: Kích hoạt
+1417: Khách chọn Đặt hàng sau khi hoàn tất checkout.
+1418: Tiền điều kiện
+1419: Cart có item; địa chỉ/phương án giao; điều khoản đã đồng ý; idempotency key hợp lệ.
+1420: Hậu điều kiện
+1421: Order PENDING_PAYMENT hoặc CONFIRMED_COD được tạo; reservation và snapshot nhất quán.
+1422: Quy tắc liên quan
+1423: Server tính tổng; ATP không âm; một idempotency key một kết quả; quote chưa hết hạn.
+1424: 
+1425: Luồng chính
+1426: Backend nạp cart và khóa/ngăn cập nhật cạnh tranh theo chiến lược kỹ thuật.
+1427: Hệ thống re-validate SKU, giá, promo, địa chỉ, quote, phương thức và consent.
+1428: Inventory kiểm tra ATP cho tất cả dòng theo thứ tự khóa ổn định.
+1429: Trong một transaction, hệ thống tạo order, order items snapshot, totals và reservation.
+1430: Hệ thống ghi outbox event OrderCreated và đánh dấu cart converted.
+1431: Response trả order number, amount, expiry và bước thanh toán tiếp theo.
+1432: Worker phát sự kiện cho payment, notification và operations mà không thay đổi kết quả giao dịch gốc.
+1433: Luồng thay thế và ngoại lệ
+1434: A1 Một SKU thiếu tồn: không tạo order một phần; trả item và số lượng khả dụng để khách sửa.
+1435: A2 Giá/promo đổi: trả tổng mới và yêu cầu khách xác nhận; không tự thu theo tổng cũ.
+1436: A3 Request timeout sau commit: cùng idempotency key trả lại order đã tạo.
+1437: A4 Quote hết hạn: tính lại; nếu phí thay đổi yêu cầu xác nhận.
+1438: Tiêu chí nghiệm thu
+1439: Bài test đồng thời N request không xác nhận quá ATP.
+1440: Lỗi giữa transaction không để order thiếu item hoặc reservation mồ côi.
+1441: Replay request không tạo order number thứ hai.
+1442: UC-05 Thanh toán online và xử lý webhook
+1443: Thuộc tính
+1444: Nội dung
+1445: Mục tiêu
+1446: Xác nhận thanh toán chính xác dù redirect thất bại, webhook lặp hoặc đến sai thứ tự.
+1447: Tác nhân
+1448: Khách; cổng thanh toán; payment và order modules; tài chính.
+1449: Kích hoạt
+1450: Khách chọn thanh toán online cho order chờ thanh toán.
+1451: Tiền điều kiện
+1452: Order chưa thanh toán, chưa hết hạn; amount/currency hợp lệ.
+1453: Hậu điều kiện
+1454: Payment và order ở trạng thái nhất quán; reservation được xác nhận hoặc giải phóng theo kết quả.
+1455: Quy tắc liên quan
+1456: Webhook là nguồn sự thật; xác thực chữ ký; idempotent; amount/currency/order phải khớp.
+1457: 
+1458: Luồng chính
+1459: Backend tạo payment attempt và gửi request ký tới PSP.
+1460: PSP trả checkout URL/token; trình duyệt chuyển hướng hoặc mở hosted component.
+1461: Khách hoàn tất xác thực tại PSP; PSP gửi webhook tới endpoint chuyên dụng.
+1462: Endpoint kiểm tra chữ ký, timestamp/replay, schema và provider event id.
+1463: Payment service khóa attempt/order, đối chiếu amount/currency/reference và transition.
+1464: Hệ thống đánh dấu succeeded, xác nhận order/reservation và ghi outbox PaymentSucceeded.
+1465: Redirect page hỏi trạng thái server và hiển thị xác nhận; notification được gửi nền.
+1466: Luồng thay thế và ngoại lệ
+1467: A1 Webhook lặp: trả success theo yêu cầu đối tác nhưng không chạy tác động lần hai.
+1468: A2 Webhook sai số tiền: đưa manual review, cảnh báo tài chính, không xác nhận order.
+1469: A3 Redirect thành công nhưng webhook chưa đến: hiển thị Đang xác nhận và polling có giới hạn.
+1470: A4 Khách đóng trình duyệt: webhook vẫn hoàn tất order và gửi thông báo.
+1471: A5 Timeout khi tạo payment: dùng idempotency để query/retry, không tạo attempt trùng ngoài ý muốn.
+1472: Tiêu chí nghiệm thu
+1473: 100 lần replay cùng provider event chỉ tạo một payment transition và một confirmation event.
+1474: Sửa tham số redirect không làm order paid.
+1475: Secret, token nhạy cảm và dữ liệu thẻ không xuất hiện trong log.
+1476: UC-06 Phân bổ và hoàn tất giao lắp
+1477: Thuộc tính
+1478: Nội dung
+1479: Mục tiêu
+1480: Đưa order đã xác nhận qua kho, vận chuyển và lắp đặt với timeline có thể truy vết.
+1481: Tác nhân
+1482: OMS; quản lý kho; nhân viên kho; điều phối; đối tác vận chuyển/lắp đặt.
+1483: Kích hoạt
+1484: Order chuyển CONFIRMED và không bị hold.
+1485: Tiền điều kiện
+1486: Payment/COD hợp lệ; order items có fulfillment type và địa chỉ phục vụ.
+1487: Hậu điều kiện
+1488: Các item được giao/lắp hoặc vào exception flow; tồn và trạng thái khớp.
+1489: Quy tắc liên quan
+1490: Không tự thay SKU; scan xác nhận; event đối tác idempotent; partial delivery có số lượng.
+1491: 
+1492: Luồng chính
+1493: Allocation engine nhóm item và chọn kho/nguồn sản xuất theo rule.
+1494: Hệ thống tạo fulfillment order và pick tasks theo priority/SLA.
+1495: Kho pick, scan đúng SKU/số lượng, đóng gói và xác nhận sẵn sàng.
+1496: Điều phối tạo shipment, tracking và lịch giao/lắp còn capacity.
+1497: Đối tác cập nhật in-transit, out-for-delivery và delivered qua webhook/API.
+1498: Nhân viên ghi bằng chứng giao, kết quả lắp và exception nếu có.
+1499: OMS cộng dồn delivered/installed quantity; khi đủ điều kiện chuyển order completed.
+1500: Luồng thay thế và ngoại lệ
+1501: A1 Thiếu/hỏng khi pick: đặt hold dòng, tìm kho khác hoặc liên hệ khách; không scan thay SKU.
+1502: A2 Giao thất bại: lưu reason, phí nếu chính sách, đặt lịch lại hoặc trả kho.
+1503: A3 Khách đổi lịch: kiểm tra cutoff/capacity, cập nhật và thông báo mọi bên.
+1504: A4 Shipment một phần: cập nhật số lượng giao, giữ phần còn lại ở trạng thái phù hợp.
+1505: Tiêu chí nghiệm thu
+1506: Tổng delivered của dòng không vượt ordered quantity.
+1507: Mỗi status event có source, external id, timestamp và raw payload bảo vệ theo retention.
+1508: Order không completed nếu còn item bắt buộc chưa giao/lắp hoặc exception mở.
+1509: UC-07 Khách hủy đơn trước fulfillment
+1510: Thuộc tính
+1511: Nội dung
+1512: Mục tiêu
+1513: Hủy an toàn item/đơn đủ điều kiện và hoàn nguyên tồn, thanh toán đúng một lần.
+1514: Tác nhân
+1515: Khách hoặc CSKH; order, inventory và payment modules.
+1516: Kích hoạt
+1517: Khách chọn Hủy hoặc CSKH nhận yêu cầu.
+1518: Tiền điều kiện
+1519: Order thuộc quyền; trạng thái nằm trong cửa sổ hủy hoặc có approver override.
+1520: Hậu điều kiện
+1521: Item/đơn cancelled; reservation/release/refund/task liên quan nhất quán.
+1522: Quy tắc liên quan
+1523: Reason bắt buộc; không hủy quá số lượng; refund theo số tiền thực thu và allocation.
+1524: 
+1525: Luồng chính
+1526: Hệ thống tải eligibility và hiển thị item có thể hủy cùng tác động dự kiến.
+1527: Người dùng chọn item/số lượng, lý do và xác nhận.
+1528: Backend khóa order, kiểm tra lại trạng thái và task fulfillment.
+1529: Order service cập nhật cancelled quantity và ghi event/reason.
+1530: Inventory giải phóng reservation hoặc tạo ledger trả tồn phù hợp.
+1531: Payment service tạo refund request nếu đã thu tiền.
+1532: Hệ thống hủy task chưa thực hiện, gửi thông báo và cập nhật timeline.
+1533: Luồng thay thế và ngoại lệ
+1534: A1 Đã pick/ship: từ chối self-cancel và đề nghị quy trình return/CSKH.
+1535: A2 Refund lỗi: order vẫn ghi hủy nhưng refund ở trạng thái failed/pending retry và cảnh báo.
+1536: A3 Hai tác nhân hủy đồng thời: optimistic version đảm bảo chỉ một transition có hiệu lực.
+1537: Tiêu chí nghiệm thu
+1538: Replay lệnh hủy không giải phóng tồn hoặc refund hai lần.
+1539: Partial cancel phân bổ discount/fee theo quy tắc đã phê duyệt.
+1540: Khách nhận lý do rõ nếu không còn đủ điều kiện hủy.
+1541: UC-08 Yêu cầu đổi trả và hoàn tiền
+1542: Thuộc tính
+1543: Nội dung
+1544: Mục tiêu
+1545: Giải quyết đổi trả minh bạch từ yêu cầu đến kiểm nhận và refund.
+1546: Tác nhân
+1547: Khách; CSKH; quản lý phê duyệt; kho; logistics; tài chính.
+1548: Kích hoạt
+1549: Khách chọn Yêu cầu hỗ trợ trên order item đã giao.
+1550: Tiền điều kiện
+1551: Item thuộc order của khách; còn entitlement hoặc được mở ngoại lệ.
+1552: Hậu điều kiện
+1553: Case đóng với resolution, tồn và tài chính đã ghi nhận; timeline/audit đầy đủ.
+1554: Quy tắc liên quan
+1555: Không vượt số lượng đã giao; policy theo loại hàng; maker-checker; refund không vượt khả hoàn.
+1556: 
+1557: Luồng chính
+1558: Khách chọn item, số lượng, lý do, resolution và tải bằng chứng.
+1559: Hệ thống kiểm tra eligibility và tạo case với SLA/owner.
+1560: CSKH xem order, policy, bằng chứng và yêu cầu bổ sung nếu cần.
+1561: Người có quyền phê duyệt phương án và điều kiện thu hồi/kiểm nhận.
+1562: Hệ thống tạo pickup/return shipment và cập nhật khách.
+1563: Kho nhận, scan, kiểm tra, ghi disposition và bằng chứng.
+1564: Nếu đủ gate, tài chính tạo refund hoặc fulfillment tạo exchange/repair task.
+1565: Khi các task kết thúc, case đóng và gửi kết quả cho khách.
+1566: Luồng thay thế và ngoại lệ
+1567: A1 Không đủ điều kiện tự động: vẫn cho gửi khiếu nại nếu chính sách, gắn manual review.
+1568: A2 Hàng nhận khác mô tả: kho đặt hold, CSKH điều tra, không tự từ chối hoặc cộng tồn.
+1569: A3 Pickup thất bại: đặt lịch lại trong giới hạn; ghi rõ bên chịu phí theo policy.
+1570: A4 Refund một phần: lưu calculation và approval; khách thấy số tiền, kênh, ETA.
+1571: Tiêu chí nghiệm thu
+1572: Hai case đồng thời không thể nhận entitlement cùng một số lượng.
+1573: Mọi quyết định có reason code, actor và bằng chứng; không sửa lịch sử.
+1574: Refund thành công đối soát được với payment gốc và case.
+1575: UC-09 Quản lý sản phẩm và SKU
+1576: Thuộc tính
+1577: Nội dung
+1578: Mục tiêu
+1579: Đưa sản phẩm đạt chất lượng từ draft đến publish mà không tạo dữ liệu catalog mâu thuẫn.
+1580: Tác nhân
+1581: Catalog Editor; approver; media service; search indexer.
+1582: Kích hoạt
+1583: Nhân viên tạo hoặc cập nhật product.
+1584: Tiền điều kiện
+1585: Người dùng có quyền và taxonomy/attribute schema đã cấu hình.
+1586: Hậu điều kiện
+1587: Product draft, scheduled hoặc published; index/cache được cập nhật qua event.
+1588: Quy tắc liên quan
+1589: SKU/tổ hợp duy nhất; validation theo category; thay đổi nhạy cảm có review; version/audit.
+1590: 
+1591: Luồng chính
+1592: Editor tạo product draft, chọn category và nhập trường chung.
+1593: Hệ thống nạp attribute schema bắt buộc theo category.
+1594: Editor tạo SKU/tổ hợp, giá tham chiếu, thông số giao vận và lead time.
+1595: Editor tải media, đặt alt text, thứ tự và mapping SKU.
+1596: Hệ thống chạy validation completeness, uniqueness, unit và policy.
+1597: Editor xem storefront preview trên desktop/mobile.
+1598: Editor gửi duyệt hoặc publish nếu có quyền; hệ thống tạo version và event.
+1599: Search/cache nhận event và cập nhật trong SLA; audit lưu diff.
+1600: Luồng thay thế và ngoại lệ
+1601: A1 Import hàng loạt: dry-run, báo lỗi theo dòng; chỉ commit dòng hợp lệ theo lựa chọn được duyệt.
+1602: A2 Media scan lỗi: cách ly, không cho publish asset.
+1603: A3 Index lỗi: product vẫn là nguồn sự thật; retry và cảnh báo khi quá SLA.
+1604: Tiêu chí nghiệm thu
+1605: Không publish product thiếu trường Must theo category.
+1606: Rollback tạo version mới từ nội dung cũ, không xóa lịch sử.
+1607: PDP công khai và search phản ánh cùng product version trong SLA.
+1608: UC-10 Điều chỉnh tồn và đối soát kho
+1609: Thuộc tính
+1610: Nội dung
+1611: Mục tiêu
+1612: Sửa chênh lệch tồn có kiểm soát mà giữ được ledger và trách nhiệm phê duyệt.
+1613: Tác nhân
+1614: Nhân viên kho; quản lý kho; auditor.
+1615: Kích hoạt
+1616: Kiểm kê, nhận hàng, hỏng mất hoặc phát hiện chênh lệch.
+1617: Tiền điều kiện
+1618: SKU/kho tồn tại; người dùng có scope kho; kỳ kiểm kê hợp lệ.
+1619: Hậu điều kiện
+1620: Ledger entry được tạo, số tổng hợp cập nhật, approval/audit đầy đủ.
+1621: Quy tắc liên quan
+1622: Không sửa số tổng hợp trực tiếp; reason bắt buộc; maker-checker theo ngưỡng; ATP không âm.
+1623: 
+1624: Luồng chính
+1625: Nhân viên chọn kho, SKU, loại adjustment, số lượng và reason.
+1626: Hệ thống hiển thị on-hand/reserved/blocked hiện tại và tác động dự kiến.
+1627: Backend validate scope, số lượng, lot/serial nếu có và version hiện tại.
+1628: Nếu dưới ngưỡng, transaction tạo ledger và cập nhật aggregate; nếu trên ngưỡng tạo pending approval.
+1629: Quản lý khác người tạo xem bằng chứng và approve/reject.
+1630: Sau approve, hệ thống áp dụng trên version mới nhất hoặc yêu cầu tính lại nếu đã đổi.
+1631: Hệ thống phát event, cập nhật ATP/search và lưu audit.
+1632: Luồng thay thế và ngoại lệ
+1633: A1 Adjustment làm ATP âm do reservation: chặn và yêu cầu xử lý reservation/exception.
+1634: A2 Version thay đổi trong lúc duyệt: không áp số cũ mù quáng; hiển thị chênh lệch mới.
+1635: A3 Import kiểm kê: batch có dry-run, idempotency và báo cáo lỗi theo dòng.
+1636: Tiêu chí nghiệm thu
+1637: Tổng hợp tồn tái lập được từ ledger cho khoảng thời gian kiểm tra.
+1638: Người tạo không tự duyệt adjustment vượt ngưỡng.
+1639: Mọi thay đổi hiển thị before, delta, after, reason và tham chiếu chứng từ.
+1640: UC-11 Tạo khuyến mại và phát hành voucher
+1641: Thuộc tính
+1642: Nội dung
+1643: Mục tiêu
+1644: Triển khai chiến dịch có kiểm soát, không vượt quota hoặc áp dụng sai phạm vi.
+1645: Tác nhân
+1646: Marketing; approver; pricing/promotion engine.
+1647: Kích hoạt
+1648: Marketing tạo chiến dịch mới.
+1649: Tiền điều kiện
+1650: Có quyền; catalog và nhóm khách mục tiêu tồn tại.
+1651: Hậu điều kiện
+1652: Promotion draft/scheduled/active; redemption được đo và audit.
+1653: Quy tắc liên quan
+1654: Thời gian rõ timezone; quota nguyên tử; stacking/priority; budget guard; price floor nếu có.
+1655: 
+1656: Luồng chính
+1657: Marketing chọn loại giảm, điều kiện, phạm vi, thời gian, quota và audience.
+1658: Hệ thống validate xung đột, vòng rule, giá sàn và trường bắt buộc.
+1659: Preview chạy trên giỏ mẫu và ước lượng số SKU/khách bị ảnh hưởng.
+1660: Marketing cấu hình stacking, priority và cách phân bổ discount.
+1661: Nếu vượt ngưỡng rủi ro, chiến dịch chuyển approver; nếu không có thể schedule.
+1662: Job kích hoạt đúng effective time; cache invalidation và event được phát.
+1663: Checkout đánh giá rule server-side và reservation quota nguyên tử.
+1664: Dashboard theo dõi redemption, revenue, budget và anomaly.
+1665: Luồng thay thế và ngoại lệ
+1666: A1 Quota hết giữa hai checkout: chỉ giao dịch giữ quota thành công nhận giảm.
+1667: A2 Hủy order: trả quota theo policy version đã áp dụng, không theo policy mới.
+1668: A3 Emergency stop: người có quyền tắt campaign; order đã xác nhận giữ snapshot.
+1669: Tiêu chí nghiệm thu
+1670: Promotion không làm giá dưới floor khi rule cấm.
+1671: Đồng thời nhiều request không vượt quota tổng hoặc per-customer.
+1672: Có thể giải thích discount nào áp dụng và vì sao rule khác không áp dụng.
+1673: UC-12 Đối soát thanh toán hàng ngày
+1674: Thuộc tính
+1675: Nội dung
+1676: Mục tiêu
+1677: Phát hiện và xử lý chênh lệch giữa payment ledger nội bộ và báo cáo settlement đối tác.
+1678: Tác nhân
+1679: Tài chính; payment service; PSP; operations manager.
+1680: Kích hoạt
+1681: Lịch đối soát hoặc nhân viên tải file settlement.
+1682: Tiền điều kiện
+1683: Có báo cáo/endpoint đối tác; kỳ và timezone được xác định.
+1684: Hậu điều kiện
+1685: Mỗi dòng matched hoặc exception có owner; báo cáo kỳ được khóa/version.
+1686: Quy tắc liên quan
+1687: Không tự sửa giao dịch gốc; match key xác định; file được kiểm tra và lưu bảo vệ; maker-checker cho adjustment.
+1688: 
+1689: Luồng chính
+1690: Job lấy file/API settlement và kiểm tra chữ ký, schema, checksum, kỳ dữ liệu.
+1691: Hệ thống chuẩn hóa provider reference, amount, fee, currency và status.
+1692: Engine match với payment/refund nội bộ theo key và tolerance đã duyệt.
+1693: Kết quả phân loại matched, missing internal, missing provider, duplicate, status/amount mismatch.
+1694: Nhân viên điều tra exception, gắn chứng từ và chọn action đề xuất.
+1695: Approver duyệt adjustment nếu cần; adjustment tạo ledger riêng, không sửa lịch sử.
+1696: Kỳ được đóng khi exception đạt tiêu chí; báo cáo có total control và audit.
+1697: Luồng thay thế và ngoại lệ
+1698: A1 File trùng: checksum/idempotency ngăn import lần hai.
+1699: A2 Schema đổi: cách ly file, cảnh báo; không parse một phần im lặng.
+1700: A3 PSP thiếu file: đánh dấu kỳ pending và escalates theo SLA.
+1701: Tiêu chí nghiệm thu
+1702: Tổng amount/fee/refund trước và sau match có control totals.
+1703: Mọi exception có trạng thái, owner, aging và bằng chứng.
+1704: Người dùng không thể xóa kỳ đã đóng; mở lại cần quyền và audit.
+1705: 8 Yêu cầu dữ liệu
+1706: Mô hình dữ liệu phải ưu tiên tính đúng của giao dịch và khả năng truy vết. ERD dưới đây là mô hình khái niệm rút gọn; thiết kế vật lý có thể tách bảng, nhưng không được làm mất các quan hệ và snapshot nghiệp vụ đã nêu.
+1707: 
+1708: Hình 7 ERD khái niệm rút gọn
+1709: 8.1 Danh mục thực thể
+1710: Thực thể
+1711: Mục đích
+1712: Khóa
+1713: Phân loại
+1714: User
+1715: Khách và định danh cốt lõi
+1716: user_id
+1717: Hạn chế
+1718: Identity/Credential
+1719: Email/phone verified, auth factor
+1720: identity_id
+1721: Nhạy cảm
+1722: Consent
+1723: Loại, phiên bản, bằng chứng consent
+1724: consent_id
+1725: Nhạy cảm
+1726: Address
+1727: Sổ địa chỉ khách
+1728: address_id
+1729: Dữ liệu cá nhân
+1730: Product
+1731: Thông tin sản phẩm cha
+1732: product_id
+1733: Công khai khi publish
+1734: SKU
+1735: Biến thể bán và thông số fulfillment
+1736: sku_id
+1737: Nội bộ/công khai chọn lọc
+1738: Category/Attribute
+1739: Taxonomy và schema thuộc tính
+1740: category_id
+1741: Nội bộ
+1742: MediaAsset
+1743: Ảnh/video/tài liệu và metadata
+1744: asset_id
+1745: Công khai/riêng
+1746: Price
+1747: Giá có hiệu lực theo SKU/kênh
+1748: price_id
+1749: Nội bộ trước hiệu lực
+1750: Promotion/Voucher
+1751: Rule, quota và redemption
+1752: promotion_id
+1753: Nội bộ
+1754: Warehouse
+1755: Kho và vùng phục vụ
+1756: warehouse_id
+1757: Nội bộ
+1758: InventoryLedger
+1759: Giao dịch tăng/giảm/giữ tồn
+1760: ledger_id
+1761: Nhạy cảm vận hành
+1762: InventoryBalance
+1763: Số tổng hợp theo SKU/kho
+1764: warehouse_id + sku_id
+1765: Nội bộ
+1766: Cart/CartItem
+1767: Ý định mua chưa cam kết
+1768: cart_id/item_id
+1769: Hạn chế
+1770: ShippingQuote
+1771: Phương án, phí, ETA, version, expiry
+1772: quote_id
+1773: Hạn chế
+1774: Order/OrderItem
+1775: Cam kết mua và snapshot
+1776: order_id/item_id
+1777: Dữ liệu giao dịch
+1778: Payment/Refund
+1779: Attempt, settlement, hoàn tiền
+1780: payment_id/refund_id
+1781: Tài chính nhạy cảm
+1782: FulfillmentOrder
+1783: Nhóm thực hiện theo nguồn
+1784: fulfillment_id
+1785: Nội bộ
+1786: Shipment
+1787: Vận đơn, tracking, trạng thái
+1788: shipment_id
+1789: Hạn chế
+1790: InstallationAppointment
+1791: Lịch và kết quả lắp đặt
+1792: appointment_id
+1793: Hạn chế
+1794: ReturnRequest/ReturnItem
+1795: Đổi trả và entitlement
+1796: return_id/item_id
+1797: Hạn chế
+1798: WarrantyCase
+1799: Bảo hành, sửa chữa
+1800: case_id
+1801: Hạn chế
+1802: Review
+1803: Rating, nội dung, moderation
+1804: review_id
+1805: Công khai sau duyệt
+1806: Notification
+1807: Thông điệp và trạng thái gửi
+1808: notification_id
+1809: Hạn chế
+1810: AuditLog
+1811: Ai làm gì, khi nào, before/after
+1812: audit_id
+1813: Bảo mật
+1814: OutboxEvent
+1815: Sự kiện giao dịch chờ phát
+1816: event_id
+1817: Nội bộ
+1818: 
+1819: 8.2 Trường dữ liệu trọng yếu
+1820: 8.2.1 Product và SKU
+1821: Trường
+1822: Kiểu khái niệm
+1823: Bắt buộc
+1824: Ràng buộc
+1825: product_id
+1826: UUID
+1827: Có
+1828: Bất biến; không dùng mã tuần tự công khai
+1829: name
+1830: String
+1831: Có
+1832: 1–200 ký tự; sanitize; hỗ trợ tiếng Việt
+1833: slug
+1834: String
+1835: Có
+1836: Duy nhất; lowercase; redirect khi đổi
+1837: status
+1838: Enum
+1839: Có
+1840: draft, review, scheduled, published, archived
+1841: category_id
+1842: FK
+1843: Có
+1844: Category active
+1845: sku_code
+1846: String
+1847: Có
+1848: Duy nhất; không tái sử dụng
+1849: option_values
+1850: Map/FK
+1851: Có
+1852: Tổ hợp duy nhất trong product
+1853: dimensions
+1854: Decimal + unit
+1855: Có
+1856: Dài/rộng/cao dương; đơn vị chuẩn mm/cm
+1857: package_dimensions
+1858: Decimal + unit
+1859: Có
+1860: Dùng quote logistics
+1861: weight
+1862: Decimal
+1863: Có
+1864: >0; đơn vị kg
+1865: fulfillment_type
+1866: Enum
+1867: Có
+1868: stock, transfer, made_to_order
+1869: lead_time_days
+1870: Integer/range
+1871: Theo loại
+1872: Không âm; version theo effective time
+1873: 
+1874: 8.2.2 Order và OrderItem
+1875: Trường
+1876: Kiểu khái niệm
+1877: Bắt buộc
+1878: Ràng buộc
+1879: order_id
+1880: UUID
+1881: Có
+1882: Khóa nội bộ bất biến
+1883: order_number
+1884: String
+1885: Có
+1886: Duy nhất, khó đoán, thân thiện hỗ trợ
+1887: customer_id
+1888: FK nullable
+1889: Tùy
+1890: Null cho guest; liên kết sau phải kiểm soát
+1891: status
+1892: Enum
+1893: Có
+1894: Transition theo state machine
+1895: currency
+1896: ISO code
+1897: Có
+1898: VND baseline
+1899: subtotal/discount/shipping/tax/total
+1900: Decimal
+1901: Có
+1902: Không floating; total theo công thức được kiểm thử
+1903: shipping_address_snapshot
+1904: Object
+1905: Có
+1906: Không bị sửa bởi address book
+1907: terms_version
+1908: String
+1909: Có
+1910: Phiên bản khách đã đồng ý
+1911: source/channel
+1912: Enum
+1913: Có
+1914: web, assisted, import nếu được phép
+1915: sku_snapshot
+1916: Object
+1917: Có
+1918: Tên, thuộc tính, mã, media ref tại thời điểm mua
+1919: unit_price/discount_allocation
+1920: Decimal
+1921: Có
+1922: Tổng allocation khớp order
+1923: ordered/cancelled/delivered/returned_qty
+1924: Integer
+1925: Có
+1926: Mỗi giá trị không âm và quan hệ không vượt ordered
+1927: 
+1928: 8.2.3 Payment và Refund
+1929: Trường
+1930: Kiểu khái niệm
+1931: Bắt buộc
+1932: Ràng buộc
+1933: payment_id
+1934: UUID
+1935: Có
+1936: Bất biến
+1937: order_id
+1938: FK
+1939: Có
+1940: Order tồn tại
+1941: method/provider
+1942: Enum/String
+1943: Có
+1944: Giá trị cấu hình
+1945: attempt_no
+1946: Integer
+1947: Có
+1948: Tăng theo order/method
+1949: idempotency_key
+1950: String
+1951: Có
+1952: Duy nhất trong scope
+1953: provider_reference
+1954: String
+1955: Theo kênh
+1956: Duy nhất khi PSP bảo đảm
+1957: amount/currency
+1958: Decimal/code
+1959: Có
+1960: Amount dương; khớp order hoặc rule partial
+1961: status
+1962: Enum
+1963: Có
+1964: created, pending, succeeded, failed, expired, review
+1965: provider_event_id
+1966: String
+1967: Webhook
+1968: Unique để dedupe
+1969: refund_amount
+1970: Decimal
+1971: Có
+1972: Tổng succeeded không vượt refundable
+1973: masked_instrument
+1974: String
+1975: Tùy
+1976: Chỉ dữ liệu đã che từ PSP; không PAN/CVV
+1977: 
+1978: 8.3 Chất lượng và toàn vẹn dữ liệu
+1979: Mã
+1980: Yêu cầu dữ liệu
+1981: DR-01
+1982: Khóa ngoại và unique constraint phải bảo vệ các invariant quan trọng, không chỉ dựa UI.
+1983: DR-02
+1984: Mọi bảng giao dịch có created_at; bảng mutable có updated_at/version; thời gian lưu UTC.
+1985: DR-03
+1986: Soft delete chỉ dùng khi phù hợp; record tài chính/đơn/audit không xóa cứng qua ứng dụng.
+1987: DR-04
+1988: Số tiền dùng decimal chính xác hoặc integer đơn vị nhỏ nhất; rounding rule tập trung.
+1989: DR-05
+1990: Mọi import phải có batch_id, source, checksum, idempotency và report kết quả.
+1991: DR-06
+1992: Dữ liệu đối tác giữ raw reference/payload tối thiểu cần thiết, mã hóa và retention riêng.
+1993: DR-07
+1994: PII trong môi trường non-production phải synthetic hoặc masking không thể đảo ngược.
+1995: DR-08
+1996: Schema change phải tương thích rolling deploy hoặc có kế hoạch migration/rollback.
+1997: DR-09
+1998: Search/report projections phải có watermark/checkpoint và cơ chế rebuild.
+1999: DR-10
+2000: Data reconciliation định kỳ kiểm tra order-payment, inventory ledger-balance và shipment-order.
+2001: 
+2002: 8.4 Lưu trữ và vòng đời dữ liệu
+2003: Nhóm dữ liệu
+2004: Nguyên tắc retention
+2005: Kết thúc retention
+2006: Tài khoản và hồ sơ
+2007: Trong thời gian cung cấp dịch vụ và thời hạn hợp pháp/đã công bố.
+2008: Xóa hoặc ẩn danh; giữ phần bắt buộc có hạn chế truy cập.
+2009: Đơn, hóa đơn, thanh toán
+2010: Theo nghĩa vụ kế toán, thuế, tranh chấp và chính sách đã duyệt.
+2011: Archive bảo vệ hoặc hủy an toàn theo lịch.
+2012: Consent và audit
+2013: Ít nhất đủ chứng minh hiệu lực, thay đổi và trách nhiệm.
+2014: Archive bất biến hoặc hủy theo phê duyệt pháp chế.
+2015: Cart và session
+2016: Ngắn hạn, TTL cấu hình; cart đăng nhập có thể dài hơn.
+2017: Purge tự động; giữ số liệu aggregate không nhận diện.
+2018: Media return/warranty
+2019: Trong vòng đời case và thời hạn khiếu nại cần thiết.
+2020: Xóa file, metadata hoặc ẩn danh theo policy.
+2021: Log kỹ thuật
+2022: Ngắn nhất đủ vận hành, bảo mật và điều tra.
+2023: Rotate/purge; PII/secret không được đưa vào từ đầu.
+2024: Analytics
+2025: Theo consent và mục đích; ưu tiên pseudonymous/aggregate.
+2026: Purge hoặc aggregate không nhận diện.
+2027: 
+2028: Thời hạn cụ thể phải nằm trong bảng retention được Business Owner, Security và pháp chế phê duyệt; không hard-code trong ứng dụng nếu chưa có quyết định.
+2029: 9 Giao diện ngoài và API
+2030: 9.1 Tích hợp ngoài
+2031: Hệ thống
+2032: Dữ liệu/chức năng
+2033: Rủi ro cần kiểm soát
+2034: Cơ chế
+2035: Cổng thanh toán
+2036: Tạo giao dịch, webhook, query, refund, settlement
+2037: Chữ ký, idempotency, timeout, sandbox, amount mismatch
+2038: Webhook + reconciliation
+2039: Vận chuyển
+2040: Quote, tạo vận đơn, label, tracking, hủy
+2041: Mapping trạng thái, duplicate, rate limit, SLA
+2042: Webhook/polling + retry
+2043: Đội lắp đặt
+2044: Capacity, lịch, assignment, kết quả
+2045: Có thể không có API; cần manual fallback
+2046: API hoặc admin workflow
+2047: Email/SMS/Zalo
+2048: OTP và thông báo giao dịch
+2049: Template, opt-out, delivery receipt, quota
+2050: Queue + provider adapter
+2051: Object storage/CDN
+2052: Media, tài liệu, bằng chứng
+2053: Signed URL, malware scan, lifecycle
+2054: Private bucket + CDN public chọn lọc
+2055: Analytics/Tag manager
+2056: Sự kiện hành vi
+2057: Consent, schema, PII leakage
+2058: Server/client events có data contract
+2059: Hóa đơn điện tử
+2060: Phát hành và tra cứu chứng từ
+2061: Quy định nhà cung cấp, retry, mã tham chiếu
+2062: Async + reconciliation
+2063: 
+2064: 9.2 Quy ước API
+2065: REST/JSON qua HTTPS; resource naming nhất quán; thời gian ISO 8601 có timezone; tiền tệ và amount có kiểu rõ.
+2066: Mọi endpoint ghi quan trọng nhận Idempotency-Key; server lưu request fingerprint và response trong TTL phù hợp.
+2067: Lỗi theo cấu trúc code, message thân thiện, field_errors, correlation_id; không trả stack trace hoặc secret.
+2068: Phân trang cursor ưu tiên cho dữ liệu thay đổi nhanh; limit có trần; sort/filter whitelist.
+2069: Optimistic concurrency qua version/ETag cho tài nguyên dễ xung đột; lỗi 409 trả version hiện tại.
+2070: Webhook endpoint tách route, xác thực signature, chống replay, lưu event id và phản hồi nhanh trước xử lý nền khi phù hợp.
+2071: API version theo compatibility contract; breaking change cần version hoặc migration period và consumer inventory.
+2072: 9.3 Danh mục endpoint tham chiếu
+2073: Method
+2074: Endpoint
+2075: Mục đích
+2076: Bảo vệ
+2077: Liên kết
+2078: POST
+2079: /v1/auth/register
+2080: Tạo challenge đăng ký
+2081: Public + rate limit
+2082: FR-IDN-01
+2083: POST
+2084: /v1/auth/verify
+2085: Xác minh và tạo tài khoản
+2086: Challenge
+2087: FR-IDN-01
+2088: POST
+2089: /v1/auth/login
+2090: Đăng nhập
+2091: Public + abuse control
+2092: FR-IDN-02
+2093: GET
+2094: /v1/products
+2095: PLP/search/filter
+2096: Public
+2097: FR-SRH-01..07
+2098: GET
+2099: /v1/products/{slug}
+2100: PDP và biến thể
+2101: Public
+2102: FR-PDP-01..03
+2103: POST
+2104: /v1/shipping-quotes
+2105: Ước tính giao lắp
+2106: Session
+2107: FR-PDP-04
+2108: GET
+2109: /v1/cart
+2110: Lấy cart hiện tại
+2111: Session
+2112: FR-CAR-01
+2113: POST
+2114: /v1/cart/items
+2115: Thêm SKU
+2116: Session + idempotency
+2117: FR-CAR-01
+2118: PATCH
+2119: /v1/cart/items/{id}
+2120: Đổi số lượng/dịch vụ
+2121: Session + version
+2122: FR-CAR-01
+2123: POST
+2124: /v1/cart/vouchers
+2125: Áp voucher
+2126: Session
+2127: FR-CAR-05
+2128: POST
+2129: /v1/checkout/validate
+2130: Re-validate và quote
+2131: Session
+2132: FR-CHK-05..07
+2133: POST
+2134: /v1/orders
+2135: Tạo order + reservation
+2136: Session + idempotency
+2137: FR-CHK-07
+2138: GET
+2139: /v1/orders/{number}
+2140: Chi tiết/timeline
+2141: Owner/guest token
+2142: FR-ORD-01
+2143: POST
+2144: /v1/orders/{id}/cancellations
+2145: Yêu cầu hủy
+2146: Owner/CS + idempotency
+2147: FR-ORD-05
+2148: POST
+2149: /v1/orders/{id}/payments
+2150: Tạo payment attempt
+2151: Owner + idempotency
+2152: FR-PAY-02
+2153: POST
+2154: /v1/webhooks/payments/{provider}
+2155: Nhận event PSP
+2156: Signature + replay guard
+2157: FR-PAY-03..05
+2158: POST
+2159: /v1/webhooks/shipments/{provider}
+2160: Nhận tracking event
+2161: Signature + dedupe
+2162: FR-FUL-07
+2163: POST
+2164: /v1/returns
+2165: Tạo return/warranty case
+2166: Owner + idempotency
+2167: FR-AFT-01..03
+2168: GET
+2169: /v1/returns/{id}
+2170: Theo dõi case
+2171: Owner/assigned staff
+2172: FR-AFT-10
+2173: POST
+2174: /v1/reviews
+2175: Tạo review
+2176: Customer
+2177: FR-REV-01
+2178: POST
+2179: /v1/admin/products
+2180: Tạo product draft
+2181: Catalog role
+2182: FR-CAT-01
+2183: POST
+2184: /v1/admin/products/{id}/publish
+2185: Publish version
+2186: Catalog approver
+2187: FR-CAT-01
+2188: POST
+2189: /v1/admin/inventory/adjustments
+2190: Điều chỉnh tồn
+2191: Warehouse scope
+2192: FR-FUL-02
+2193: POST
+2194: /v1/admin/refunds
+2195: Tạo refund
+2196: Finance + idempotency
+2197: FR-PAY-08
+2198: GET
+2199: /v1/admin/reconciliation
+2200: Kỳ/exception đối soát
+2201: Finance
+2202: FR-PAY-07
+2203: GET
+2204: /v1/admin/audit-logs
+2205: Tra cứu audit
+2206: Auditor/Admin
+2207: FR-OPS-10
+2208: 
+2209: Danh mục endpoint là hợp đồng khái niệm để ước lượng và thiết kế. OpenAPI chi tiết phải được sinh/duy trì cùng mã nguồn, có example, schema, error và security scheme; thay đổi breaking phải qua review.
+2210: 9.4 Mẫu payload khái niệm
+2211: POST /v1/ordersIdempotency-Key: 7ef2...{  "cart_id": "...",  "shipping_address_id": "...",  "shipping_quote_id": "...",  "payment_method": "QR",  "terms_version": "2026-11"}201 Created{  "order_number": "MG-26-X8Q4P2",  "status": "PENDING_PAYMENT",  "amount": 13140000,  "currency": "VND",  "payment_expires_at": "2026-11-11T14:30:00Z"}
+2212: 10 Yêu cầu phi chức năng
+2213: Các NFR được viết theo mục tiêu đo được. Giá trị là baseline cho MVP với tải dự kiến; kiến trúc sư và Product Owner phải hiệu chỉnh sau capacity planning, nhưng mọi thay đổi phải giữ tiêu chí kiểm thử cụ thể.
+2214: 10.1 Hiệu năng và khả năng mở rộng
+2215: Mã
+2216: Yêu cầu đo được
+2217: Mức mục tiêu
+2218: Cách kiểm chứng
+2219: NFR-PERF-01
+2220: Trang PLP/PDP phải đạt LCP p75 ≤2,5 giây trên mobile thực tế trong điều kiện đo đã thống nhất.
+2221: p75 ≤2,5 s
+2222: RUM và lab trên mạng/thiết bị chuẩn
+2223: NFR-PERF-02
+2224: API đọc phổ biến phải có latency p95 ≤500 ms, không tính thời gian đối tác ngoài được công bố riêng.
+2225: p95 ≤500 ms
+2226: Load test và APM
+2227: NFR-PERF-03
+2228: API ghi cart phải p95 ≤800 ms; tạo order nội bộ p95 ≤1,5 s trước bước PSP.
+2229: Theo endpoint
+2230: Load test với DB gần production
+2231: NFR-PERF-04
+2232: Search query p95 ≤700 ms với facet và số lượng catalog mục tiêu.
+2233: p95 ≤700 ms
+2234: Search benchmark dữ liệu đại diện
+2235: NFR-PERF-05
+2236: Hệ thống phải chịu ít nhất 300 request/giây đọc và 30 order/phút ở baseline, còn 30% headroom.
+2237: Baseline +30%
+2238: Stress/capacity test
+2239: NFR-PERF-06
+2240: Job nền phải có backlog age p95 dưới 2 phút cho notification và 5 phút cho projection thông thường.
+2241: 2–5 phút
+2242: Queue metrics
+2243: NFR-PERF-07
+2244: Export lớn phải chạy nền, không giữ HTTP request quá 30 giây.
+2245: Async
+2246: Integration test và resource monitor
+2247: NFR-PERF-08
+2248: Ảnh phải responsive, lazy-load ngoài viewport và dùng định dạng nén phù hợp.
+2249: Theo image budget
+2250: Lighthouse và network trace
+2251: 
+2252: 10.2 Sẵn sàng, tin cậy và nhất quán
+2253: Mã
+2254: Yêu cầu đo được
+2255: Mức mục tiêu
+2256: Cách kiểm chứng
+2257: NFR-REL-01
+2258: Storefront và API mua hàng phải đạt availability tháng ≥99,9%, loại trừ bảo trì được thông báo.
+2259: ≥99,9%
+2260: Synthetic monitoring + SLO report
+2261: NFR-REL-02
+2262: Admin portal phải đạt availability tháng ≥99,5% trong giờ vận hành.
+2263: ≥99,5%
+2264: Synthetic monitoring
+2265: NFR-REL-03
+2266: Order/payment/inventory operation phải có idempotency và transaction/outbox phù hợp.
+2267: Không tác động trùng
+2268: Fault injection và replay test
+2269: NFR-REL-04
+2270: Retry phải dùng exponential backoff, jitter, giới hạn và circuit breaker với hệ thống ngoài.
+2271: Không retry storm
+2272: Chaos test và metrics
+2273: NFR-REL-05
+2274: Dead-letter message phải có cảnh báo, công cụ inspect/replay theo quyền và idempotency.
+2275: 100% DLQ có owner
+2276: Runbook drill
+2277: NFR-REL-06
+2278: Mọi trạng thái nghiệp vụ quan trọng phải có transition validation và event history.
+2279: 100% transition
+2280: State-machine tests
+2281: NFR-REL-07
+2282: Clock drift của node xử lý giao dịch không vượt 1 giây so với nguồn đồng bộ.
+2283: ≤1 s
+2284: Infrastructure monitoring
+2285: NFR-REL-08
+2286: Đối soát tự động phải phát hiện paid-unconfirmed, negative ATP và orphan shipment trong 15 phút hoặc lịch đã duyệt.
+2287: ≤15 phút
+2288: Reconciliation test
+2289: 
+2290: 10.3 Bảo mật
+2291: Mã
+2292: Yêu cầu đo được
+2293: Mức mục tiêu
+2294: Cách kiểm chứng
+2295: NFR-SEC-01
+2296: Thiết kế và kiểm thử phải bám OWASP ASVS 5.0.0 mức phù hợp; baseline mục tiêu Level 2 cho chức năng giao dịch.
+2297: ASVS L2 scope
+2298: Security requirement mapping
+2299: NFR-SEC-02
+2300: Mọi lưu lượng công khai phải dùng HTTPS; TLS và cipher theo baseline tổ chức hiện hành.
+2301: 100% HTTPS
+2302: Automated TLS scan
+2303: NFR-SEC-03
+2304: Mật khẩu phải băm bằng thuật toán memory-hard được phê duyệt, có salt và tham số version.
+2305: Không reversible
+2306: Code/config review
+2307: NFR-SEC-04
+2308: Session cookie phải Secure, HttpOnly, SameSite phù hợp; rotate khi login/privilege change.
+2309: 100% session
+2310: DAST và header test
+2311: NFR-SEC-05
+2312: Admin bắt buộc MFA; thao tác refund/role/config rủi ro cao có step-up khi policy yêu cầu.
+2313: MFA 100% admin
+2314: UAT security cases
+2315: NFR-SEC-06
+2316: Authorization phải kiểm tra server-side ở mỗi object/action và chống IDOR/BOLA.
+2317: Không truy cập chéo
+2318: Automated negative tests
+2319: NFR-SEC-07
+2320: Input phải validate theo allowlist/schema; output encode theo context; truy vấn DB parameterized.
+2321: Không injection
+2322: SAST/DAST/code review
+2323: NFR-SEC-08
+2324: CSRF phải được ngăn trên request dùng cookie; CORS chỉ cho origin được phê duyệt.
+2325: Policy rõ
+2326: DAST/config test
+2327: NFR-SEC-09
+2328: Upload phải giới hạn loại/size, kiểm tra signature, malware scan và lưu ngoài web root.
+2329: 100% upload
+2330: Malicious file tests
+2331: NFR-SEC-10
+2332: Secret phải lưu trong secret manager, rotate và không có trong code, image, log hoặc client bundle.
+2333: 0 secret leak
+2334: Secret scan và runtime review
+2335: NFR-SEC-11
+2336: Dữ liệu nhạy cảm at rest phải mã hóa theo khả năng nền tảng; backup cũng được mã hóa.
+2337: Encryption enabled
+2338: Config evidence
+2339: NFR-SEC-12
+2340: Audit log cho auth, quyền, giá, tồn, refund, config phải chống sửa và có correlation id.
+2341: 100% action scope
+2342: Audit sampling
+2343: NFR-SEC-13
+2344: Hệ thống phải có WAF/rate limit/bot controls theo endpoint và không chặn người dùng hợp lệ quá mức.
+2345: Policy theo risk
+2346: Abuse/load tests
+2347: NFR-SEC-14
+2348: Dependency/container phải được quét; lỗ hổng Critical không được phát hành nếu chưa có exception phê duyệt.
+2349: 0 Critical mở
+2350: CI security gate
+2351: NFR-SEC-15
+2352: Dữ liệu thẻ phải được PSP xử lý; hệ thống không lưu CVV/PAN đầy đủ và giảm phạm vi PCI DSS.
+2353: Không card data
+2354: Architecture/log review
+2355: NFR-SEC-16
+2356: Có quy trình incident response, severity, escalation, evidence preservation và diễn tập trước go-live.
+2357: Runbook + drill
+2358: Tabletop exercise
+2359: 
+2360: 10.4 Quyền riêng tư và tuân thủ
+2361: Mã
+2362: Yêu cầu đo được
+2363: Mức mục tiêu
+2364: Cách kiểm chứng
+2365: NFR-PRV-01
+2366: Chỉ thu dữ liệu cần cho mục đích đã công bố; mỗi trường nhạy cảm có owner và purpose.
+2367: Data inventory
+2368: Privacy review
+2369: NFR-PRV-02
+2370: Consent phải cụ thể, có phiên bản, có thể chứng minh và rút lại.
+2371: 100% consent
+2372: Functional/audit tests
+2373: NFR-PRV-03
+2374: Quyền truy cập, chỉnh sửa, tải và yêu cầu xóa dữ liệu phải có workflow xác minh danh tính, SLA và log.
+2375: Workflow đầy đủ
+2376: UAT privacy cases
+2377: NFR-PRV-04
+2378: PII phải che trong giao diện/log/export theo vai trò và mục đích.
+2379: Least privilege
+2380: Role matrix tests
+2381: NFR-PRV-05
+2382: Analytics/marketing tag không chạy trước consent khi pháp lý/policy yêu cầu opt-in.
+2383: Consent gating
+2384: Browser/network inspection
+2385: NFR-PRV-06
+2386: Retention/purge phải tự động theo policy và có legal hold khi được phép.
+2387: Scheduled lifecycle
+2388: Purge drill
+2389: NFR-CMP-01
+2390: Website phải hiển thị thông tin chủ thể, điều khoản giao dịch, thanh toán, giao nhận, đổi trả, bảo hành, privacy và cơ chế khiếu nại.
+2391: Nội dung công khai
+2392: Legal/content checklist
+2393: NFR-CMP-02
+2394: Chủ sở hữu phải thực hiện thủ tục thông báo website thương mại điện tử theo cơ chế hiện hành trước vận hành chính thức.
+2395: Trước go-live
+2396: Evidence gate
+2397: NFR-CMP-03
+2398: Yêu cầu pháp lý phải được pháp chế rà soát tại design gate và release gate vì văn bản có thể thay đổi.
+2399: 2 review gates
+2400: Sign-off record
+2401: 
+2402: 10.5 Khả năng truy cập và khả dụng
+2403: Mã
+2404: Yêu cầu đo được
+2405: Mức mục tiêu
+2406: Cách kiểm chứng
+2407: NFR-A11Y-01
+2408: Storefront và luồng checkout phải đạt WCAG 2.2 AA trong phạm vi được kiểm thử.
+2409: WCAG 2.2 AA
+2410: Automated + manual audit
+2411: NFR-A11Y-02
+2412: Mọi chức năng phải dùng được bằng bàn phím, focus visible và thứ tự focus hợp lý.
+2413: 100% critical flow
+2414: Keyboard manual test
+2415: NFR-A11Y-03
+2416: Ảnh nội dung có alt text; ảnh trang trí bị bỏ qua; biểu đồ có bản text/table.
+2417: 100% relevant media
+2418: A11y audit
+2419: NFR-A11Y-04
+2420: Form có label, instruction, error gắn trường và summary; không chỉ dùng màu báo lỗi.
+2421: 100% form
+2422: Screen reader/form tests
+2423: NFR-A11Y-05
+2424: Tương phản, target size, zoom 200% và reflow không mất nội dung/chức năng.
+2425: AA
+2426: Visual/manual tests
+2427: NFR-UX-01
+2428: Checkout chuẩn không quá bốn bước chính và luôn hiển thị tiến độ/tổng tiền.
+2429: ≤4 bước
+2430: Usability walkthrough
+2431: NFR-UX-02
+2432: Thông báo lỗi phải nói nguyên nhân có thể hành động và giữ dữ liệu người dùng an toàn.
+2433: Critical forms
+2434: Content review/UAT
+2435: NFR-UX-03
+2436: Thiết kế responsive hỗ trợ viewport từ 320 px đến desktop phổ biến.
+2437: ≥320 px
+2438: Cross-device test
+2439: NFR-UX-04
+2440: Tác vụ có hậu quả tài chính phải có xác nhận, trạng thái đang xử lý và chống double submit.
+2441: 100% critical action
+2442: Interaction tests
+2443: 
+2444: 10.6 SEO, tương thích và quốc tế hóa nền
+2445: Mã
+2446: Yêu cầu đo được
+2447: Mức mục tiêu
+2448: Cách kiểm chứng
+2449: NFR-SEO-01
+2450: Trang public quan trọng phải có nội dung crawlable, title, meta, canonical và structured data hợp lệ.
+2451: 100% template
+2452: Crawler/validator
+2453: NFR-SEO-02
+2454: Sitemap cập nhật trong SLA; robots/noindex chặn cart, checkout, account và admin.
+2455: Theo publish SLA
+2456: SEO audit
+2457: NFR-SEO-03
+2458: Đổi slug phải có 301; xóa product dùng trạng thái/redirect theo chiến lược, không trả soft-404.
+2459: Không redirect vòng
+2460: Crawler test
+2461: NFR-COM-01
+2462: Hỗ trợ hai phiên bản gần nhất của Chrome, Edge, Firefox, Safari và browser mobile tương ứng.
+2463: N-1
+2464: Browser matrix
+2465: NFR-COM-02
+2466: Ngày, số, đơn vị và tiền tệ phải qua lớp định dạng; backend không hard-code chuỗi UI.
+2467: I18n-ready
+2468: Code review
+2469: NFR-COM-03
+2470: In/print order summary và invoice link phải đọc được trên A4/Letter thông dụng.
+2471: Không cắt nội dung
+2472: Print preview test
+2473: 
+2474: 10.7 Bảo trì, quan sát và hỗ trợ
+2475: Mã
+2476: Yêu cầu đo được
+2477: Mức mục tiêu
+2478: Cách kiểm chứng
+2479: NFR-MNT-01
+2480: Module phải có ownership, interface và dependency rule; không truy cập bảng module khác tùy tiện.
+2481: Architecture rules
+2482: Static checks/review
+2483: NFR-MNT-02
+2484: Critical business logic phải có unit/integration tests; coverage dùng theo rủi ro, không chỉ phần trăm.
+2485: Risk-based
+2486: CI report
+2487: NFR-MNT-03
+2488: Database migration phải versioned, review, tự động và có chiến lược rollback/forward-fix.
+2489: 100% migration
+2490: Deployment rehearsal
+2491: NFR-OBS-01
+2492: Mỗi request/event phải có correlation/trace id xuyên API, queue và adapter.
+2493: ≥95% critical flow
+2494: Tracing query
+2495: NFR-OBS-02
+2496: Log có cấu trúc, severity, service, event code; không chứa secret/PII thừa.
+2497: Logging standard
+2498: Log sampling/scanner
+2499: NFR-OBS-03
+2500: Có metrics RED/USE, business metrics, dashboard và alert dựa SLO.
+2501: Coverage critical
+2502: Operational readiness review
+2503: NFR-OBS-04
+2504: Alert phải actionable, có owner/runbook và chống alert fatigue.
+2505: 100% paging alert
+2506: Alert review/drill
+2507: NFR-SUP-01
+2508: Admin phải hiển thị correlation id và timeline đủ để CSKH điều tra không cần DB access.
+2509: Critical flows
+2510: Support UAT
+2511: NFR-SUP-02
+2512: Tài liệu runbook phải bao phủ payment delayed, oversell risk, carrier outage, queue backlog và rollback.
+2513: 5 runbook tối thiểu
+2514: Game day
+2515: 
+2516: 10.8 Sao lưu và khôi phục thảm họa
+2517: Mã
+2518: Yêu cầu đo được
+2519: Mức mục tiêu
+2520: Cách kiểm chứng
+2521: NFR-DR-01
+2522: Cơ sở dữ liệu giao dịch mục tiêu RPO ≤15 phút và RTO ≤4 giờ cho sự cố cấp vùng baseline.
+2523: RPO 15m/RTO 4h
+2524: Restore drill
+2525: NFR-DR-02
+2526: Backup phải mã hóa, kiểm tra integrity và có bản tách biệt quyền sản xuất.
+2527: Theo lịch
+2528: Backup evidence
+2529: NFR-DR-03
+2530: Khôi phục phải bao gồm DB, object metadata, secret/config và queue handling cần thiết.
+2531: End-to-end
+2532: DR rehearsal
+2533: NFR-DR-04
+2534: Restore test tối thiểu hàng quý và sau thay đổi lớn; ghi thời gian thực tế và gap.
+2535: Hàng quý
+2536: Drill report
+2537: NFR-DR-05
+2538: Kế hoạch failover/rollback phải ngăn gửi thông báo, webhook hoặc job trùng sau khôi phục.
+2539: Idempotent recovery
+2540: Failure simulation
+2541: 
+2542: 11 Yêu cầu giao diện và trải nghiệm
+2543: Wireframe trong chương này là tham chiếu cấu trúc và ưu tiên thông tin, không phải thiết kế pixel cuối. UX/UI phải kiểm thử với người dùng thật và giữ các thành phần bắt buộc dù thay đổi phong cách hình ảnh.
+2544: 11.1 Nguyên tắc trải nghiệm
+2545: Đưa thông tin giảm rủi ro mua nội thất lên sớm: kích thước, vật liệu, lead time, giao lắp, đổi trả và bảo hành.
+2546: Tổng chi phí phải minh bạch trước nút đặt hàng; không dùng dark pattern, scarcity giả hoặc checkbox marketing chọn sẵn.
+2547: Tổ hợp biến thể không hợp lệ phải được ngăn ngay, nhưng UI vẫn giải thích lựa chọn khả dụng.
+2548: Trạng thái đơn dùng ngôn ngữ khách hiểu; chi tiết kỹ thuật và reason code dành cho admin.
+2549: Mọi trạng thái loading, empty, error, partial và offline/retry phải có thiết kế, không chỉ happy path.
+2550: Mobile là kênh chính để duyệt và theo dõi; tác vụ admin phức tạp ưu tiên desktop nhưng vẫn có responsive tối thiểu.
+2551: 11.2 Kiến trúc thông tin storefront
+2552: Khu vực
+2553: Nội dung chính
+2554: Hành động chính
+2555: Trang chủ
+2556: Điều hướng theo phòng, bộ sưu tập, sản phẩm nổi bật, cam kết
+2557: Tìm kiếm, khám phá collection
+2558: PLP/Search
+2559: Kết quả, facet, sort, quick facts
+2560: Lọc, so sánh, mở PDP
+2561: PDP
+2562: Media, biến thể, giá, thông số, giao lắp, policy, review
+2563: Chọn SKU, quote, add cart
+2564: Cart
+2565: Item, thay đổi, voucher, estimate
+2566: Sửa cart, bắt đầu checkout
+2567: Checkout
+2568: Địa chỉ, giao lắp, payment, review
+2569: Đặt hàng
+2570: Tài khoản
+2571: Hồ sơ, địa chỉ, đơn, wishlist, privacy
+2572: Theo dõi, hậu mãi
+2573: Nội dung
+2574: Cẩm nang đo, chăm sóc, chính sách, liên hệ
+2575: Tìm hiểu, nhận hỗ trợ
+2576: 
+2577: 11.3 Wireframe trang chủ và danh mục
+2578: 
+2579: Hình 8 Wireframe trang chủ và khối sản phẩm
+2580: Header có logo, category chính, search dễ thấy, tài khoản và cart; sticky chỉ khi không che nội dung/focus.
+2581: Hero truyền đạt đề xuất giá trị và một CTA chính; không carousel tự động gây nhiễu.
+2582: Product card tối thiểu có ảnh, tên, giá hoặc khoảng giá, availability badge cần thiết và wishlist.
+2583: Banner/collection có lịch publish, alt text và không nhúng text quan trọng chỉ trong ảnh.
+2584: 11.4 Wireframe trang chi tiết sản phẩm
+2585: 
+2586: Hình 9 Wireframe trang chi tiết sản phẩm
+2587: Gallery hỗ trợ zoom có giới hạn, thumbnail, video tùy chọn và swipe trên mobile; không gây layout shift.
+2588: Selector biến thể cho biết lựa chọn đang active, unavailable và giá/lead time thay đổi; swatch màu có label text.
+2589: CTA add-to-cart chỉ active khi SKU, số lượng và acknowledgement bắt buộc hợp lệ.
+2590: Khối kích thước cần cả số đo và hướng dẫn đo lối vào; review/Q&A nằm sau thông tin mua cốt lõi nhưng dễ tìm.
+2591: 11.5 Wireframe checkout
+2592: 
+2593: Hình 10 Wireframe bước thanh toán
+2594: Progress indicator cho biết bước hiện tại; người dùng quay lại bước trước mà không mất dữ liệu hợp lệ.
+2595: Order summary hiển thị tổng, giảm, phí giao/lắp, item và lead time; trên mobile có thể thu gọn nhưng tổng luôn thấy.
+2596: Payment option trình bày điều kiện; thông tin thẻ do hosted fields/redirect của PSP xử lý.
+2597: Nút đặt hàng có label thể hiện cam kết, chống click lặp và hiển thị trạng thái đang xử lý.
+2598: 11.6 Wireframe admin portal
+2599: 
+2600: Hình 11 Wireframe dashboard vận hành
+2601: Trang đầu ưu tiên ngoại lệ cần hành động, không chỉ biểu đồ đẹp; mỗi KPI có drill-down.
+2602: Bảng dữ liệu có filter lưu được, column chooser, pagination và export theo quyền.
+2603: Action nhạy cảm tách khỏi action thường, yêu cầu reason/confirmation/step-up phù hợp.
+2604: Chi tiết đơn dùng timeline hợp nhất nhưng cho phép mở raw reference/technical event theo quyền.
+2605: 11.7 Danh mục màn hình
+2606: Mã
+2607: Màn hình
+2608: Vai trò
+2609: Tác vụ chính
+2610: Kết quả
+2611: FE-01
+2612: Trang chủ
+2613: Guest/Customer
+2614: Khám phá, search, collection
+2615: Homepage content loaded
+2616: FE-02
+2617: PLP/Search
+2618: Guest/Customer
+2619: Filter, sort, paginate
+2620: Search result selected/empty
+2621: FE-03
+2622: PDP
+2623: Guest/Customer
+2624: Chọn SKU, quote, add cart
+2625: Cart updated
+2626: FE-04
+2627: Cart
+2628: Guest/Customer
+2629: Sửa item, voucher, estimate
+2630: Begin checkout
+2631: FE-05
+2632: Checkout
+2633: Guest/Customer
+2634: Address, delivery, payment, review
+2635: Order created
+2636: FE-06
+2637: Payment status
+2638: Customer
+2639: Pending/success/failure/retry
+2640: Order confirmed or retry
+2641: FE-07
+2642: Order list/detail
+2643: Customer
+2644: Track, cancel, download
+2645: Action or view complete
+2646: FE-08
+2647: Return/Warranty
+2648: Customer
+2649: Create and track case
+2650: Case created/closed
+2651: FE-09
+2652: Account/Privacy
+2653: Customer
+2654: Profile, address, consent, requests
+2655: Saved/request submitted
+2656: AD-01
+2657: Dashboard
+2658: Internal
+2659: KPI, alerts, queue
+2660: Drill-down
+2661: AD-02
+2662: Order workspace
+2663: CS/Ops
+2664: Search, timeline, hold/cancel
+2665: Case/task updated
+2666: AD-03
+2667: Catalog editor
+2668: Catalog
+2669: Product/SKU/media/publish
+2670: Version published
+2671: AD-04
+2672: Inventory workspace
+2673: Warehouse
+2674: Balance, ledger, adjustment
+2675: Ledger updated
+2676: AD-05
+2677: Fulfillment board
+2678: Warehouse/Ops
+2679: Pick, ship, schedule, exception
+2680: Task complete
+2681: AD-06
+2682: Payment/Reconciliation
+2683: Finance
+2684: Match, refund, exception
+2685: Period/case resolved
+2686: AD-07
+2687: Promotion/CMS
+2688: Marketing
+2689: Campaign, page, preview
+2690: Scheduled/published
+2691: AD-08
+2692: Return/Warranty queue
+2693: CS/Warehouse
+2694: Review, pickup, inspect, resolve
+2695: Case closed
+2696: AD-09
+2697: Users/Roles/Config
+2698: Admin
+2699: RBAC, versioned config
+2700: Change audited
+2701: AD-10
+2702: Reports/Audit
+2703: Manager/Auditor
+2704: Analyze/export/investigate
+2705: Report/export complete
+2706: 
+2707: 11.8 Trạng thái UI bắt buộc
+2708: Trạng thái
+2709: Yêu cầu
+2710: Loading
+2711: Skeleton hoặc progress phù hợp; không cho double action; không nhảy layout lớn.
+2712: Empty
+2713: Giải thích vì sao rỗng và CTA hữu ích; phân biệt chưa có dữ liệu với filter không kết quả.
+2714: Validation error
+2715: Error tại trường và summary; giữ dữ liệu; focus tới lỗi đầu; nội dung hành động được.
+2716: System error
+2717: Correlation id cho hỗ trợ; retry an toàn; không lộ chi tiết kỹ thuật.
+2718: Partial data
+2719: Hiển thị phần tin cậy, đánh dấu phần đang chờ; không suy diễn trạng thái thành công.
+2720: Expired
+2721: Cart/quote/payment hết hạn có đường tính lại hoặc thử lại, không tạo bản trùng.
+2722: Permission denied
+2723: Không hiển thị dữ liệu nhạy cảm; phân biệt 401/403 hợp lý ở API nhưng UI không tiết lộ thừa.
+2724: Conflict
+2725: Thông báo record đã đổi, cho tải bản mới hoặc merge theo loại; không ghi đè im lặng.
+2726: 
+2727: 12 Quy trình phát triển và quản trị dự án
+2728: Mô hình đề xuất là Agile theo sprint hai tuần, kết hợp các gate bắt buộc cho kiến trúc, bảo mật, dữ liệu, UAT và phát hành. Cách làm này cho phép học từ prototype sớm nhưng vẫn kiểm soát các phần có hậu quả tài chính và pháp lý.
+2729: 
+2730: Hình 12 Vòng đời phát triển và vận hành
+2731: 12.1 Giai đoạn và sản phẩm bàn giao
+2732: Giai đoạn
+2733: Đầu ra bắt buộc
+2734: Gate
+2735: Chủ trì
+2736: 0 Khởi tạo
+2737: Business case, mục tiêu, stakeholder, budget range, governance
+2738: Sponsor chấp thuận charter
+2739: Sponsor/PM/PO
+2740: 1 Khám phá
+2741: Interview, observation, AS-IS/TO-BE, scope, SRS, prototype thô
+2742: Business/PO xác nhận baseline
+2743: BA/PO/UX
+2744: 2 Thiết kế
+2745: UX prototype, design system, architecture, ERD, API, threat model
+2746: Architecture & security review
+2747: UX/Architect/Security
+2748: 3 Phát triển
+2749: Increment chạy được, tests, migration, docs, telemetry
+2750: Sprint acceptance/DoD
+2751: Dev/QA/PO
+2752: 4 Kiểm thử
+2753: SIT, regression, performance, security, a11y, DR rehearsal
+2754: Quality exit criteria
+2755: QA/Security/Ops
+2756: 5 UAT
+2757: Business scenarios, training, content/data migration, runbook
+2758: Business sign-off
+2759: PO/Users/Ops
+2760: 6 Go live
+2761: Release plan, backup, smoke, monitoring, rollback, hypercare
+2762: Release authority approve
+2763: DevOps/Ops/PO
+2764: 7 Vận hành
+2765: SLO, incident/problem/change, KPI, backlog cải tiến
+2766: Service review định kỳ
+2767: Ops/Product
+2768: 
+2769: 12.2 Quy trình quản lý yêu cầu
+2770: Bước
+2771: Hoạt động
+2772: Bằng chứng
+2773: 1 Thu thập
+2774: Phỏng vấn, workshop, shadowing kho/CSKH, review dữ liệu, prototype
+2775: Interview note, process map, pain point
+2776: 2 Phân tích
+2777: Phân rã mục tiêu, rule, state, dữ liệu, exception, dependency
+2778: Model, decision log, open question
+2779: 3 Đặc tả
+2780: Viết requirement có mã, priority, acceptance, source
+2781: SRS/backlog
+2782: 4 Kiểm chứng
+2783: Walkthrough, prototype test, example mapping, testability review
+2784: Review comments và resolution
+2785: 5 Xác nhận
+2786: Business/PO/tech/QA sign-off phần phụ trách
+2787: Baseline/version
+2788: 6 Truy vết
+2789: Liên kết OBJ→FR/BR/NFR→story→test→release
+2790: RTM và coverage report
+2791: 7 Thay đổi
+2792: Impact analysis phạm vi, chi phí, data, security, schedule
+2793: Change request và quyết định
+2794: 
+2795: Open question phải có owner và due date; quyết định quan trọng phải lưu trong Decision Log gồm bối cảnh, lựa chọn, quyết định, lý do và tác động. Không dùng chat rời rạc làm nguồn yêu cầu duy nhất.
+2796: 12.3 Cấu trúc backlog
+2797: Cấp
+2798: Mục đích
+2799: Điều kiện tối thiểu
+2800: Objective
+2801: Kết quả kinh doanh và metric
+2802: Owner, baseline, target hoặc cách xác định target
+2803: Epic
+2804: Năng lực lớn theo hành trình/module
+2805: Outcome, scope, dependency, risk
+2806: Feature
+2807: Hành vi người dùng có thể demo
+2808: Actor, value, rules, analytics, acceptance
+2809: User story
+2810: Phần nhỏ hoàn thành trong sprint
+2811: DoR đạt, testable, size phù hợp
+2812: Task/Enabler
+2813: Kỹ thuật, migration, observability, security
+2814: Deliverable và validation rõ
+2815: Bug
+2816: Sai lệch so với yêu cầu
+2817: Steps, expected/actual, environment, evidence, severity
+2818: 
+2819: 12.4 Definition of Ready
+2820: Mục tiêu và người dùng/actor rõ; liên kết yêu cầu SRS hoặc quyết định thay đổi.
+2821: Acceptance criteria gồm happy path, validation, permission, empty/error và analytics cần thiết.
+2822: Business rule, data field, state transition và copy quan trọng đã xác định.
+2823: Dependency/tích hợp có contract hoặc mock; open question không chặn.
+2824: UX có wireframe/prototype và accessibility note khi cần.
+2825: QA hiểu cách kiểm thử và dữ liệu; story đủ nhỏ cho một sprint.
+2826: Security/privacy impact đã phân loại; migration/feature flag được nêu nếu cần.
+2827: 12.5 Definition of Done
+2828: Code review hoàn tất; build sạch; không có secret; dependency gate đạt.
+2829: Unit/integration/contract/UI tests theo risk đã chạy; acceptance criteria pass.
+2830: Authorization, audit, error handling, idempotency và concurrency được kiểm thử khi liên quan.
+2831: Telemetry, dashboard/alert và runbook cập nhật cho flow vận hành quan trọng.
+2832: Migration forward/backward compatibility được rehearsal; feature flag có owner và expiry.
+2833: Accessibility, responsive, copy và analytics được kiểm tra.
+2834: Tài liệu/API/data dictionary/changelog cập nhật; PO chấp nhận trên môi trường test.
+2835: Không còn defect blocker/critical; defect chấp nhận có owner, rủi ro và hạn xử lý.
+2836: 12.6 Nhịp làm việc đề xuất
+2837: Hoạt động
+2838: Tần suất
+2839: Mục tiêu
+2840: Đầu ra
+2841: Daily
+2842: Mỗi ngày 15 phút
+2843: Đồng bộ tiến độ/blocker
+2844: Action/blocker owner
+2845: Refinement
+2846: 1–2 lần/tuần
+2847: Chuẩn bị story 1–2 sprint tới
+2848: Backlog đạt DoR
+2849: Planning
+2850: Đầu sprint
+2851: Chọn sprint goal và capacity
+2852: Sprint backlog
+2853: Design/3 Amigos
+2854: Theo feature
+2855: BA-Dev-QA thống nhất example
+2856: Acceptance/test notes
+2857: Review/Demo
+2858: Cuối sprint
+2859: Nhận phản hồi trên increment
+2860: Accepted/change items
+2861: Retrospective
+2862: Cuối sprint
+2863: Cải tiến cách làm
+2864: 1–3 action đo được
+2865: Steering
+2866: Hai tuần/tháng
+2867: Quyết định scope/risk/budget
+2868: Decision log
+2869: Service review
+2870: Sau go-live hàng tuần/tháng
+2871: SLO, incident, KPI
+2872: Improvement backlog
+2873: 
+2874: 12.7 Quản lý mã nguồn và CI CD
+2875: Trunk-based hoặc nhánh ngắn; pull request bắt buộc; branch protection; commit liên kết work item.
+2876: Pipeline: lint → unit → SAST/secret/dependency scan → build artifact bất biến → integration/contract → deploy môi trường.
+2877: Artifact được ký/checksum và promote giữa môi trường; không build lại khác nhau cho production.
+2878: Database migration chạy theo expand-migrate-contract; deploy app không phụ thuộc thao tác tay không ghi nhận.
+2879: Feature flag dùng cho rollout; flag có owner, purpose, default, expiry và kế hoạch loại bỏ.
+2880: Production deploy cần release record, change summary, risk, backup, smoke, monitor và rollback trigger.
+2881: 12.8 Môi trường
+2882: Môi trường
+2883: Mục đích
+2884: Dữ liệu
+2885: Quy tắc
+2886: Local/Dev
+2887: Phát triển nhanh
+2888: Synthetic
+2889: Mock đối tác; secret cá nhân có hạn
+2890: Integration
+2891: Tích hợp module và contract
+2892: Synthetic đại diện
+2893: Tự động reset; sandbox đối tác
+2894: Test/QA
+2895: SIT, regression, performance chọn lọc
+2896: Synthetic/masked
+2897: Version ổn định; test evidence
+2898: UAT
+2899: Business acceptance và training
+2900: Synthetic/masked gần thực tế
+2901: Business-controlled test window
+2902: Staging
+2903: Production-like, rehearsal
+2904: Masked/synthetic
+2905: Cấu hình gần production; access hạn chế
+2906: Production
+2907: Dịch vụ thật
+2908: Dữ liệu thật
+2909: Least privilege; change/audit/monitoring
+2910: 
+2911: 12.9 Kiểm soát thay đổi
+2912: Loại thay đổi
+2913: Ví dụ
+2914: Phê duyệt tối thiểu
+2915: Cách xử lý
+2916: Minor
+2917: Copy, validation không đổi policy
+2918: PO/BA
+2919: Backlog + regression phù hợp
+2920: Standard
+2921: Feature trong scope, API additive
+2922: PO + Tech + QA
+2923: Impact analysis và sprint plan
+2924: Major
+2925: Đổi payment, trạng thái, data model, scope
+2926: CCB/Sponsor + Security/Data khi liên quan
+2927: Change request, re-baseline
+2928: Emergency
+2929: Sự cố bảo mật hoặc giao dịch
+2930: Incident commander + authority
+2931: Hotfix, logging, review hậu kiểm
+2932: 
+2933: Change request ghi lý do, lợi ích, phương án, yêu cầu bị ảnh hưởng, ước lượng, rủi ro, migration, test và rollback.
+2934: BA cập nhật SRS/RTM sau quyết định; PO cập nhật priority/release; QA cập nhật regression.
+2935: Không thay đổi business rule bằng cấu hình production không version/audit.
+2936: 12.10 Phát hành và hypercare
+2937: Readiness checklist gồm sign-off, migration rehearsal, backup/restore evidence, dashboard/alert, runbook, training, content, legal và đối tác.
+2938: Release dùng canary/blue-green hoặc rolling theo khả năng; smoke test checkout không tạo giao dịch thật ngoài kịch bản được kiểm soát.
+2939: Rollback trigger định lượng: error rate, payment mismatch, negative ATP, latency, conversion anomaly nghiêm trọng.
+2940: Hypercare có war room, owner theo module, nhịp review và tiêu chí kết thúc; incident không bị che bởi vanity metric.
+2941: 12.11 Incident Problem Change
+2942: Quy trình
+2943: Mục tiêu
+2944: Đầu ra bắt buộc
+2945: Incident
+2946: Khôi phục dịch vụ và giảm tác động
+2947: Severity, timeline, commander, communication, resolution
+2948: Problem
+2949: Loại nguyên nhân lặp
+2950: RCA không đổ lỗi, corrective/preventive actions
+2951: Change
+2952: Triển khai sửa/cải tiến an toàn
+2953: Risk, approval, test, deploy, rollback, evidence
+2954: Post incident
+2955: Học và phòng tái diễn
+2956: What happened, why, detection gap, action owner/due date
+2957: 
+2958: 13 Chiến lược kiểm thử và nghiệm thu
+2959: Chất lượng được xây từ requirement và code, không dồn vào cuối dự án. Test strategy phải ưu tiên giao dịch tiền, tồn, quyền và các luồng ngoại lệ; automation giúp hồi quy nhưng không thay thế usability, accessibility và exploratory testing.
+2960: 13.1 Cấp kiểm thử
+2961: Cấp
+2962: Phạm vi
+2963: Chủ trì
+2964: Tự động hóa mục tiêu
+2965: Unit
+2966: Rule giá, promo, state, calculation, validator
+2967: Dev
+2968: Cao cho logic thuần
+2969: Component/Integration
+2970: DB, queue, module boundary, adapter
+2971: Dev/QA
+2972: Cao cho critical flow
+2973: Contract
+2974: Consumer-provider và webhook schema
+2975: Dev/QA
+2976: Bắt buộc cho tích hợp
+2977: API/System
+2978: End-to-end backend, auth, idempotency, concurrency
+2979: QA
+2980: Cao cho regression
+2981: UI
+2982: Critical journey và cross-browser
+2983: QA
+2984: Chọn lọc, ổn định
+2985: Exploratory
+2986: Ngoại lệ, usability, dữ liệu bất thường
+2987: QA/Business
+2988: Thủ công có charter
+2989: Performance
+2990: Load, stress, soak, spike, capacity
+2991: Perf/DevOps
+2992: Pipeline/lịch
+2993: Security
+2994: SAST, DAST, authz, abuse, pentest
+2995: Security
+2996: Kết hợp tự động/thủ công
+2997: Accessibility
+2998: Automated scan + keyboard/screen reader
+2999: QA/UX
+3000: Kết hợp
+3001: UAT
+3002: Quy trình thực tế và báo cáo
+3003: Business users
+3004: Evidence thủ công
+3005: DR/Operational
+3006: Restore, failover, runbook, alert
+3007: Ops
+3008: Diễn tập
+3009: 
+3010: 13.2 Kịch bản kiểm thử ưu tiên
+3011: Mã
+3012: Kịch bản
+3013: Truy vết
+3014: Mức
+3015: TS-CAT-01
+3016: Product thiếu thuộc tính bắt buộc không publish
+3017: FR-CAT-01..04
+3018: High
+3019: TS-SRH-01
+3020: Tìm tiếng Việt có/không dấu và typo hợp lý
+3021: FR-SRH-01..03
+3022: High
+3023: TS-PDP-01
+3024: Tổ hợp biến thể invalid không add cart
+3025: FR-PDP-02
+3026: Critical
+3027: TS-CAR-01
+3028: Merge guest cart không cộng trùng vượt giới hạn
+3029: FR-CAR-03
+3030: High
+3031: TS-CHK-01
+3032: Nhiều khách mua SKU cuối đồng thời
+3033: FR-CHK-07..08
+3034: Critical
+3035: TS-CHK-02
+3036: Timeout sau commit và retry cùng idempotency key
+3037: FR-CHK-07
+3038: Critical
+3039: TS-CHK-03
+3040: Quote hết hạn và phí thay đổi
+3041: FR-CHK-04..05
+3042: High
+3043: TS-PAY-01
+3044: Redirect success giả không đổi paid
+3045: FR-PAY-03..06
+3046: Critical
+3047: TS-PAY-02
+3048: Webhook chữ ký sai/replay bị chặn
+3049: FR-PAY-03
+3050: Critical
+3051: TS-PAY-03
+3052: Webhook succeeded gửi lặp 100 lần
+3053: FR-PAY-04
+3054: Critical
+3055: TS-PAY-04
+3056: Webhook sai amount/currency vào review
+3057: FR-PAY-05
+3058: Critical
+3059: TS-PAY-05
+3060: Refund retry sau timeout không tạo trùng
+3061: FR-PAY-08..09
+3062: Critical
+3063: TS-ORD-01
+3064: Transition trạng thái trái phép bị từ chối
+3065: FR-ORD-04
+3066: Critical
+3067: TS-CAN-01
+3068: Hủy đồng thời với pick/payment
+3069: FR-ORD-05
+3070: Critical
+3071: TS-FUL-01
+3072: Scan SKU sai bị chặn
+3073: FR-FUL-05
+3074: High
+3075: TS-FUL-02
+3076: Tracking event sai thứ tự không lùi trạng thái
+3077: FR-FUL-07
+3078: High
+3079: TS-FUL-03
+3080: Partial delivery không vượt ordered qty
+3081: FR-FUL-10
+3082: Critical
+3083: TS-RET-01
+3084: Hai return case không vượt entitlement
+3085: FR-AFT-11
+3086: Critical
+3087: TS-RET-02
+3088: Hàng trả disposition hỏng không cộng ATP
+3089: FR-AFT-07
+3090: Critical
+3091: TS-PRM-01
+3092: Voucher quota đồng thời không vượt giới hạn
+3093: FR-OPS-01..02
+3094: Critical
+3095: TS-SEC-01
+3096: User A không đọc/sửa order User B
+3097: NFR-SEC-06
+3098: Critical
+3099: TS-SEC-02
+3100: Admin scope kho A không điều chỉnh kho B
+3101: NFR-SEC-06
+3102: Critical
+3103: TS-SEC-03
+3104: Upload giả ảnh/malware bị từ chối
+3105: NFR-SEC-09
+3106: Critical
+3107: TS-PRV-01
+3108: Tag marketing bị chặn trước consent
+3109: NFR-PRV-05
+3110: High
+3111: TS-A11Y-01
+3112: Checkout hoàn thành chỉ bằng bàn phím
+3113: NFR-A11Y-02
+3114: High
+3115: TS-PERF-01
+3116: PLP/PDP và API đạt SLO ở tải baseline
+3117: NFR-PERF-01..05
+3118: Critical
+3119: TS-DR-01
+3120: Restore bản sao và replay event không tác động trùng
+3121: NFR-DR-01..05
+3122: Critical
+3123: TS-REC-01
+3124: Settlement file trùng không import hai lần
+3125: FR-PAY-07
+3126: Critical
+3127: 
+3128: 13.3 Quản lý dữ liệu kiểm thử
+3129: Tạo bộ dữ liệu theo persona, vùng giao, SKU sẵn/đặt làm, promotion và trạng thái order; có script tái lập.
+3130: Không sao chép dữ liệu production chưa mask vào môi trường thấp; media/bằng chứng dùng synthetic.
+3131: Test payment/logistics dùng sandbox và simulator để tạo timeout, duplicate, out-of-order và mismatch.
+3132: Concurrency test dùng barrier để tạo race có chủ đích, không chỉ chạy nhiều request ngẫu nhiên.
+3133: Mỗi UAT scenario có precondition, account, data, steps, expected, evidence và cleanup.
+3134: 13.4 Phân loại defect
+3135: Severity
+3136: Định nghĩa
+3137: Ví dụ
+3138: Xử lý trước release
+3139: S1 Blocker
+3140: Mất tiền/dữ liệu, breach, không thể bán
+3141: Paid sai, vượt tồn diện rộng, auth bypass
+3142: Bắt buộc sửa và RCA
+3143: S2 Critical
+3144: Critical flow lỗi, không có workaround an toàn
+3145: Không checkout, refund trùng
+3146: Bắt buộc sửa trừ exception cấp cao
+3147: S3 Major
+3148: Ảnh hưởng đáng kể, có workaround
+3149: Filter sai một facet, export lỗi
+3150: Đánh giá risk và kế hoạch
+3151: S4 Minor
+3152: Mỹ thuật/copy/edge nhỏ
+3153: Căn lề, text không chính
+3154: Có thể defer có owner
+3155: 
+3156: 13.5 Entry và exit criteria
+3157: Gate
+3158: Entry
+3159: Exit
+3160: SIT
+3161: Build deploy được; story DoD; test data/contract sẵn
+3162: Critical flow pass; defect triage; regression report
+3163: Performance
+3164: Môi trường gần production; dataset/tải model
+3165: NFR đạt hoặc bottleneck/risk được phê duyệt
+3166: Security
+3167: Threat model, scope, test account
+3168: Không Critical/High chưa xử lý ngoài exception chính thức
+3169: UAT
+3170: SIT exit; training; business scenario/data
+3171: Must scenario pass; sign-off và known issue list
+3172: Go live
+3173: UAT sign-off; ops/legal/data readiness
+3174: Smoke pass; metrics bình thường; hypercare active
+3175: 
+3176: 13.6 Tiêu chí chấp nhận phát hành
+3177: 100% yêu cầu Must thuộc release có test và trạng thái Passed hoặc exception được người có thẩm quyền ký.
+3178: Không còn S1/S2; S3 còn lại có đánh giá tác động, workaround, owner và deadline.
+3179: Các kịch bản payment, inventory, cancellation, return/refund và authorization critical pass.
+3180: NFR hiệu năng, bảo mật, accessibility, backup/restore đạt baseline hoặc có quyết định rủi ro rõ.
+3181: Migration/content/config reconciliation hoàn tất; báo cáo control totals khớp.
+3182: Monitoring, alert, runbook, support roster và rollback đã rehearsal.
+3183: Thông tin pháp lý/chính sách và thủ tục thông báo website đã được chủ sở hữu xác nhận.
+3184: 14 Kế hoạch triển khai tham chiếu
+3185: Kế hoạch dưới đây là phương án tham chiếu 20 tuần cho đội liên chức năng có sẵn năng lực backend, frontend, QA, UX và DevOps. Ước lượng chính thức chỉ được chốt sau discovery và phân rã backlog.
+3186: Thời gian
+3187: Mốc
+3188: Đầu ra chính
+3189: Tuần 1–2
+3190: Khởi tạo và discovery
+3191: Stakeholder, AS-IS/TO-BE, KPI, scope, risk, analytics baseline
+3192: Tuần 3–4
+3193: SRS và prototype
+3194: SRS baseline, IA, checkout/PDP prototype, architecture option
+3195: Tuần 5–6
+3196: Foundation
+3197: CI/CD, environments, identity, catalog schema, design system, observability
+3198: Tuần 7–8
+3199: Catalog và discovery
+3200: Admin product/SKU, media, search/filter, PDP
+3201: Tuần 9–10
+3202: Cart và pricing
+3203: Cart, promotion, quote giao lắp, data contracts
+3204: Tuần 11–12
+3205: Checkout và payment
+3206: Order/reservation, PSP, idempotency, notification
+3207: Tuần 13–14
+3208: Fulfillment
+3209: Allocation, kho, shipment, lịch giao lắp, tracking
+3210: Tuần 15–16
+3211: Hậu mãi và báo cáo
+3212: Cancel, return/refund, warranty, reconciliation, dashboard
+3213: Tuần 17
+3214: Hardening
+3215: Regression, performance, security, accessibility, DR
+3216: Tuần 18
+3217: UAT và migration
+3218: UAT, training, content/config import, reconciliation
+3219: Tuần 19
+3220: Go-live rehearsal
+3221: Cutover, rollback, smoke, on-call, legal readiness
+3222: Tuần 20
+3223: Phát hành và hypercare
+3224: Canary/go-live, monitoring, incident readiness, review
+3225: 
+3226: 14.1 RACI rút gọn
+3227: Hoạt động
+3228: Sponsor
+3229: PO
+3230: BA
+3231: UX
+3232: Tech
+3233: QA
+3234: Phạm vi và ưu tiên
+3235: A
+3236: R
+3237: C
+3238: C
+3239: C
+3240: I
+3241: SRS và quy trình
+3242: I
+3243: A
+3244: R
+3245: C
+3246: C
+3247: C
+3248: UX và prototype
+3249: I
+3250: A
+3251: C
+3252: R
+3253: C
+3254: C
+3255: Kiến trúc và data
+3256: I
+3257: C
+3258: C
+3259: C
+3260: A/R
+3261: C
+3262: Phát triển
+3263: I
+3264: C
+3265: C
+3266: C
+3267: A/R
+3268: C
+3269: Test strategy
+3270: I
+3271: C
+3272: C
+3273: C
+3274: C
+3275: A/R
+3276: UAT sign-off
+3277: I
+3278: A
+3279: R
+3280: C
+3281: C
+3282: R
+3283: Release quyết định
+3284: A
+3285: R
+3286: C
+3287: I
+3288: R
+3289: C
+3290: Vận hành/SLO
+3291: I
+3292: A
+3293: C
+3294: I
+3295: R
+3296: R
+3297: 
+3298: R chịu trách nhiệm thực hiện; A chịu trách nhiệm cuối và chỉ nên có một A; C được tham vấn; I được thông báo. RACI cần bổ sung Business Operations, Finance, Security và DevOps theo cơ cấu thực tế.
+3299: 14.2 Phụ thuộc chính
+3300: Phụ thuộc
+3301: Cần trước
+3302: Rủi ro nếu trễ
+3303: Giảm thiểu
+3304: Chọn PSP và hợp đồng sandbox
+3305: Sprint payment
+3306: Không test webhook/refund thật
+3307: Adapter + simulator; chốt sớm
+3308: Bảng phí/vùng giao lắp
+3309: Prototype checkout
+3310: Không xác định tổng/ETA
+3311: Workshop và versioned rate table
+3312: Taxonomy/thuộc tính SKU
+3313: Catalog build
+3314: Rework dữ liệu/search
+3315: Pilot 50–100 SKU đại diện
+3316: Chính sách đổi trả/bảo hành
+3317: After-sales design
+3318: Flow/SLA mơ hồ
+3319: Business + legal sign-off
+3320: Dữ liệu sản phẩm/media
+3321: UAT/migration
+3322: Storefront rỗng/chậm
+3323: Content plan, quality gate, batch import
+3324: Đối tác logistics API
+3325: Fulfillment integration
+3326: Tracking thủ công
+3327: Manual fallback và reconciliation
+3328: Hóa đơn/thuế
+3329: Checkout/go-live
+3330: Thiếu chứng từ
+3331: Clarify provider và data fields sớm
+3332: 
+3333: 14.3 Sổ đăng ký rủi ro
+3334: Mã
+3335: Rủi ro
+3336: XS
+3337: Tác động
+3338: Ứng phó
+3339: Owner
+3340: R-01
+3341: Sai mô hình SKU làm giá/tồn mâu thuẫn
+3342: Cao
+3343: Cao
+3344: Prototype catalog bằng SKU thật; data governance
+3345: PO/Catalog
+3346: R-02
+3347: Phí giao lắp chỉ biết sau đặt hàng
+3348: Cao
+3349: Cao
+3350: Quote sớm; manual quote flow minh bạch
+3351: Ops
+3352: R-03
+3353: Race condition gây oversell
+3354: TB
+3355: Rất cao
+3356: Atomic reservation; concurrency tests
+3357: Tech
+3358: R-04
+3359: Webhook lặp/sai thứ tự
+3360: Cao
+3361: Rất cao
+3362: Signature, idempotency, state machine, reconciliation
+3363: Payment
+3364: R-05
+3365: Đối tác API kém ổn định
+3366: Cao
+3367: Cao
+3368: Timeout, retry, circuit breaker, fallback
+3369: Tech/Ops
+3370: R-06
+3371: Ảnh nặng làm site chậm
+3372: Cao
+3373: TB
+3374: Image pipeline, budget, CDN, RUM
+3375: UX/Tech
+3376: R-07
+3377: Chính sách đổi trả chưa rõ
+3378: TB
+3379: Cao
+3380: Decision deadline; configurable policy
+3381: Business
+3382: R-08
+3383: Rò PII qua log/export/analytics
+3384: TB
+3385: Rất cao
+3386: Classification, masking, scanner, least privilege
+3387: Security
+3388: R-09
+3389: Import catalog/tồn lỗi diện rộng
+3390: TB
+3391: Cao
+3392: Dry-run, batch id, rollback, control totals
+3393: Data
+3394: R-10
+3395: Scope creep AR, marketplace, bespoke
+3396: Cao
+3397: Cao
+3398: Out-of-scope rõ; change control
+3399: Sponsor/PO
+3400: R-11
+3401: UAT quá muộn và thiếu người dùng kho
+3402: TB
+3403: Cao
+3404: Early demo; champion; lịch UAT từ đầu
+3405: PM/PO
+3406: R-12
+3407: Go-live thiếu quan sát/rollback
+3408: TB
+3409: Rất cao
+3410: Readiness gate, canary, game day
+3411: DevOps
+3412: 
+3413: 14.4 Chỉ số quản trị delivery
+3414: Requirement coverage, test pass, escaped defect và change request rate.
+3415: Lead time for change, deployment frequency, change failure rate và mean time to restore.
+3416: Sprint goal success và flow efficiency; không dùng velocity để so sánh con người/đội.
+3417: SLO/error budget, incident count theo severity, backlog age của exception vận hành.
+3418: Business funnel, order automation rate, on-time delivery, cancellation/return reason và reconciliation exceptions.
+3419: 15 Truy vết yêu cầu
+3420: Ma trận dưới đây chứng minh mỗi mục tiêu có năng lực, yêu cầu và kiểm thử tương ứng. Trong công cụ quản lý dự án, RTM phải mở rộng tới story, commit/build và release; mã trong SRS là khóa ổn định.
+3421: Nguồn
+3422: Năng lực
+3423: FR/BR
+3424: NFR
+3425: Test
+3426: OBJ-01
+3427: Khám phá và PDP
+3428: FR-SRH-01..10; FR-PDP-01..10
+3429: NFR-PERF-01; NFR-SEO-01
+3430: TS-SRH-01; TS-PDP-01
+3431: OBJ-02
+3432: Quote và checkout
+3433: FR-CAR-06; FR-CHK-02..12
+3434: NFR-UX-01..04
+3435: TS-CHK-01..03
+3436: OBJ-03
+3437: Straight-through order
+3438: FR-CHK-07; FR-PAY-02..06; FR-ORD-04
+3439: NFR-REL-03..06
+3440: TS-CHK-02; TS-PAY-01..04
+3441: OBJ-04
+3442: Tồn và fulfillment
+3443: FR-FUL-01..12
+3444: NFR-REL-08
+3445: TS-CHK-01; TS-FUL-01..03
+3446: OBJ-05
+3447: Hậu mãi
+3448: FR-AFT-01..12; FR-PAY-08..09
+3449: NFR-PRV-04
+3450: TS-RET-01..02; TS-PAY-05
+3451: OBJ-06
+3452: Báo cáo và audit
+3453: FR-OPS-08..14; FR-PAY-07
+3454: NFR-OBS-01..04
+3455: TS-REC-01
+3456: Risk security
+3457: Identity và RBAC
+3458: FR-IDN-01..12
+3459: NFR-SEC-01..16
+3460: TS-SEC-01..03
+3461: Risk privacy
+3462: Consent và data rights
+3463: FR-IDN-08..10
+3464: NFR-PRV-01..06
+3465: TS-PRV-01
+3466: Risk accessibility
+3467: Storefront/checkout
+3468: Toàn bộ FE critical
+3469: NFR-A11Y-01..05
+3470: TS-A11Y-01
+3471: Continuity
+3472: Backup và recovery
+3473: Order/Payment/Inventory
+3474: NFR-DR-01..05
+3475: TS-DR-01
+3476: 
+3477: 15.1 Coverage gate
+3478: Chỉ số
+3479: Công thức
+3480: Ngưỡng trước UAT
+3481: Requirement-to-test coverage
+3482: Must requirements có ≥1 test / tổng Must
+3483: 100%
+3484: Critical path pass
+3485: Critical scenarios pass / tổng critical
+3486: 100%
+3487: Traceability completeness
+3488: Story release có FR/NFR link / tổng story
+3489: ≥95%, phần còn lại là bug/task vận hành hợp lệ
+3490: Open decision aging
+3491: Decision quá hạn / tổng decision mở
+3492: 0 quyết định chặn UAT
+3493: Known risk acceptance
+3494: Risk exception có owner+expiry / tổng exception
+3495: 100%
+3496: 
+3497: Phụ lục A Danh sách quyết định cần chốt
+3498: Những câu hỏi sau không ngăn tài liệu làm baseline, nhưng câu trả lời có thể thay đổi ước lượng, policy hoặc thiết kế. Mỗi câu phải có owner, due date và decision record.
+3499: A.1 Giả định baseline
+3500: Mã
+3501: Giả định baseline
+3502: Tác động nếu thay đổi
+3503: A-01
+3504: Doanh nghiệp tự bán hàng, không phải marketplace nhiều nhà bán.
+3505: Marketplace cần onboarding nhà bán, commission, payout và tranh chấp đa bên.
+3506: A-02
+3507: Thị trường chính là Việt Nam, tiền tệ VND, ngôn ngữ tiếng Việt.
+3508: Đa quốc gia cần thuế, tiền tệ, địa chỉ và localization mở rộng.
+3509: A-03
+3510: Có cả hàng sẵn kho và hàng đặt làm theo SKU chuẩn; chưa hỗ trợ thiết kế hoàn toàn tùy biến.
+3511: Hàng bespoke cần báo giá, bản vẽ duyệt, đặt cọc và quản lý sản xuất sâu hơn.
+3512: A-04
+3513: Giao lắp có vùng phục vụ, bảng phí và lịch năng lực cấu hình được.
+3514: Nếu bên thứ ba không có API, phải có quy trình nhập tay và SLA riêng.
+3515: A-05
+3516: Cổng thanh toán xử lý dữ liệu thẻ; hệ thống không lưu PAN/CVV.
+3517: Nếu tự xử lý thẻ, phạm vi PCI DSS và rủi ro tăng đáng kể.
+3518: A-06
+3519: Chính sách đổi trả đề xuất là cấu hình được, không hard-code số ngày.
+3520: Business và pháp chế phải duyệt chính sách trước UAT.
+3521: 
+3522: Các giả định không phải cam kết vận hành. Product Owner phải chuyển từng giả định thành quyết định có người phê duyệt trước khi đóng gói release.
+3523: A.2 Câu hỏi và quyết định mở
+3524: Mã
+3525: Câu hỏi
+3526: Owner
+3527: Mốc
+3528: Q-01
+3529: Tên thương hiệu, pháp nhân, thông tin công khai và miền chính thức?
+3530: Sponsor/Legal
+3531: Trước content build
+3532: Q-02
+3533: Cho phép guest checkout hay bắt buộc tài khoản?
+3534: PO
+3535: Trước UX checkout
+3536: Q-03
+3537: Nguồn dữ liệu địa giới/địa chỉ và cách cập nhật thay đổi hành chính?
+3538: Tech/Ops
+3539: Trước integration
+3540: Q-04
+3541: Kho, vùng phục vụ và rule phân bổ nào dùng ở MVP?
+3542: Warehouse/Ops
+3543: Trước inventory design
+3544: Q-05
+3545: Công thức phí theo thể tích, tầng, thang máy, lắp đặt và phụ phí?
+3546: Ops/Finance
+3547: Trước quote engine
+3548: Q-06
+3549: Đối tác vận chuyển/lắp đặt nào có API, sandbox và SLA?
+3550: Procurement/Ops
+3551: Trước sprint fulfillment
+3552: Q-07
+3553: SKU nào là hàng sẵn, chuyển kho, đặt làm; lead time lấy từ đâu?
+3554: Catalog/Ops
+3555: Trước catalog migration
+3556: Q-08
+3557: Có cho backorder, split shipment và partial delivery không?
+3558: PO/Ops
+3559: Trước OMS
+3560: Q-09
+3561: PSP, phương thức, phí, refund và settlement format?
+3562: Finance/Tech
+3563: Trước payment sprint
+3564: Q-10
+3565: Giới hạn COD theo giá trị, địa bàn, SKU và lịch sử khách?
+3566: Finance/Risk
+3567: Trước checkout
+3568: Q-11
+3569: Giá hiển thị đã gồm VAT chưa và dữ liệu hóa đơn cần trường nào?
+3570: Finance/Legal
+3571: Trước pricing
+3572: Q-12
+3573: Policy price change trong cart và sau đặt hàng?
+3574: Business
+3575: Trước cart
+3576: Q-13
+3577: Quy tắc stacking, quota, hoàn quota khi hủy/return?
+3578: Marketing/Finance
+3579: Trước promo
+3580: Q-14
+3581: Cửa sổ hủy, đổi trả theo loại hàng và trường hợp hàng đặt làm?
+3582: Business/Legal
+3583: Trước after-sales
+3584: Q-15
+3585: Ai chịu phí thu hồi/giao lại theo reason; refund phí giao/lắp thế nào?
+3586: Business/Finance
+3587: Trước after-sales
+3588: Q-16
+3589: Ngưỡng maker-checker cho price, inventory adjustment, refund và role?
+3590: Risk/Finance
+3591: Trước admin build
+3592: Q-17
+3593: Chính sách review moderation và phản hồi thương hiệu?
+3594: Marketing/Legal
+3595: Trước review
+3596: Q-18
+3597: Dữ liệu sản phẩm hiện có ở đâu, chất lượng và số lượng SKU?
+3598: Catalog/Data
+3599: Discovery
+3600: Q-19
+3601: Mục tiêu tải, số phiên/ngày, peak campaign và tăng trưởng 12 tháng?
+3602: PO/Tech
+3603: Capacity planning
+3604: Q-20
+3605: SLO/RTO/RPO và giờ hỗ trợ thực tế?
+3606: Sponsor/Ops
+3607: Architecture gate
+3608: Q-21
+3609: Kênh thông báo nào bắt buộc và provider nào?
+3610: CS/Ops
+3611: Trước notification
+3612: Q-22
+3613: Retention cụ thể cho đơn, log, media case, analytics và consent?
+3614: Legal/Security
+3615: Privacy gate
+3616: Q-23
+3617: Có chuyển dữ liệu xuyên biên giới hoặc dùng SaaS ngoài Việt Nam không?
+3618: Legal/Security
+3619: Vendor review
+3620: Q-24
+3621: Cơ chế thông báo website và đầu mối chịu trách nhiệm hồ sơ?
+3622: Legal/Business
+3623: Trước go-live
+3624: Q-25
+3625: KPI baseline hiện tại và target sau 3/6 tháng?
+3626: Sponsor/PO
+3627: Discovery close
+3628: Q-26
+3629: Analytics consent, tag list và ownership event schema?
+3630: Marketing/Data
+3631: Trước instrumentation
+3632: Q-27
+3633: SSO/MFA và quy trình joiner-mover-leaver cho nhân viên?
+3634: IT/Security
+3635: Trước admin auth
+3636: Q-28
+3637: Quy trình support escalation và ngôn ngữ trạng thái khách hàng?
+3638: CS/BA
+3639: Trước UAT
+3640: Q-29
+3641: Chiến lược rollout: toàn bộ, theo tỉnh, theo traffic hay theo nhóm khách?
+3642: PO/Ops
+3643: Release planning
+3644: Q-30
+3645: Tiêu chí MVP cắt scope nếu thời gian/ngân sách thay đổi?
+3646: Sponsor/PO
+3647: Trước build
+3648: 
+3649: Phụ lục B Mẫu decision log
+3650: Trường
+3651: Nội dung cần ghi
+3652: Decision ID
+3653: Mã duy nhất, ví dụ DEC-014
+3654: Ngày và trạng thái
+3655: Proposed, accepted, superseded hoặc rejected
+3656: Bối cảnh
+3657: Vấn đề, dữ liệu và constraint dẫn tới quyết định
+3658: Lựa chọn
+3659: Các phương án đã xem, gồm không làm gì
+3660: Quyết định
+3661: Phương án chọn và phạm vi áp dụng
+3662: Lý do
+3663: Trade-off, bằng chứng, giả định
+3664: Tác động
+3665: SRS, UX, data, API, security, cost, schedule, operation
+3666: Owner/Approver
+3667: Người chịu trách nhiệm và người phê duyệt
+3668: Review date
+3669: Ngày xem lại nếu quyết định có tính tạm thời
+3670: 
+3671: Phụ lục C Checklist sẵn sàng go live
+3672: Hạng mục
+3673: Bằng chứng cần có
+3674: Trạng thái
+3675: Phạm vi
+3676: Must requirements, RTM, known gaps và exception đã ký
+3677: ☐
+3678: Business
+3679: Giá, promo, shipping, cancel/return/warranty policy đã duyệt
+3680: ☐
+3681: Catalog
+3682: SKU, media, alt text, attributes và SEO content đã kiểm tra
+3683: ☐
+3684: Data
+3685: Migration dry-run, control totals, reconciliation và rollback
+3686: ☐
+3687: Payment
+3688: Production credential, webhook, refund, settlement, alert
+3689: ☐
+3690: Logistics
+3691: Quote, shipment, tracking, mapping status và manual fallback
+3692: ☐
+3693: Security
+3694: Threat model, ASVS mapping, scan/pentest, access review, secret rotation
+3695: ☐
+3696: Privacy
+3697: Notice, consent, processor/vendor, retention, data request workflow
+3698: ☐
+3699: Legal
+3700: Điều khoản/chính sách và thủ tục TMĐT được xác nhận
+3701: ☐
+3702: Quality
+3703: SIT/UAT/performance/a11y/DR exit criteria đạt
+3704: ☐
+3705: Operations
+3706: Dashboard, alert, runbook, roster, escalation, status communication
+3707: ☐
+3708: Release
+3709: Backup, change record, deployment, smoke, canary, rollback trigger
+3710: ☐
+3711: Support
+3712: CSKH được đào tạo, macro/copy, quyền và contact list
+3713: ☐
+3714: Hypercare
+3715: War room, owner, review cadence, exit criteria
+3716: ☐
+3717: 
+3718: Phụ lục D Nguồn tham chiếu
+3719: Các nguồn dưới đây được dùng để định hình cấu trúc yêu cầu, nhóm chất lượng, bảo mật, khả năng truy cập và các điểm tuân thủ. Trạng thái pháp lý được kiểm tra ngày 11 tháng 11 năm 2026; pháp chế phải xác minh lại trước go-live.
+3720: [1] ISO IEC IEEE 29148 2018 Requirements engineering. https://standards.ieee.org/ieee/29148/6937/. Tiêu chuẩn đang hoạt động về quy trình và sản phẩm kỹ nghệ yêu cầu; P29148 mới đang ở trạng thái dự thảo.
+3721: [2] ISO IEC 25010 2023 Product quality model. https://www.iso.org/standard/78176.html. Mô hình chất lượng sản phẩm gồm chín đặc tính để đặc tả và đánh giá chất lượng.
+3722: [3] OWASP Application Security Verification Standard 5.0.0. https://asvs.owasp.org/. Bản ổn định công bố ngày 30 tháng 5 năm 2025, dùng làm khung yêu cầu kiểm soát bảo mật.
+3723: [4] Web Content Accessibility Guidelines WCAG 2.2. https://www.w3.org/TR/WCAG22/. W3C Recommendation, dùng làm mục tiêu khả năng truy cập AA.
+3724: [5] PCI Security Standards Council PCI DSS. https://www.pcisecuritystandards.org/standards/pci-dss/. Tham chiếu bảo vệ dữ liệu tài khoản thanh toán; kiến trúc đề xuất giảm phạm vi bằng PSP.
+3725: [6] Luật số 122 2025 QH15 Luật Thương mại điện tử. https://vanban.chinhphu.vn/?classid=1&docid=216503&pageid=27160&typegroupid=3. Ban hành ngày 10 tháng 12 năm 2025, có hiệu lực ngày 1 tháng 7 năm 2026.
+3726: [7] Nghị định số 248 2026 NĐ CP. https://vanban.chinhphu.vn/?classid=1&docid=218747&orggroupid=2&pageid=27160. Quy định chi tiết một số điều của Luật Thương mại điện tử, hiệu lực ngày 1 tháng 7 năm 2026.
+3727: [8] Luật số 91 2025 QH15 Luật Bảo vệ dữ liệu cá nhân. https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup=. Ban hành ngày 26 tháng 6 năm 2025, có hiệu lực ngày 1 tháng 1 năm 2026.
+3728: [9] Nghị định số 356 2025 NĐ CP. https://vanban.chinhphu.vn/?classid=1&docid=216387&pageid=27160. Quy định chi tiết và biện pháp thi hành Luật Bảo vệ dữ liệu cá nhân, hiệu lực ngày 1 tháng 1 năm 2026.
+3729: [10] Luật số 19 2023 QH15 Luật Bảo vệ quyền lợi người tiêu dùng. https://vanban.chinhphu.vn/?docid=208363&pageid=27160. Có hiệu lực ngày 1 tháng 7 năm 2024; liên quan thông tin, giao dịch và cơ chế bảo vệ người tiêu dùng.
+3730: [11] Văn bản hợp nhất số 41 VBHN BCT. https://vanban.chinhphu.vn/?classid=0&docid=218394&pageid=27160. Văn bản hợp nhất năm 2026 về quản lý website thương mại điện tử.
+3731: [12] Thủ tục thông báo website thương mại điện tử bán hàng. https://dichvucong.moit.gov.vn/VdxpTTHCOnlineDetail.aspx?DocId=340. Thông tin thủ tục hành chính hiện hành của Bộ Công Thương, thể hiện cấp thực hiện và kênh nộp trực tuyến.
+3732: 
+3733: Phụ lục E Tiêu chí chất lượng của một yêu cầu
+3734: Tiêu chí
+3735: Câu hỏi kiểm tra
+3736: Cần thiết
+3737: Yêu cầu phục vụ mục tiêu, nghĩa vụ hoặc rủi ro nào?
+3738: Đơn nghĩa
+3739: Một người đọc hợp lý có hiểu theo hơn một cách không?
+3740: Đầy đủ
+3741: Actor, điều kiện, dữ liệu, lỗi, ngoại lệ và kết quả đã đủ chưa?
+3742: Nhất quán
+3743: Có mâu thuẫn với rule, state, data hoặc yêu cầu khác không?
+3744: Khả thi
+3745: Đội kỹ thuật và vận hành có thể thực hiện trong constraint không?
+3746: Có thể kiểm thử
+3747: Có bằng chứng pass/fail khách quan và môi trường kiểm tra không?
+3748: Truy vết
+3749: Có mã, nguồn, owner, priority, test và release link không?
+3750: Độc lập giải pháp vừa đủ
+3751: Nêu nhu cầu/hành vi; chỉ khóa công nghệ khi có constraint hợp lệ?
+3752: Có thể sửa đổi
+3753: Một thay đổi có thể cập nhật có kiểm soát mà không nhân bản mâu thuẫn?
+3754: 

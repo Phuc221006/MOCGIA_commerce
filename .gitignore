@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+.agents/
+
+# Build output and caches
+.next/
+out/
+build/
+dist/
+coverage/
+.turbo/
+.vercel/
+
+# Local environment and secrets
+.env*
+!.env.example
+!.env.*.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local editor and operating system files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# TypeScript build metadata
+*.tsbuildinfo

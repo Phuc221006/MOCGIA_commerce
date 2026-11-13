@@ -1,0 +1,128 @@
+# Phase 1 task board
+
+Updated: 2026-11-12. Source: docs/SRS/SRS_Thuong_mai_dien_tu_Noi_that_Moc_Gia_v1.0.docx, v1.0 pending approval. All planning outputs are proposals, not approval evidence. Coordinator alone writes this board and DECISIONS.md. Agent messages are notifications only.
+
+## MG-001 SRS discovery and MVP backlog
+- Owner: ba_architect (/root/ba_review).
+- SRS REFS: sections 1-15 and Appendices A-E; individual requirement mapping in deliverable.
+- Deliverables / exclusive files: docs/discovery/BA_REVIEW.md; docs/discovery/MVP_BACKLOG.md.
+- Dependencies: complete SRS; exchanges with MG-002/MG-003.
+- Tests and acceptance: every functional requirement mapped; preserve MoSCoW; all A/Q decisions identified; dependency-ordered backlog with acceptance and risks.
+- Done criteria: coordinator checks traceability and resolves peer comments; user review remains outstanding.
+- Risks: unapproved SRS and business policies.
+- Files changed: owned documentation delivered and persisted by coordinator. Status: REVIEW.
+
+## MG-002 Data model and consistency analysis
+- Owner: database (/root/database_review).
+- SRS REFS: sections 3-9; BR-CAT-01..04, BR-INV-01..04, BR-REF-01..02, DR-01..10; UC-04..10.
+- Deliverable / exclusive file: docs/data/DATA_MODEL_PROPOSAL.md.
+- Dependencies: SRS; MG-001; peer review by BA and coordinator.
+- Tests and acceptance: conceptual ERD, SKU uniqueness, ledger reconstruction, atomic reservation, expiry/payment race, refund/return concurrency and transaction boundary verification scenarios.
+- Done criteria: data-model peer review recorded; unresolved policy clearly open; no migration implementation.
+- Risks: warehouse/allocation and made-to-order policies unresolved.
+- Files changed: owned documentation delivered and persisted by coordinator. Status: REVIEW.
+
+## MG-003 User journeys and UI requirements
+- Owner: ui_designer (/root/ui_review).
+- SRS REFS: sections 2.4-2.5, 6-7, 10.5-10.6 and 11; FE-01..09, AD-01..10.
+- Deliverable / exclusive file: docs/design/UX_DISCOVERY.md.
+- Dependencies: SRS; MG-001; API/data review exchanges.
+- Tests and acceptance: all 19 SRS screen groups, responsive >=320px, checkout <=4 steps, accessibility, exception states and policy dependencies.
+- Done criteria: peer feedback integrated; required behavior separated from visual proposals.
+- Risks: guest checkout, fees, brand and customer status copy unresolved.
+- Files changed: owned documentation delivered and persisted by coordinator. Status: REVIEW.
+
+## MG-004 API contract design
+- Owner: backend (future assignment; no active agent).
+- SRS REFS: section 9; FR-CHK-07..08, FR-PAY-02..06; NFR-SEC-06.
+- Exclusive future scope: docs/api/openapi.yaml. No API code or shared types yet.
+- Dependencies: MG-001/MG-002; architecture and policy review.
+- Acceptance: detailed schemas/errors/security/examples/idempotency; frontend and QA peer review plus database consistency review required.
+- Done criteria: review evidence recorded before implementation.
+- Files changed: none. Status: BLOCKED (design gate).
+
+## MG-005 Repository assessment and integration planning
+- Owner: Lead AI Engineer / PM (/root).
+- SRS REFS: sections 5, 9-10, 12-15; Appendix A.
+- Exclusive files: docs/coordination/*; docs/architecture/*; docs/api/API_OUTLINE.md; docs/quality/*; docs/discovery/REPOSITORY_ASSESSMENT.md; docs/discovery/SRS_EXTRACT.txt.
+- Deliverables: repository findings, draft ADRs and API outline, security/test strategy, review package and slice proposal.
+- Dependencies: MG-001..003, user decisions before implementation.
+- Acceptance: preserve business invariants; record peer review; no code/scaffolding/migrations/deployment; verify references and document links.
+- Done criteria: Phase 1 package ready for user review with honest gate statuses.
+- Risks: workspace read-only requires approved write command; no Git repository or application scaffold detected.
+- Files changed: coordination records, repository assessment, ADR proposals, API outline and quality strategy; source extract and figures.
+- Status: REVIEW.
+
+## Integration checkpoint 2026-11-12
+
+MG-001, MG-002, MG-003 and MG-005 proposals delivered and integrated. See PHASE_1_REVIEW.md for files/review evidence/tests/gates. MG-004 remains BLOCKED: full OpenAPI and frontend/QA review pending. REVIEW means ready for human review, never approved or implemented.
+
+BA/database/UI peer reviews and database API-outline review recorded in PHASE_1_REVIEW.md. Source/count/ID/link checks by Lead. No code/packages/lockfiles/migrations/databases/deployment changed.
+
+## Design readiness checkpoint 2026-11-12 (user-authorized prototype only)
+Coordinator /root owns TASK_BOARD.md, DECISIONS.md, skill mapping, and agent configuration integration. No SRS, stack, API or storefront implementation approval is implied.
+
+### MG-006 Skills discovery and validation
+- Owner: DevOps agent; coordinator integrates configuration.
+- SRS REFS: sections 10, 12-15; AGENTS.md delivery gates.
+- Exclusive files: docs/operations/SKILLS_INVENTORY.md; docs/operations/PROTOTYPE_RUNBOOK.md. Coordinator: docs/coordination/SKILLS_TO_AGENT_MAPPING.md; .codex/agents/{ui_designer,frontend,qa_security,devops}.toml.
+- Dependencies: installed skill directories, existing role definitions, MG-007..009.
+- Acceptance tests: enumerate project/user/system/plugin skills, validate metadata and references, distinguish installed from session-discoverable; no unsolicited installations; reproducible local preview and teardown.
+- Done criteria: inventory and mapping persisted, configuration parses, unresolved skill/tool limits explicit.
+- Risks: filesystem writes require sandbox escalation; global skills are not project dependencies. STATUS: COMPLETE; lint/build/browser QA recorded in ../quality/HOMEPAGE_NEXTJS_QA.md.
+
+### MG-007 Premium visual system and homepage prototype
+- Owner: UI/UX agent.
+- SRS REFS: FE-01..04; NFR-UX-01..04; NFR-A11Y-01..05; sections 10.5-10.6, 11.
+- Exclusive files: docs/design/PREMIUM_DESIGN_SYSTEM.md; docs/design/COMPONENT_GUIDELINES.md; docs/design/homepage-prototype/**.
+- Dependencies: mocgia-premium-design as shared authority; existing UX discovery; Q-01 remains open.
+- Acceptance tests: Quiet Luxury/Japandi/editorial concept; Vietnamese typography; responsive >=320px; semantic keyboard interactions; deterministic reduced-motion; visible essential information; honest synthetic content; no commerce/backend integration.
+- Done criteria: local-only browser-viewable homepage, token/component specs and QA corrections complete. STATUS: COMPLETE; lint/build/browser QA recorded in ../quality/HOMEPAGE_NEXTJS_QA.md.
+
+### MG-008 Animation architecture and detailed screen specification
+- Owner: Frontend agent; no application implementation.
+- SRS REFS: FE-01..04; NFR-PERF; NFR-A11Y-01..05; NFR-UX-01..04 (verify precise source IDs).
+- Exclusive files: docs/design/ANIMATION_SPECIFICATION.md; docs/architecture/ADR-006-MOTION-PROPOSAL.md.
+- Dependencies: visual skill, current primary vendor docs, MG-007.
+- Acceptance tests: explicit GSAP/Motion ownership and cleanup; optional Lenis; homepage/PLP/PDP/cart timings/triggers/states; budgets; keyboard/reduced-motion fallbacks; no installed animation packages or approved stack claim.
+- Done criteria: implementable proposal with risks and approval gate. STATUS: COMPLETE; lint/build/browser QA recorded in ../quality/HOMEPAGE_NEXTJS_QA.md.
+
+### MG-009 Independent real-browser prototype review
+- Owner: QA agent.
+- SRS REFS: FE-01; NFR-A11Y-01..05; NFR-UX-01..04; section 10 performance/browser requirements.
+- Exclusive files: docs/quality/HOMEPAGE_PROTOTYPE_QA.md; docs/quality/prototype-evidence/**.
+- Dependencies: MG-007 served prototype; MG-008 budgets; latest web-design-guidelines.
+- Acceptance tests: actual desktop/mobile browser review with screenshots; navigation/menu/search; keyboard/focus; >=320px reflow; reduced-motion; console/network and measurable performance where supported. Clearly distinguish measured, inspected, deferred and unsupported checks.
+- Done criteria: findings sent to UI/UX, fixes retested, remaining limits reported; no invented browser or accessibility passes. STATUS: WAITING FOR PROTOTYPE.
+
+## Design readiness integration checkpoint 2026-11-13 (work started 2026-11-12)
+
+- MG-006: CONFIGURED / REVIEW. Inventory reports 60 files (5 project). Four existing role definitions explicitly map skills; premium/frontend-design narrow repairs complete. All 8 TOML files parse; 5 project UTF-8/frontmatter-start/required-field checks pass. Full PyYAML validator not run (dependency unavailable); current host catalog refresh unverified. No installations/lockfile edits.
+- MG-007: REVIEW. Token/typography/component proposals and standalone homepage prototype delivered; source fixes from QA/Frontend incorporated by UI owner. No actual-browser pass implied.
+- MG-008: REVIEW. Four-screen animation specification and ADR-006 proposal delivered. UI/UX/QA/Frontend peer review recorded in DESIGN_READINESS_REVIEW.md. GSAP/Motion/Lenis not installed and no production stack approved.
+- MG-009: BROWSER VALIDATION BLOCKED. Chrome discovery succeeded; app approval timed out, then Computer Use reported physical Escape/user stop. Automation stopped. QA source report delivered; desktop/mobile runtime tests and screenshots remain outstanding. Resume only after explicit user authorization following the stop.
+- Integration owner: /root. See DESIGN_READINESS_REVIEW.md for deliverables, source evidence, limitations, dependencies and required report. Prototype is local-only. Full storefront not started; explicit user approval and applicable SRS/architecture/API/ERD gates remain outstanding.
+
+## MG-010 Resumed homepage real-browser QA — 2026-11-13
+- Owner: QA (/root/qa_browser); Frontend (/root/frontend_browser) supports preview and technical review. Coordinator owns shared records.
+- SRS REFS: FE-01; NFR-A11Y-01..05; NFR-UX-03; NFR-PERF-08; NFR-COM-01.
+- Exclusive files: QA owns docs/quality/HOMEPAGE_PROTOTYPE_QA.md and docs/coordination/screenshots/**; Frontend owns local preview process and technical observations; coordinator owns TASK_BOARD.md and DECISIONS.md.
+- Dependencies: existing prototype; available agent-browser/browser; local loopback preview; user renewed browser authorization after earlier Escape stop.
+- Acceptance: real desktop and mobile browser review, dated screenshots in requested folder, menu/search/keyboard and responsive checks where supported, clearly documented viewport, findings and limitations; no application implementation.
+- Done criteria: browser evidence and independent QA report persisted; preview server stopped; decisions and remaining risks recorded. STATUS: COMPLETE WITH OPEN FINDINGS (see MG-010 checkpoint).
+
+## MG-010 browser QA checkpoint — 2026-11-13
+- Owner: QA; Frontend independently tested interactions and coordinated local preview. The user approved the design direction and animation specification, and authorized renewed browser review. Production stack, SRS and full Storefront implementation remain unapproved; user explicitly prohibited starting implementation without a further command.
+- Browser evidence: agent-browser 0.42.0 with Chrome 157.0.8103.39, 1440x1000 desktop and 390x844 / 320x812 mobile emulated viewports. Seven PNG screenshots and desktop/mobile axe JSON evidence in screenshots/. Full page screenshots include seven rendered images.
+- Frontend observed mobile menu opens, Escape closes and returns focus; search finds sofa and reports no results for xyz123; document width matches viewport at 320, 390 and 1440 CSS pixels. QA observed reduced-motion enabled disables image transform at 320px. These are scoped tests, not a full accessibility pass.
+- Open defects: axe reports story text contrast 4.46:1 below 4.5:1 (two nodes, serious) and preview-note outside landmarks (best-practice, moderate) on both tested layouts. Screenshot review shows Vietnamese italic heading mark and spacing visibly misaligned; cause not yet established. Favicon request returned 404. Photo-background text contrast needs manual review.
+- Untested: 200% zoom, physical mobile devices, other browser engines, assistive technologies and production performance/CWV. See ../quality/HOMEPAGE_PROTOTYPE_QA.md for full scope and evidence.
+- Preview HTTP 200 for HTML/CSS/JS; Frontend stopped its own server and verified port 4173 has no listener. No prototype or Storefront application code changed. Status: BROWSER REVIEW COMPLETE WITH OPEN FINDINGS; full implementation remains blocked by explicit user direction.
+
+## MG-011 Approved Homepage migration to Next.js — 2026-11-13
+- Owner: Frontend (/root/inspect_frontend); coordinator owns dependency diagnosis, integration and shared documentation; UI designer (/root/ui_review) owns visual review; QA (/root/qa_app) owns build/lint/browser verification and quality report.
+- SRS REFS: FE-01; NFR-UX-03; NFR-A11Y-01..05; NFR-PERF-01/-08; NFR-COM-01. SRS v1.0 remains pending approval.
+- Owned files: Frontend owns frontend/src/app/** and frontend/src/components/** for Homepage only; QA owns docs/quality/HOMEPAGE_NEXTJS_QA.md and associated test evidence; coordinator owns shared coordination docs and frontend package/lock investigation. Existing frontend README/config/package/lockfile are preserved unless a necessary reviewed change is identified.
+- Dependencies: approved Homepage prototype and animation specification; existing frontend/AGENTS.md and bundled Next.js docs; Next.js 16.4.6/React 19.3/TypeScript/Tailwind/ESLint and already-installed GSAP/@gsap/react/Motion.
+- Acceptance: functional Next App Router Homepage reproduces approved design and sample interactions, accessible responsive mobile/desktop, native navigation and reduced-motion, visual-only animations that do not hide essential content, no backend/commerce/other pages; build, lint and actual browser checks reported honestly.
+- Done: coordinator integration and UI/QA review with actual test evidence; local run instructions; preserve existing files and pre-existing package/lock edits. STATUS: COMPLETE; lint/build/browser QA recorded in ../quality/HOMEPAGE_NEXTJS_QA.md.
