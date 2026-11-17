@@ -1,0 +1,4 @@
+# Dual-AI Coordination Hub runtime data
+.coordination/
+__pycache__/
+*.pyc

@@ -1,0 +1,6 @@
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 4
+# Uncomment only after checking model availability with `codex models` or the CLI model selector.
+# default_subagent_model = "YOUR_AVAILABLE_MODEL"
+# default_subagent_reasoning_effort = "medium"
