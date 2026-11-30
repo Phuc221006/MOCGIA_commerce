@@ -27,9 +27,13 @@ Implemented routes from controller annotations: `/api/v1/auth` (CSRF, register, 
 
 Evidence: `backend/src/main/resources/db/migration/{schema,demo}` and Flyway location in `backend/src/main/resources/application.yml`. **Production data risk:** the globally scanned schema location includes demo inserts; `application-prod.yml` does not currently exclude V3. The 2026-11-17 authorization in `docs/coordination/INTEGRATION_NOTES.md` refers to local demo seeding. Resolve before production migration.
 
+RECOVERY-002 removed the globally active `local` profile from base `application.yml`; explicit profile selection is now required. The V3 SQL and Flyway locations were **not** changed. See `docs/architecture/RECOVERY-002_DEMO_MIGRATION_PROPOSAL.md` for compatibility analysis and a separate remediation plan.
+
 ## Current verification
 
-Current RECOVERY-001 checks: frontend `npm.cmd run lint` and `npm.cmd run build` passed; backend `.\mvnw.cmd -q test` and `.\mvnw.cmd -q -DskipTests package` passed. Surefire reported 68 tests, 43 executed, 25 skipped, 0 failures and 0 errors. The skipped Auth, Catalog and Cart integration tests require `MG_TEST_DB_URL`, which was absent; database integration is **unverified**. The historical `docs/coordination/INTEGRATION_NOTES.md` records earlier DB-backed runs, but those are not current PASS evidence. See `coordination/reports/RECOVERY-001.md`.
+At the RECOVERY-001 checkpoint, frontend `npm.cmd run lint` and `npm.cmd run build` passed; backend `.\mvnw.cmd -q test` and `.\mvnw.cmd -q -DskipTests package` passed. Surefire reported 68 tests, 43 executed, 25 skipped, 0 failures and 0 errors. The Auth, Catalog and Cart integration tests were unverified at that checkpoint because `MG_TEST_DB_URL` was absent. See `coordination/reports/RECOVERY-001.md`.
+
+RECOVERY-002 reran `.\mvnw.cmd -q test` against a fresh, isolated PostgreSQL 17.12 database: **68 tests, 0 failures, 0 errors, 0 skipped**. AuthFlowIntegrationTest 2/2, CatalogIntegrationTest 11/11 and CartIntegrationTest 12/12 passed. Flyway history in that test database recorded successful V1–V4 application. This verifies the current test configuration, not production-profile migration safety. See `coordination/reports/RECOVERY-002.md`.
 
 ## Known bugs and blockers
 
@@ -37,7 +41,8 @@ Current RECOVERY-001 checks: frontend `npm.cmd run lint` and `npm.cmd run build`
 - `docs/quality/MG013B_VERIFICATION_PLAN.md` still describes the pre-implementation state; historical Hub transport failures in `docs/coordination/BLOCKERS.md` differ from the functioning MCP Hub observed during RECOVERY-001.
 - Homepage cards use static data while Catalog/PDP use the live API (`frontend/src/components/Collection.tsx`, `frontend/src/lib/catalog-api.ts`).
 - Current browser QA for Catalog/Cart is unverified; account orders remain a placeholder (`docs/coordination/INTEGRATION_NOTES.md`, `frontend/src/components/account/AccountPage.tsx`).
-- Current database integration tests were skipped because `MG_TEST_DB_URL` was absent (RECOVERY-001 Surefire result); no production-profile migration test was run.
+- RECOVERY-001 database integration tests were skipped; RECOVERY-002 reran all 25 successfully in an isolated database. No production-profile migration test was run.
 - SRS v1.0 approval and several product/provider policies remain open (`docs/coordination/DECISIONS.md`).
+- Legacy local/test DB credential and manual QA account validity or remote reuse cannot be established from this workspace; RECOVERY-002 requires owner confirmation/rotation before push (`coordination/reports/RECOVERY-002.md`).
 
 Recommended next tasks and their gates are in `coordination/BACKLOG.md` and `coordination/ROADMAP.md`.

@@ -65,7 +65,7 @@ Total 37. The test classes cover controller contracts, validation, rate limiting
 | Mobile 390×844 | No horizontal overflow; navigation usable | PASS |
 | Unknown-origin refresh | Rejected by the backend | PASS — covered by controller test |
 
-Test account used for the manual browser pass: `mg014.qa.2315@example.com`, final password `mat-khau-rat-dai-02`. No production account was used.
+Test account used for the historical manual browser pass; account identifier and password redacted in RECOVERY-002. No production account was used.
 
 ## Accessibility
 
