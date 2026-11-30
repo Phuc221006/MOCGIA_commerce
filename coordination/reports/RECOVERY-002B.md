@@ -43,4 +43,4 @@ DPAPI encryption/decryption roundtrip passed. No database, container, volume, mi
 
 Production demo migration V3 remains a known risk documented in `docs/architecture/RECOVERY-002_DEMO_MIGRATION_PROPOSAL.md`. RECOVERY-002B did not edit migration SQL or Flyway locations. The recovery PR must remain Draft and must not be merged until independent review and a later approved migration task address release safety.
 
-Git synchronization evidence and Draft PR URL are appended after the final selective commit and private-repository recheck.
+Repository visibility was rechecked as Private. The selective recovery commit is `a7160af7baf5fe472e0066658759a071b38134ab`; unrelated local `.codex/config.toml` and `coordination/reports/RECOVERY-003A_AUDIT.md` changes were excluded. Branch `recovery/project-sync` was pushed normally without force, and Draft PR [#1](https://github.com/Phuc221006/MOCGIA_commerce/pull/1) targets `main`. The PR is not merged and records the V3 production risk.
