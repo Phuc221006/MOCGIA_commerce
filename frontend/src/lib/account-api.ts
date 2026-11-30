@@ -46,8 +46,8 @@ async function csrf(): Promise<string> {
   return body.data.token;
 }
 
-async function request<T>(path: string, method = "GET", body?: unknown, authenticated = false): Promise<T> {
-  const headers: Record<string, string> = {};
+async function request<T>(path: string, method = "GET", body?: unknown, authenticated = false, extraHeaders: Record<string, string> = {}): Promise<T> {
+  const headers: Record<string, string> = { ...extraHeaders };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (method !== "GET") headers["X-XSRF-TOKEN"] = await csrf();
   if (authenticated && accessToken) headers.Authorization = `Bearer ${accessToken}`;
@@ -107,25 +107,25 @@ async function prepareCart(): Promise<void> {
   }
 }
 
-export async function cartRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+export async function cartRequest<T>(path: string, method = "GET", body?: unknown, headers?: Record<string, string>): Promise<T> {
   if (!cartPreparation) cartPreparation = prepareCart().finally(() => { cartPreparation = null; });
   await cartPreparation;
-  try { return await request<T>(path, method, body, true); }
+  try { return await request<T>(path, method, body, true, headers); }
   catch (error) {
     if (!(error instanceof ApiError) || error.status !== 401 || !accessToken) throw error;
     await refresh();
     await request("/cart/merge", "POST", undefined, true);
     cartMergePending = false;
-    return request<T>(path, method, body, true);
+    return request<T>(path, method, body, true, headers);
   }
 }
 
-export async function accountRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-  try { return await request<T>(path, method, body, true); }
+export async function accountRequest<T>(path: string, method = "GET", body?: unknown, headers?: Record<string, string>): Promise<T> {
+  try { return await request<T>(path, method, body, true, headers); }
   catch (error) {
     if (!(error instanceof ApiError) || error.status !== 401) throw error;
     await refresh();
-    return request<T>(path, method, body, true);
+    return request<T>(path, method, body, true, headers);
   }
 }
 
