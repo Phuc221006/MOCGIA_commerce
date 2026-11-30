@@ -34,7 +34,7 @@ After verification, the isolated container was stopped with exit 0 and preserved
 
 ## GitHub synchronization
 
-Pending credential clearance, final working-tree/secret scan, selective commit, private visibility recheck, push and PR. The recovery branch remains local until the user's stated credential condition is met. Integration tests are now complete; any PR remains unmerged and production migration risk must be disclosed.
+Six reviewed files were committed locally on `recovery/project-sync` as `af46d5c` (`RECOVERY-002 Verify isolated database and document security gate`). Staged `git diff --check` passed and a high-confidence staged token/private-key signature scan returned no matches. `.codex/config.toml` remains outside the commit. GitHub push and PR remain pending Product Owner confirmation/rotation of any active legacy local/test/QA/remote credentials. The branch stays local until the user's credential condition is met. Integration tests are complete; production migration risk must still be disclosed in a future unmerged PR.
 
 ## Blockers and next actions
 
