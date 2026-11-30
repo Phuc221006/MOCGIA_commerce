@@ -39,7 +39,9 @@ The 25 skipped tests are `CartIntegrationTest` (12), `CatalogIntegrationTest` (1
 
 ## Sync disposition
 
-Pending final staged review, secret scan, private visibility recheck, recovery commit, push and PR. No merge, force push, hard reset, clean or Git history rewrite is authorized.
+- `recovery/project-sync` was created from `main` without rewriting history. A selective 64-file stage excluded `.codex/config.toml`; staged stats were 3,249 insertions and 108 deletions. `git diff --cached --check` flagged only deliberate Markdown two-space line breaks in newly added review documents; checking staged code, configuration and recovery records separately passed.
+- The final staged text scan found no token/private-key signature and no literal credential assignment except the intentionally obvious placeholder in `backend/.env.example`. The first local snapshot commit is `6367f4e0fb96bfd6ae59b7f96af0eac2efca1ec5` (`RECOVERY-001 Secure project snapshot and state report`). After that commit, `git status --short` showed only the excluded local `.codex/config.toml` modification.
+- The connected GitHub lookup still returned `private` after the local commit. **Push and PR are pending confirmation that the formerly recorded local/test database passwords have been invalidated or rotated if active.** This is the user's stated credential-risk condition for push. No merge, force push, hard reset, clean or Git history rewrite occurred.
 
 ## Recommended next tasks
 
