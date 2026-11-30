@@ -1,7 +1,7 @@
 spring:
   datasource:
     url: ${DB_URL}
-    username: ${DB_USERNAME}
+    username: ${DB_USERNAME:mocgia}
     password: ${DB_PASSWORD}
 auth:
   dev-token-exposure: false
