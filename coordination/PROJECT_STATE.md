@@ -22,12 +22,12 @@ Implemented routes from controller annotations: `/api/v1/auth` (CSRF, register, 
 
 - `V1__auth_foundation.sql`: customer identity, session and address foundation.
 - `V2__catalog_foundation.sql`: product, SKU, price and inventory authority.
-- `V3__catalog_demo_data.sql`: demo product/price/inventory inserts currently under the globally scanned `schema` migration location; a second copy exists under `demo`.
+- `V3__catalog_demo_data.sql`: opt-in demo product/price/inventory inserts under `db/migration/demo` only.
 - `V4__cart_foundation.sql`: cart and cart-item persistence.
 
-Evidence: `backend/src/main/resources/db/migration/{schema,demo}` and Flyway location in `backend/src/main/resources/application.yml`. **Production data risk:** the globally scanned schema location includes demo inserts; `application-prod.yml` does not currently exclude V3. The 2026-11-17 authorization in `docs/coordination/INTEGRATION_NOTES.md` refers to local demo seeding. Resolve before production migration.
+RECOVERY-004A moved the demo seed out of the default schema scan by removing the duplicate `schema/V3` file; the original `demo/V3` bytes are unchanged. Default/prod scan is structural only. Demo and integration tests explicitly include the demo location. Existing databases with V3 in Flyway history require both locations for validation; see `docs/data/MG013B_IMPLEMENTED_SCHEMA.md`. Fresh/existing database verification is recorded in `coordination/reports/RECOVERY-004A.md`.
 
-RECOVERY-002 removed the globally active `local` profile from base `application.yml`; explicit profile selection is now required. The V3 SQL and Flyway locations were **not** changed. See `docs/architecture/RECOVERY-002_DEMO_MIGRATION_PROPOSAL.md` for compatibility analysis and a separate remediation plan.
+RECOVERY-002 removed the globally active `local` profile from base `application.yml`; explicit profile selection is now required. RECOVERY-004A subsequently isolated the V3 demo migration; see its report for compatibility evidence.
 
 ## Current verification
 
@@ -37,13 +37,15 @@ RECOVERY-002 reran `.\mvnw.cmd -q test` against a fresh, isolated PostgreSQL 17.
 
 RECOVERY-002B rotated the project-controlled local development and isolated-test PostgreSQL credentials after DPAPI-encrypted backups. Recoverable old credentials are rejected, replacements authenticate through SCRAM, and the development dump/fingerprints are unchanged. The historical QA account was absent in both local databases. A post-rotation backend run again produced **68 tests, 0 failures, 0 errors, 0 skipped**. Secrets remain only in Git-ignored local storage. See `coordination/reports/RECOVERY-002B.md`.
 
+RECOVERY-004A verified fresh production schema-only migration with zero demo rows, explicit demo migration with expected rows, and existing V3 Flyway validation with unchanged checksum/data. Backend full regression passed 68/68 with no skip/failure/error. See `coordination/reports/RECOVERY-004A.md`.
+
 ## Known bugs and blockers
 
-- Production demo seeding risk described above; schema docs still describe V3 as opt-in (`docs/data/MG013B_IMPLEMENTED_SCHEMA.md`).
+- Existing databases with applied V3 require the explicit compatibility Flyway location (`docs/data/MG013B_IMPLEMENTED_SCHEMA.md`).
 - `docs/quality/MG013B_VERIFICATION_PLAN.md` still describes the pre-implementation state; historical Hub transport failures in `docs/coordination/BLOCKERS.md` differ from the functioning MCP Hub observed during RECOVERY-001.
 - Homepage cards use static data while Catalog/PDP use the live API (`frontend/src/components/Collection.tsx`, `frontend/src/lib/catalog-api.ts`).
 - Current browser QA for Catalog/Cart is unverified; account orders remain a placeholder (`docs/coordination/INTEGRATION_NOTES.md`, `frontend/src/components/account/AccountPage.tsx`).
-- RECOVERY-001 database integration tests were skipped; RECOVERY-002 reran all 25 successfully in an isolated database. No production-profile migration test was run.
+- RECOVERY-001 database integration tests were skipped; RECOVERY-002 reran all 25 successfully in an isolated database. RECOVERY-004A then verified fresh schema-only and opt-in demo migrations directly.
 - SRS v1.0 approval and several product/provider policies remain open (`docs/coordination/DECISIONS.md`).
 - Local development/test credentials were rotated in RECOVERY-002B. No remote/production credential consumer was identified or accessed; unknown remote reuse remains outside the verified scope (`coordination/reports/RECOVERY-002B.md`).
 

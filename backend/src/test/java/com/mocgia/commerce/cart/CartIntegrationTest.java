@@ -28,7 +28,7 @@ class CartIntegrationTest {
     @Autowired CartService service;@Autowired CartMaintenance maintenance;@Autowired JdbcTemplate jdbc;@Autowired MockMvc mvc;@Autowired ObjectMapper json;@Autowired AuthTokens tokens;
     private static final UUID A=UUID.fromString("30000000-0000-0000-0000-000000000001");
     private static final UUID B=UUID.fromString("30000000-0000-0000-0000-000000000004");
-    @DynamicPropertySource static void database(DynamicPropertyRegistry r){r.add("spring.datasource.url",()->System.getenv("MG_TEST_DB_URL"));r.add("spring.datasource.username",()->System.getenv("MG_TEST_DB_USERNAME"));r.add("spring.datasource.password",()->System.getenv("MG_TEST_DB_PASSWORD"));r.add("auth.jwt-secret",()->System.getenv("MG_TEST_JWT_SECRET"));r.add("spring.flyway.locations",()->"classpath:db/migration/schema");}
+    @DynamicPropertySource static void database(DynamicPropertyRegistry r){r.add("spring.datasource.url",()->System.getenv("MG_TEST_DB_URL"));r.add("spring.datasource.username",()->System.getenv("MG_TEST_DB_USERNAME"));r.add("spring.datasource.password",()->System.getenv("MG_TEST_DB_PASSWORD"));r.add("auth.jwt-secret",()->System.getenv("MG_TEST_JWT_SECRET"));r.add("spring.flyway.locations",()->"classpath:db/migration/schema,classpath:db/migration/demo");}
     @Test void createsOpaqueGuestCartAndAddsCombinesUpdatesRemovesAndClears() {
         var first=service.get(null,null);assertThat(first.cart().items()).isEmpty();String token=first.newGuestToken();assertThat(token).hasSize(43);
         assertThat(jdbc.queryForObject("select guest_token_hash from cart where guest_token_hash=?",String.class,tokens.hash(token))).isEqualTo(tokens.hash(token));

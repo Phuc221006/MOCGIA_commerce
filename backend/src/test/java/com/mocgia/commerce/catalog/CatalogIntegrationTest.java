@@ -36,7 +36,7 @@ class CatalogIntegrationTest {
     @DynamicPropertySource static void database(DynamicPropertyRegistry r) {
         r.add("spring.datasource.url",()->System.getenv("MG_TEST_DB_URL"));r.add("spring.datasource.username",()->System.getenv("MG_TEST_DB_USERNAME"));r.add("spring.datasource.password",()->System.getenv("MG_TEST_DB_PASSWORD"));
         r.add("auth.jwt-secret",()->System.getenv("MG_TEST_JWT_SECRET"));
-        r.add("spring.flyway.locations",()->"classpath:db/migration/schema");
+        r.add("spring.flyway.locations",()->"classpath:db/migration/schema,classpath:db/migration/demo");
     }
     @Test void hidesDraftAndArchivedProducts() throws Exception {
         mvc.perform(get("/api/v1/products/don-mo")).andExpect(status().isNotFound()).andExpect(jsonPath("$.error.code").value("PRODUCT_NOT_FOUND"));

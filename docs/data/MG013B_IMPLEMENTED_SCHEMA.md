@@ -8,6 +8,8 @@ SRS: FR-CAT-01..05, FR-PDP-01..03/10, BR-CAT-01..04, BR-PRC-01, BR-INV-01. SRS v
 
 `V1__auth_foundation.sql` is unchanged. `db/migration/schema/V2__catalog_foundation.sql` owns structural Catalog/Pricing/Inventory DDL. `db/migration/demo/V3__catalog_demo_data.sql` supplies explicitly labeled demo business content through an opt-in Flyway location; default/prod schema-only configuration does not load it. The Integration Lead owns local/test Flyway location configuration. No real customer, credential, order, cart or reservation is seeded.
 
+RECOVERY-004A removed the byte-identical duplicate V3 from `schema`. Fresh production uses only `classpath:db/migration/schema`, applying structural V1, V2 and V4. Demo and integration tests explicitly add `classpath:db/migration/demo`. An existing database whose `flyway_schema_history` contains V3 must also include the unchanged demo location for validation; set `SPRING_FLYWAY_LOCATIONS=classpath:db/migration/schema,classpath:db/migration/demo` for that database. Do not use this compatibility setting for a fresh production database. V3 SQL bytes and checksum were not changed.
+
 ## Tables and key constraints
 
 - Category: stable UUID, unique code/slug, parent FK, active/archive status, advisory-lock hierarchy cycle guard.
