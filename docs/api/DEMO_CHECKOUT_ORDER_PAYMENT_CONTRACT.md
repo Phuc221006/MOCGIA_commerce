@@ -18,7 +18,7 @@ Uses the active guest or authenticated cart. Request contains contact and shippi
 
 ### `POST /api/v1/orders`
 
-Creates order, item snapshots and inventory reservation atomically from the active cart. Body contains `quoteId`, `paymentMethod` (`COD` or `SIMULATOR`), `termsAccepted: true`, and no amount/price fields. A request includes `Idempotency-Key`. Response is `201` (or original `200` replay): `{orderNumber, orderStatus, paymentStatus, total, currency, reservationExpiresAt, guestAccessToken?}`. The guest token is returned once only and stored hashed. Failure rolls back order/reservation. COD creates `CONFIRMED`/`UNPAID`; simulator creates `PENDING_PAYMENT`/`PENDING`.
+Creates order, item snapshots and inventory reservation atomically from the active cart. Body contains `quoteId`, `paymentMethod` (`COD` or `SIMULATOR`), `termsAccepted: true`, and no amount/price fields. A request includes `Idempotency-Key`. Response is `201` (or original `200` replay): `{orderNumber, orderStatus, paymentStatus, total, currency, reservationExpiresAt, guestAccessToken?}`. The guest token is stored hashed. The server may return the same capability on a same-key replay only after proving the same active guest-cart owner, so a timeout after commit remains recoverable. Failure rolls back order/reservation. COD creates `CONFIRMED`/`UNPAID`; simulator creates `PENDING_PAYMENT`/`PENDING`.
 
 ### Read and payment endpoints
 
