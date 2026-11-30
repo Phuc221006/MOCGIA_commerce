@@ -35,6 +35,8 @@ At the RECOVERY-001 checkpoint, frontend `npm.cmd run lint` and `npm.cmd run bui
 
 RECOVERY-002 reran `.\mvnw.cmd -q test` against a fresh, isolated PostgreSQL 17.12 database: **68 tests, 0 failures, 0 errors, 0 skipped**. AuthFlowIntegrationTest 2/2, CatalogIntegrationTest 11/11 and CartIntegrationTest 12/12 passed. Flyway history in that test database recorded successful V1–V4 application. This verifies the current test configuration, not production-profile migration safety. See `coordination/reports/RECOVERY-002.md`.
 
+RECOVERY-002B rotated the project-controlled local development and isolated-test PostgreSQL credentials after DPAPI-encrypted backups. Recoverable old credentials are rejected, replacements authenticate through SCRAM, and the development dump/fingerprints are unchanged. The historical QA account was absent in both local databases. A post-rotation backend run again produced **68 tests, 0 failures, 0 errors, 0 skipped**. Secrets remain only in Git-ignored local storage. See `coordination/reports/RECOVERY-002B.md`.
+
 ## Known bugs and blockers
 
 - Production demo seeding risk described above; schema docs still describe V3 as opt-in (`docs/data/MG013B_IMPLEMENTED_SCHEMA.md`).
@@ -43,6 +45,6 @@ RECOVERY-002 reran `.\mvnw.cmd -q test` against a fresh, isolated PostgreSQL 17.
 - Current browser QA for Catalog/Cart is unverified; account orders remain a placeholder (`docs/coordination/INTEGRATION_NOTES.md`, `frontend/src/components/account/AccountPage.tsx`).
 - RECOVERY-001 database integration tests were skipped; RECOVERY-002 reran all 25 successfully in an isolated database. No production-profile migration test was run.
 - SRS v1.0 approval and several product/provider policies remain open (`docs/coordination/DECISIONS.md`).
-- Legacy local/test DB credential and manual QA account validity or remote reuse cannot be established from this workspace; RECOVERY-002 requires owner confirmation/rotation before push (`coordination/reports/RECOVERY-002.md`).
+- Local development/test credentials were rotated in RECOVERY-002B. No remote/production credential consumer was identified or accessed; unknown remote reuse remains outside the verified scope (`coordination/reports/RECOVERY-002B.md`).
 
 Recommended next tasks and their gates are in `coordination/BACKLOG.md` and `coordination/ROADMAP.md`.
