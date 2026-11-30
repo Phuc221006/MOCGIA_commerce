@@ -74,7 +74,7 @@ class CartIntegrationTest {
         assertThat(service.get(null,b).cart().items()).isEmpty();assertThatThrownBy(()->service.remove(null,b,item)).hasMessageContaining("Không tìm thấy");
         UUID userA=user(),userB=user();UUID owned=service.add(userA,null,A,1).cart().items().get(0).id();
         assertThat(service.get(userB,null).cart().items()).isEmpty();assertThatThrownBy(()->service.update(userB,null,owned,2)).hasMessageContaining("Không tìm thấy");
-        assertThatThrownBy(()->service.get(null,tokens.create())).hasMessageContaining("Không tìm thấy");
+        assertThat(service.get(null,tokens.create()).cart().items()).isEmpty();
     }
     @Test void mergesSameSkuDeterministicallyAndReplayDoesNotDuplicate() {
         UUID user=user();service.add(user,null,A,2);String token=service.get(null,null).newGuestToken();service.add(null,token,A,1);service.add(null,token,B,2);

@@ -81,7 +81,7 @@ export async function login(email: string, password: string): Promise<User> {
   cartMergePending = true;
   try { await request("/cart/merge", "POST", undefined, true); cartMergePending = false; }
   catch (error) {
-    if (!(error instanceof ApiError) || error.status !== 404) throw error;
+    if (!(error instanceof ApiError) || (error.status !== 404 && error.status !== 400)) throw error;
     cartMergePending = false;
   }
   return session.user;

@@ -74,7 +74,6 @@ public class CartService {
             if(cart==null)cart=repository.create(customer,null,now.plus(Duration.ofDays(30)));
         } else {
             cart=guest==null?null:repository.guest(hash(guest));
-            if(guest!=null&&cart==null)throw error(HttpStatus.NOT_FOUND,"CART_NOT_FOUND","Không tìm thấy giỏ hàng.");
             if(cart!=null&&(!cart.status().equals("ACTIVE")||!cart.expires().isAfter(now))) {
                 if(cart.status().equals("ACTIVE"))repository.expire(cart.id());cart=null;
             }
