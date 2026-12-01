@@ -1,0 +1,87 @@
+@startuml
+title Mộc Gia Commerce — Sơ đồ Use Case Chi tiết Giỏ hàng (MG-015 & SRS v1.0)
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam ArrowColor #455A64
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #455A64
+  FontColor #1C252C
+  BackgroundColor<<Đã triển khai>> #E8F5E9
+  BorderColor<<Đã triển khai>> #2E7D32
+  BackgroundColor<<Đang phát triển - Demo 01/12>> #FFF8E1
+  BorderColor<<Đang phát triển - Demo 01/12>> #EF6C00
+  BackgroundColor<<Dự kiến - Phase sau>> #ECEFF1
+  BorderColor<<Dự kiến - Phase sau>> #607D8B
+}
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng đã đăng nhập" as Customer
+actor "Quản trị viên" as Admin
+
+Customer --|> Guest
+
+rectangle "Phân hệ Giỏ hàng (Shopping Cart)" {
+  usecase "Xem giỏ hàng\n(UC-CAR-01)" as UC_CAR_01 <<Đã triển khai>>
+  usecase "Thêm sản phẩm (SKU) từ PDP\n(UC-CAR-02)" as UC_CAR_02 <<Đã triển khai>>
+  usecase "Cập nhật số lượng sản phẩm\n(UC-CAR-03)" as UC_CAR_03 <<Đã triển khai>>
+  usecase "Xóa sản phẩm khỏi giỏ\n(UC-CAR-04)" as UC_CAR_04A <<Đã triển khai>>
+  usecase "Xóa toàn bộ giỏ hàng\n(UC-CAR-04)" as UC_CAR_04B <<Đã triển khai>>
+  usecase "Tính lại giá & kiểm tra tồn\ntừ server (không giữ tồn)\n(BR-CAR-01, BR-INV-01)" as UC_CAR_REPRICE <<Đã triển khai>>
+  usecase "Hợp nhất giỏ hàng\nkhi đăng nhập\n(UC-CAR-05, FR-CAR-03)" as UC_CAR_05 <<Đã triển khai>>
+  usecase "Áp dụng / thay / gỡ voucher\n(FR-CAR-05)" as UC_CAR_VOUCH <<Dự kiến - Phase sau>>
+  usecase "Ước tính phí giao lắp\ntheo địa chỉ\n(FR-CAR-06)" as UC_CAR_EST <<Dự kiến - Phase sau>>
+  usecase "Gửi nhắc giỏ hàng bỏ quên\n(chỉ khi có consent)\n(FR-CAR-10)" as UC_CAR_ABANDON <<Dự kiến - Phase sau>>
+  usecase "Cấu hình voucher &\nquy tắc giá giỏ hàng\n(FR-OPS-01..02)" as UC_CAR_ADM <<Dự kiến - Phase sau>>
+}
+
+actor "Hệ thống Vận chuyển & Lắp đặt" as Logistics
+actor "Dịch vụ Email / SMS" as Messaging
+
+' Quan hệ include và extend
+UC_CAR_01 ..> UC_CAR_REPRICE : <<include>>
+UC_CAR_02 ..> UC_CAR_REPRICE : <<include>>
+UC_CAR_03 ..> UC_CAR_REPRICE : <<include>>
+UC_CAR_04A ..> UC_CAR_REPRICE : <<include>>
+UC_CAR_04B ..> UC_CAR_REPRICE : <<include>>
+UC_CAR_05 ..> UC_CAR_REPRICE : <<include>>
+
+UC_CAR_05 ..> UC_CAR_01 : <<extend>>
+UC_CAR_VOUCH ..> UC_CAR_01 : <<extend>>
+UC_CAR_EST ..> UC_CAR_01 : <<extend>>
+UC_CAR_ABANDON ..> UC_CAR_01 : <<extend>>
+
+' Liên kết tác nhân
+Guest --> UC_CAR_01
+Guest --> UC_CAR_02
+Guest --> UC_CAR_03
+Guest --> UC_CAR_04A
+Guest --> UC_CAR_04B
+Guest --> UC_CAR_VOUCH
+Guest --> UC_CAR_EST
+
+Customer --> UC_CAR_05
+
+Admin --> UC_CAR_ADM
+
+UC_CAR_EST --> Logistics
+UC_CAR_ABANDON --> Messaging
+
+note right of UC_CAR_REPRICE
+  Bất biến MG-015:
+  - Giỏ hàng KHÔNG khóa giá (BR-CAR-01).
+  - Giỏ hàng KHÔNG giữ tồn ATP (BR-INV-02).
+  - Client gửi trường giá/tổng bị từ chối 400.
+  - Guest dùng cookie HttpOnly MG_CART (băm SHA-256).
+end note
+
+legend right
+  |= Màu sắc / Stereotype |= Trạng thái triển khai |
+  |<#E8F5E9> <<Đã triển khai>> | Đã triển khai (MG-015) |
+  |<#FFF8E1> <<Đang phát triển - Demo 01/12>> | Đang phát triển cho Demo 01/12 (Issue #2) |
+  |<#ECEFF1> <<Dự kiến - Phase sau>> | Dự kiến theo SRS v1.0 (chờ phê duyệt) |
+
+  Ghi chú: SRS v1.0 đang chờ phê duyệt; UC-CAR-01..05 bám sát CART_API_CONTRACT.md.
+end legend
+@enduml

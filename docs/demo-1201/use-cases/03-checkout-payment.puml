@@ -1,0 +1,106 @@
+@startuml
+title Mộc Gia Commerce — Sơ đồ Use Case Checkout & Thanh toán (Demo 01/12 & SRS v1.0)
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam ArrowColor #455A64
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #455A64
+  FontColor #1C252C
+  BackgroundColor<<Đã triển khai>> #E8F5E9
+  BorderColor<<Đã triển khai>> #2E7D32
+  BackgroundColor<<Đang phát triển - Demo 01/12>> #FFF8E1
+  BorderColor<<Đang phát triển - Demo 01/12>> #EF6C00
+  BackgroundColor<<Dự kiến - Phase sau>> #ECEFF1
+  BorderColor<<Dự kiến - Phase sau>> #607D8B
+}
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng đã đăng nhập" as Customer
+actor "Quản trị viên" as Admin
+
+Customer --|> Guest
+
+rectangle "Phân hệ Checkout & Thanh toán" {
+  usecase "Bắt đầu Checkout\n(UC-CHK-01, FR-CHK-01)" as UC_CHK_01 <<Đang phát triển - Demo 01/12>>
+  usecase "Nhập/chọn địa chỉ &\nthông tin giao hàng\n(UC-CHK-02, FR-CHK-02)" as UC_CHK_02 <<Đang phát triển - Demo 01/12>>
+  usecase "Chọn địa chỉ từ\nsổ địa chỉ đã lưu\n(DEC-039)" as UC_CHK_ADDR <<Đang phát triển - Demo 01/12>>
+  usecase "Tính báo giá & phí giao lắp\nserver-side (Demo 50.000 VND)\n(UC-CHK-03, FR-CHK-04..05)" as UC_CHK_03 <<Đang phát triển - Demo 01/12>>
+  usecase "Đặt hàng & chụp snapshot\n(đồng ý điều khoản)\n(UC-CHK-04, FR-CHK-07..09)" as UC_CHK_04 <<Đang phát triển - Demo 01/12>>
+  usecase "Kiểm tra lại giá/tồn &\ngiữ tồn có thời hạn 15 phút\n(BR-INV-01..02, BR-CHK-01)" as UC_CHK_RESERVE <<Đang phát triển - Demo 01/12>>
+  usecase "Yêu cầu báo giá giao lắp\nthủ công (ngoài vùng chuẩn)\n(FR-CHK-12, BR-SHP-02)" as UC_CHK_MAN <<Dự kiến - Phase sau>>
+
+  usecase "Chọn COD -> Xác nhận đơn COD\n(CONFIRMED / UNPAID)\n(UC-PAY-01, FR-PAY-01)" as UC_PAY_01 <<Đang phát triển - Demo 01/12>>
+  usecase "Chọn Thanh toán online mô phỏng\n(PENDING_PAYMENT / PENDING)\n(UC-PAY-02, FR-PAY-01)" as UC_PAY_ONLINE <<Đang phát triển - Demo 01/12>>
+  usecase "Tạo payment attempt\n(Idempotency-Key)\n(UC-PAY-02, FR-PAY-02)" as UC_PAY_02 <<Đang phát triển - Demo 01/12>>
+  usecase "Xử lý callback/webhook\nmô phỏng đã ký (idempotent)\n(UC-PAY-03, FR-PAY-03..05)" as UC_PAY_03 <<Đang phát triển - Demo 01/12>>
+  usecase "Thử lại thanh toán\n(tạo attempt mới)\n(UC-PAY-04, FR-PAY-02)" as UC_PAY_RETRY <<Đang phát triển - Demo 01/12>>
+  usecase "Xử lý hủy / thất bại\nthanh toán\n(UC-PAY-04, FR-PAY-05)" as UC_PAY_FAIL <<Đang phát triển - Demo 01/12>>
+  usecase "Xử lý hết hạn giữ tồn\n15 phút & giải phóng tồn\n(UC-PAY-04, BR-INV-03)" as UC_PAY_EXPIRE <<Đang phát triển - Demo 01/12>>
+  usecase "Xử lý sai lệch số tiền &\nđối soát PSP thật\n(FR-PAY-05, FR-PAY-07)" as UC_PAY_REVIEW <<Dự kiến - Phase sau>>
+  usecase "Gửi thông báo xác nhận đơn &\nkết quả thanh toán\n(FR-OPS-05)" as UC_CHK_NOTIFY <<Dự kiến - Phase sau>>
+}
+
+actor "Hệ thống thanh toán mô phỏng" as PSP
+actor "Dịch vụ Email / SMS" as Messaging
+actor "Hệ thống Vận chuyển & Lắp đặt" as Logistics
+
+' Quan hệ include và extend
+UC_CHK_01 ..> UC_CHK_02 : <<include>>
+UC_CHK_ADDR ..> UC_CHK_02 : <<extend>>
+UC_CHK_02 ..> UC_CHK_03 : <<include>>
+UC_CHK_MAN ..> UC_CHK_03 : <<extend>>
+UC_CHK_04 ..> UC_CHK_03 : <<include>>
+UC_CHK_04 ..> UC_CHK_RESERVE : <<include>>
+
+UC_PAY_01 ..> UC_CHK_04 : <<extend>>
+UC_PAY_ONLINE ..> UC_CHK_04 : <<extend>>
+UC_PAY_ONLINE ..> UC_PAY_02 : <<include>>
+UC_PAY_02 ..> UC_PAY_03 : <<include>>
+
+UC_PAY_RETRY ..> UC_PAY_02 : <<extend>>
+UC_PAY_FAIL ..> UC_PAY_03 : <<extend>>
+UC_PAY_EXPIRE ..> UC_CHK_RESERVE : <<extend>>
+UC_PAY_REVIEW ..> UC_PAY_03 : <<extend>>
+UC_CHK_NOTIFY ..> UC_CHK_04 : <<extend>>
+
+' Liên kết tác nhân
+Guest --> UC_CHK_01
+Guest --> UC_CHK_02
+Guest --> UC_CHK_04
+Guest --> UC_PAY_01
+Guest --> UC_PAY_ONLINE
+Guest --> UC_PAY_RETRY
+
+Customer --> UC_CHK_ADDR
+
+Admin --> UC_CHK_MAN
+Admin --> UC_PAY_REVIEW
+
+UC_PAY_02 --> PSP
+UC_PAY_03 --> PSP
+UC_PAY_REVIEW --> PSP
+
+UC_CHK_03 --> Logistics
+UC_CHK_MAN --> Logistics
+
+UC_CHK_NOTIFY --> Messaging
+
+note right of UC_CHK_RESERVE
+  Giả định Demo 01/12 (provisional):
+  - Phí giao hàng demo cố định 50.000 VND.
+  - Báo giá hiệu lực 5 phút; giữ tồn 15 phút.
+  - Chỉ áp dụng SKU loại stock; giá bằng VND nguyên.
+  - Hết hạn giữ tồn và webhook cạnh tranh phải tuần tự hóa.
+end note
+
+legend right
+  |= Màu sắc / Stereotype |= Trạng thái triển khai |
+  |<#E8F5E9> <<Đã triển khai>> | Đã triển khai (MG-013B / MG-014 / MG-015) |
+  |<#FFF8E1> <<Đang phát triển - Demo 01/12>> | Đang phát triển cho Demo 01/12 (Issue #2, provisional) |
+  |<#ECEFF1> <<Dự kiến - Phase sau>> | Dự kiến theo SRS v1.0 (chờ phê duyệt) |
+
+  Ghi chú: SRS v1.0 đang chờ phê duyệt; không có PSP thật hay lưu dữ liệu thẻ trong Demo 01/12.
+end legend
+@enduml

@@ -1,0 +1,146 @@
+@startuml
+title Mộc Gia Commerce — Sơ đồ Use Case Tổng quan Hệ thống (SRS v1.0 & Demo 01/12)
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam ArrowColor #455A64
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #455A64
+  FontColor #1C252C
+  BackgroundColor<<Đã triển khai>> #E8F5E9
+  BorderColor<<Đã triển khai>> #2E7D32
+  BackgroundColor<<Đang phát triển - Demo 01/12>> #FFF8E1
+  BorderColor<<Đang phát triển - Demo 01/12>> #EF6C00
+  BackgroundColor<<Dự kiến - Phase sau>> #ECEFF1
+  BorderColor<<Dự kiến - Phase sau>> #607D8B
+}
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng đã đăng nhập" as Customer
+actor "Quản trị viên" as Admin
+
+Customer --|> Guest
+
+rectangle "Hệ thống Mộc Gia Commerce" {
+  rectangle "1. Định danh & Tài khoản" {
+    usecase "Đăng ký & xác minh email\n(FR-IDN-01, UC-01)" as UC_OV_REG <<Đã triển khai>>
+    usecase "Đăng nhập, đăng xuất,\nlàm mới & đặt lại mật khẩu\n(FR-IDN-02..03)" as UC_OV_AUTH <<Đã triển khai>>
+    usecase "Quản lý hồ sơ &\nsổ địa chỉ cá nhân\n(FR-IDN-05)" as UC_OV_PROF <<Đã triển khai>>
+    usecase "Quản lý RBAC, MFA nội bộ,\nconsent & phiên thiết bị\n(FR-IDN-06..11)" as UC_OV_IAM <<Dự kiến - Phase sau>>
+  }
+
+  rectangle "2. Catalog, Tìm kiếm & PDP" {
+    usecase "Tìm kiếm, lọc & duyệt\ndanh mục sản phẩm\n(FR-SRH-01..07, UC-02)" as UC_OV_SRH <<Đã triển khai>>
+    usecase "Xem chi tiết sản phẩm (PDP)\n& chọn biến thể SKU\n(FR-PDP-01..03, UC-03)" as UC_OV_PDP <<Đã triển khai>>
+    usecase "Ước tính phí & lịch giao lắp\ntrên PDP theo địa chỉ\n(FR-PDP-04, UC-03)" as UC_OV_PDP_EST <<Dự kiến - Phase sau>>
+  }
+
+  rectangle "3. Giỏ hàng" {
+    usecase "Quản lý giỏ hàng &\ntính lại giá, tồn từ server\n(FR-CAR-01..04)" as UC_OV_CART <<Đã triển khai>>
+    usecase "Hợp nhất giỏ hàng\nkhi đăng nhập\n(FR-CAR-03)" as UC_OV_MERGE <<Đã triển khai>>
+    usecase "Áp dụng / gỡ voucher &\nước tính giao lắp giỏ hàng\n(FR-CAR-05..06)" as UC_OV_VOUCH <<Dự kiến - Phase sau>>
+  }
+
+  rectangle "4. Checkout & Giữ tồn" {
+    usecase "Tính báo giá checkout &\nphí giao lắp demo\n(FR-CHK-04..05)" as UC_OV_QUOTE <<Đang phát triển - Demo 01/12>>
+    usecase "Đặt hàng, chụp snapshot &\ngiữ tồn có thời hạn 15 phút\n(FR-CHK-07..09, UC-04)" as UC_OV_ORDER <<Đang phát triển - Demo 01/12>>
+    usecase "Yêu cầu báo giá thủ công\n& thông tin hóa đơn\n(FR-CHK-06, FR-CHK-12)" as UC_OV_MAN_QUOTE <<Dự kiến - Phase sau>>
+  }
+
+  rectangle "5. Thanh toán" {
+    usecase "Thanh toán COD &\nxác nhận đơn COD\n(FR-PAY-01)" as UC_OV_PAY_COD <<Đang phát triển - Demo 01/12>>
+    usecase "Thanh toán online mô phỏng\n& tạo payment attempt\n(FR-PAY-02, UC-05)" as UC_OV_PAY_SIM <<Đang phát triển - Demo 01/12>>
+    usecase "Xử lý callback/webhook\nmô phỏng đã ký & hết hạn giữ tồn\n(FR-PAY-03..05)" as UC_OV_PAY_CB <<Đang phát triển - Demo 01/12>>
+    usecase "Thanh toán PSP thật,\nhoàn tiền & đối soát\n(FR-PAY-07..12, UC-12)" as UC_OV_PAY_REAL <<Dự kiến - Phase sau>>
+  }
+
+  rectangle "6. Quản lý Đơn hàng" {
+    usecase "Xem lịch sử đơn hàng\ncá nhân\n(FR-ORD-01)" as UC_OV_ORD_LIST <<Đang phát triển - Demo 01/12>>
+    usecase "Xem chi tiết đơn hàng &\ntrạng thái 6 chiều\n(FR-ORD-01, Mục 3.7)" as UC_OV_ORD_DETAIL <<Đang phát triển - Demo 01/12>>
+    usecase "Tra cứu đơn Guest\nqua token truy cập\n(FR-CHK-01, FR-ORD-01)" as UC_OV_ORD_GUEST <<Đang phát triển - Demo 01/12>>
+    usecase "Hủy đơn trước fulfillment &\ntách nhóm giao vận\n(FR-ORD-03..05, UC-07)" as UC_OV_ORD_CANCEL <<Dự kiến - Phase sau>>
+  }
+
+  rectangle "7. Giao vận, Lắp đặt & Hậu mãi" {
+    usecase "Phân bổ kho, pick/pack,\nvận chuyển & lịch lắp đặt\n(FR-FUL-03..10, UC-06)" as UC_OV_FUL <<Dự kiến - Phase sau>>
+    usecase "Yêu cầu đổi trả, hoàn tiền\n& bảo hành\n(FR-AFT-01..11, UC-08)" as UC_OV_AFT <<Dự kiến - Phase sau>>
+    usecase "Đánh giá & hỏi đáp\nsản phẩm đã mua\n(FR-REV-01..07)" as UC_OV_REV <<Dự kiến - Phase sau>>
+  }
+
+  rectangle "8. Quản trị & Vận hành" {
+    usecase "Quản trị Catalog, SKU,\nmedia & giá hiệu lực\n(FR-CAT-01..12, UC-09)" as UC_OV_ADM_CAT <<Dự kiến - Phase sau>>
+    usecase "Điều chỉnh tồn kho ledger &\nkiểm kê theo kho\n(FR-FUL-01..02, UC-10)" as UC_OV_ADM_INV <<Dự kiến - Phase sau>>
+    usecase "Quản trị khuyến mại,\nvoucher & CMS\n(FR-OPS-01..04, UC-11)" as UC_OV_ADM_PRM <<Dự kiến - Phase sau>>
+    usecase "Duyệt, hold, xử lý đơn,\nhoàn tiền & CSKH\n(FR-ORD-02..12, FR-AFT-04)" as UC_OV_ADM_ORD <<Dự kiến - Phase sau>>
+    usecase "Đối soát thanh toán,\nbáo cáo & Audit log\n(FR-PAY-07, FR-OPS-08..10)" as UC_OV_ADM_REC <<Dự kiến - Phase sau>>
+  }
+}
+
+actor "Hệ thống thanh toán mô phỏng" as PSP
+actor "Dịch vụ Email / SMS" as Messaging
+actor "Hệ thống Vận chuyển & Lắp đặt" as Logistics
+
+' Quan hệ kế thừa và bao gồm / mở rộng
+UC_OV_ORDER ..> UC_OV_QUOTE : <<include>>
+UC_OV_PAY_SIM ..> UC_OV_PAY_CB : <<include>>
+UC_OV_MERGE ..> UC_OV_CART : <<extend>>
+UC_OV_VOUCH ..> UC_OV_CART : <<extend>>
+UC_OV_MAN_QUOTE ..> UC_OV_QUOTE : <<extend>>
+UC_OV_ORD_GUEST ..> UC_OV_ORD_DETAIL : <<include>>
+
+' Tác nhân chính bên trái
+Guest --> UC_OV_REG
+Guest --> UC_OV_SRH
+Guest --> UC_OV_PDP
+Guest --> UC_OV_PDP_EST
+Guest --> UC_OV_CART
+Guest --> UC_OV_QUOTE
+Guest --> UC_OV_ORDER
+Guest --> UC_OV_PAY_COD
+Guest --> UC_OV_PAY_SIM
+Guest --> UC_OV_ORD_GUEST
+
+Customer --> UC_OV_AUTH
+Customer --> UC_OV_PROF
+Customer --> UC_OV_MERGE
+Customer --> UC_OV_ORD_LIST
+Customer --> UC_OV_ORD_DETAIL
+Customer --> UC_OV_ORD_CANCEL
+Customer --> UC_OV_AFT
+Customer --> UC_OV_REV
+
+Admin --> UC_OV_IAM
+Admin --> UC_OV_MAN_QUOTE
+Admin --> UC_OV_ADM_CAT
+Admin --> UC_OV_ADM_INV
+Admin --> UC_OV_ADM_PRM
+Admin --> UC_OV_ADM_ORD
+Admin --> UC_OV_ADM_REC
+
+' Hệ thống ngoài bên phải
+UC_OV_PAY_SIM --> PSP
+UC_OV_PAY_CB --> PSP
+UC_OV_PAY_REAL --> PSP
+UC_OV_ADM_REC --> PSP
+
+UC_OV_REG --> Messaging
+UC_OV_AUTH --> Messaging
+UC_OV_ORDER --> Messaging
+UC_OV_FUL --> Messaging
+UC_OV_AFT --> Messaging
+
+UC_OV_PDP_EST --> Logistics
+UC_OV_QUOTE --> Logistics
+UC_OV_FUL --> Logistics
+UC_OV_AFT --> Logistics
+
+legend top
+  |= Màu sắc / Stereotype |= Trạng thái triển khai |
+  |<#E8F5E9> <<Đã triển khai>> | Đã triển khai (MG-013B / MG-014 / MG-015) |
+  |<#FFF8E1> <<Đang phát triển - Demo 01/12>> | Đang phát triển cho Demo 01/12 (Issue #2, provisional) |
+  |<#ECEFF1> <<Dự kiến - Phase sau>> | Dự kiến theo SRS v1.0 (chờ phê duyệt) |
+
+  Ghi chú: SRS v1.0 đang chờ phê duyệt; các giả định Demo 01/12 mang tính provisional.
+end legend
+@enduml

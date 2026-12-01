@@ -1,0 +1,90 @@
+@startuml
+title Mộc Gia Commerce — Sơ đồ Use Case Quản lý Đơn hàng (Demo 01/12 & SRS v1.0)
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam ArrowColor #455A64
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #455A64
+  FontColor #1C252C
+  BackgroundColor<<Đã triển khai>> #E8F5E9
+  BorderColor<<Đã triển khai>> #2E7D32
+  BackgroundColor<<Đang phát triển - Demo 01/12>> #FFF8E1
+  BorderColor<<Đang phát triển - Demo 01/12>> #EF6C00
+  BackgroundColor<<Dự kiến - Phase sau>> #ECEFF1
+  BorderColor<<Dự kiến - Phase sau>> #607D8B
+}
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng đã đăng nhập" as Customer
+actor "Quản trị viên" as Admin
+
+rectangle "Phân hệ Quản lý Đơn hàng (Order Management)" {
+  usecase "Xem danh sách lịch sử đơn hàng\n(chỉ khách đã đăng nhập)\n(UC-ORD-01, FR-ORD-01)" as UC_ORD_01 <<Đang phát triển - Demo 01/12>>
+  usecase "Xem chi tiết đơn hàng &\ntrạng thái 6 chiều\n(UC-ORD-02, FR-ORD-01, Mục 3.7)" as UC_ORD_02 <<Đang phát triển - Demo 01/12>>
+  usecase "Tra cứu đơn Guest qua\ntoken truy cập (X-Guest-Order-Token)\n(UC-ORD-03, FR-CHK-01)" as UC_ORD_03 <<Đang phát triển - Demo 01/12>>
+  usecase "Kiểm tra & cập nhật hết hạn\ngiữ tồn khi đọc đơn\n(DEC-031, BR-INV-03)" as UC_ORD_EXP <<Đang phát triển - Demo 01/12>>
+
+  usecase "Hủy đơn trước fulfillment\n& hoàn tồn / hoàn tiền\n(FR-ORD-05, BR-CAN-01, UC-07)" as UC_ORD_CANCEL <<Dự kiến - Phase sau>>
+  usecase "Yêu cầu đổi trả,\nhoàn tiền & bảo hành\n(FR-AFT-01..11, UC-08)" as UC_ORD_RETURN <<Dự kiến - Phase sau>>
+  usecase "Quản trị duyệt, hold, tách nhóm,\nvận đơn & xử lý đơn\n(FR-ORD-02..07, FR-FUL-03..09)" as UC_ORD_ADMIN <<Dự kiến - Phase sau>>
+  usecase "Quản trị hoàn tiền &\nđối soát thanh toán\n(FR-PAY-07..09, UC-12)" as UC_ORD_RECON <<Dự kiến - Phase sau>>
+  usecase "Gửi thông báo cập nhật\ntrạng thái đơn hàng\n(FR-OPS-05)" as UC_ORD_NOTIFY <<Dự kiến - Phase sau>>
+}
+
+actor "Hệ thống thanh toán mô phỏng" as PSP
+actor "Dịch vụ Email / SMS" as Messaging
+actor "Hệ thống Vận chuyển & Lắp đặt" as Logistics
+
+' Quan hệ include và extend
+UC_ORD_03 ..> UC_ORD_02 : <<include>>
+UC_ORD_EXP ..> UC_ORD_02 : <<extend>>
+UC_ORD_CANCEL ..> UC_ORD_02 : <<extend>>
+UC_ORD_RETURN ..> UC_ORD_02 : <<extend>>
+UC_ORD_NOTIFY ..> UC_ORD_ADMIN : <<extend>>
+
+' Phân tách rõ Khách vãng lai và Khách hàng đã đăng nhập
+Guest --> UC_ORD_03
+
+Customer --> UC_ORD_01
+Customer --> UC_ORD_02
+Customer --> UC_ORD_CANCEL
+Customer --> UC_ORD_RETURN
+
+Admin --> UC_ORD_CANCEL
+Admin --> UC_ORD_RETURN
+Admin --> UC_ORD_ADMIN
+Admin --> UC_ORD_RECON
+
+' Hệ thống ngoài bên phải
+UC_ORD_CANCEL --> PSP
+UC_ORD_RETURN --> PSP
+UC_ORD_RECON --> PSP
+
+UC_ORD_RETURN --> Logistics
+UC_ORD_ADMIN --> Logistics
+
+UC_ORD_CANCEL --> Messaging
+UC_ORD_RETURN --> Messaging
+UC_ORD_NOTIFY --> Messaging
+
+note right of UC_ORD_02
+  6 chiều trạng thái độc lập (SRS Mục 3.7):
+  1. orderStatus (PENDING_PAYMENT, CONFIRMED, EXPIRED)
+  2. paymentStatus (UNPAID, PENDING, PAID, FAILED, CANCELLED)
+  3. fulfillmentStatus (Demo: UNFULFILLED)
+  4. installationStatus (Demo: NOT_REQUIRED)
+  5. returnStatus (Demo: NONE)
+  6. refundStatus (Demo: NONE)
+end note
+
+legend right
+  |= Màu sắc / Stereotype |= Trạng thái triển khai |
+  |<#E8F5E9> <<Đã triển khai>> | Đã triển khai (MG-013B / MG-014 / MG-015) |
+  |<#FFF8E1> <<Đang phát triển - Demo 01/12>> | Đang phát triển cho Demo 01/12 (Issue #2, provisional) |
+  |<#ECEFF1> <<Dự kiến - Phase sau>> | Dự kiến theo SRS v1.0 (chờ phê duyệt) |
+
+  Ghi chú: Guest gọi GET /api/v1/orders bị từ chối 401; không sở hữu trả 404 đồng nhất.
+end legend
+@enduml
