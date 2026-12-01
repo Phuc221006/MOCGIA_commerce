@@ -21,8 +21,17 @@ Draft PR: #5
 - Guest cart responses expire the legacy `/api/v1/cart` cookie while issuing the `/api/v1` cookie, and stale guest tokens are reissued rather than returning a permanent 404.
 - Saved addresses may have nullable ward values without failing checkout validation.
 
+## Final classroom freeze evidence (2026-12-01)
+
+- Final source commit verified: `6ea0aeeda558e9cc8a99bf153c51d5168f8f0ffb` on `demo/1201-checkout`; no main merge or production deployment.
+- Restart verification: `scripts/START_DEMO.ps1` completed with HTTP 200 for backend catalog and frontend catalog. Backend log reports active profiles `local,demo`, PostgreSQL `mocgia_qa_004b`, and port 8082. The local DPAPI-backed JWT secret produced the same SHA-256 fingerprint across restart (`CADA7A631139`; secret not displayed).
+- Direct final browser smoke on `http://localhost:3001`: an in-stock SKU was added to cart; guest checkout completed through COD and confirmation (`MG-BCD28EDB939F4A7F85F8`); a separate guest checkout completed through Demo Payment Simulator success and confirmation (`MG-4B7B55297DAF4CFCA3CB`). Both confirmation pages show the expected independent order/payment states.
+- PostgreSQL QA read-only check after smoke: 8 products, sellable ATP 39, 31 orders, 33 payment attempts, and both smoke order numbers persisted.
+- Independent Antigravity browser QA at the same final commit: conditional pass; full UI flow, ACL/idempotency, five-way stock race, and Axe scan on seven routes pass. See `docs/demo-1201/qa/BROWSER_QA_REPORT.md`.
+- Presentation package and all four rendered UML use-case diagrams are present under `docs/demo-1201/`.
+
 ## Demo flow and limitations
 
 Use `http://localhost:3001/catalog` and follow Catalog → PDP → Cart → Checkout → COD or QA/demo Simulator → Confirmation. The simulator is disabled outside explicit QA/demo profiles and does not process real money or card data. Simulator success consumes demo stock because fulfillment is not implemented. COD and pending simulator reservations use the provisional 15-minute classroom TTL.
 
-Independent browser QA and Antigravity's final Issue #4 verdict remain required before calling this release `DEMO READY`. No production deployment or merge to main was performed.
+The bounded classroom release is `DEMO READY` based on the final runtime smoke and independent browser QA above. No production deployment or merge to main was performed.
