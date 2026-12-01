@@ -1,10 +1,11 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- product imagery comes from the catalog API. */
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import ProductThumb from "@/components/catalog/ProductThumb";
 import { getCart, removeCartItem, updateCartItem, formatCartMoney, type Cart } from "@/lib/cart-api";
 import { ApiError } from "@/lib/account-api";
+import { fallbackProductImageSrc, resolveProductImageSrc } from "@/lib/product-media";
 
 const availabilityLabels: Record<string, string> = {
   AVAILABLE: "Có sẵn",
@@ -32,7 +33,6 @@ export default function CartPage() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [announcement, setAnnouncement] = useState("");
-  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const heading = useRef<HTMLHeadingElement>(null);
 
   async function load() {
@@ -117,15 +117,15 @@ export default function CartPage() {
                 return (
                   <li key={item.id} className={`cart-item${blockedItem ? " cart-item-muted" : ""}`}>
                     <div className="cart-photo">
-                      {item.imageUrl && !brokenImages[item.id] ? (
-                        <img
-                          src={item.imageUrl}
-                          alt={`Hình ảnh ${item.productName}`}
-                          onError={() => setBrokenImages((prev) => ({ ...prev, [item.id]: true }))}
-                        />
-                      ) : (
-                        <span>Ảnh đang được cập nhật</span>
-                      )}
+                      <ProductThumb
+                        src={resolveProductImageSrc(item.imageUrl, item.productSlug, item.productName)}
+                        fallbackSrc={fallbackProductImageSrc(item.productSlug, item.productName)}
+                        alt={`Hình ảnh ${item.productName}`}
+                        width={800}
+                        height={1000}
+                        loading="lazy"
+                        fallbackText="Ảnh đang được cập nhật"
+                      />
                     </div>
                     <div className="cart-item-content">
                       <div className="cart-item-top">
