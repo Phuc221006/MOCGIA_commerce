@@ -56,7 +56,7 @@ public class OrderService {
         return new History(orders,page,size,jdbc.queryForObject("select count(*) from commerce_order where customer_id=?",Long.class,customer));
     }
     public Row expireLocked(Row order) {
-        if(!order.paymentStatus().equals("PAID")&&!order.orderStatus().equals("EXPIRED")&&!order.expires().isAfter(clock.instant())) {
+        if(order.orderStatus().equals("PENDING_PAYMENT")&&!order.paymentStatus().equals("PAID")&&!order.expires().isAfter(clock.instant())) {
             inventory.release(order.id());
             jdbc.update("update payment_attempt set status='EXPIRED' where order_id=? and status='PENDING'",order.id());
             jdbc.update("update commerce_order set order_status='EXPIRED',payment_status=case when payment_status='PENDING' then 'CANCELLED' else payment_status end,updated_at=now() where id=?",order.id());
@@ -64,7 +64,7 @@ public class OrderService {
         }return order;
     }
     @Transactional public void expireReservations() {
-        List<UUID> ids=jdbc.queryForList("select id from commerce_order where order_status in ('PENDING_PAYMENT','CONFIRMED') and payment_status<>'PAID' and reservation_expires_at<=? order by id for update skip locked",UUID.class,Timestamp.from(clock.instant()));
+        List<UUID> ids=jdbc.queryForList("select id from commerce_order where order_status='PENDING_PAYMENT' and payment_status<>'PAID' and reservation_expires_at<=? order by id for update skip locked",UUID.class,Timestamp.from(clock.instant()));
         for(UUID id:ids)expireLocked(locked(id));
     }
     public Order view(Row order,String guestToken) {

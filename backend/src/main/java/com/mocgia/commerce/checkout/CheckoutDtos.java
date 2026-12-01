@@ -12,7 +12,7 @@ import org.springframework.http.HttpStatus;
 public final class CheckoutDtos {
     private CheckoutDtos() {}
     public record Envelope<T>(T data) {}
-    public record Address(@NotBlank @Size(max=250) String line1, @NotBlank @Size(max=120) String ward,
+    public record Address(@NotBlank @Size(max=250) String line1, @Size(max=120) String ward,
                           @NotBlank @Size(max=120) String province) {
         @JsonAnySetter public void unknown(String key,Object value) { invalid(); }
     }

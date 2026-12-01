@@ -64,7 +64,8 @@ public class CheckoutService {
         for(Item item:items)jdbc.update("insert into order_item(id,order_id,sku_id,sku_code,product_name,variant,image_url,quantity,unit_price,subtotal) values (?,?,?,?,?,?,?,?,?,?)",
             UUID.randomUUID(),id,item.skuId(),item.skuCode(),item.productName(),item.variant(),item.imageUrl(),item.quantity(),new BigDecimal(item.unitPrice()),new BigDecimal(item.subtotal()));
         inventory.reserve(id,items.stream().map(i->new InventoryService.ReservationLine(i.skuId(),i.quantity())).toList(),expiry);
-        if(input.paymentMethod().equals("SIMULATOR"))payments.initial(orders.locked(id));
+        if(input.paymentMethod().equals("COD")) inventory.consume(id);
+        else payments.initial(orders.locked(id));
         orders.event(id,"ORDER_CREATED",encode(Map.of("source","CHECKOUT","termsVersion","demo-2026-12-01","termsAcceptedAt",now.toString())));
         jdbc.update("delete from cart_item where cart_id=?",cart);
         return new Created(orders.view(orders.locked(id),guestToken),false);
@@ -87,8 +88,8 @@ public class CheckoutService {
             if(customer==null||address!=null)throw bad("INVALID_ADDRESS","Địa chỉ đã lưu không hợp lệ.");
             address=jdbc.query("select line1,ward,province from address where id=? and user_id=?",(rs,n)->new Address(rs.getString(1),rs.getString(2),rs.getString(3)),input.addressId(),customer).stream().findFirst().orElseThrow(()->bad("INVALID_ADDRESS","Địa chỉ đã lưu không hợp lệ."));
         }
-        if(address==null||!validText(address.line1(),250)||!validText(address.ward(),120)||!validText(address.province(),120))throw bad("INVALID_ADDRESS","Vui lòng nhập địa chỉ đầy đủ.");
-        return new Shipping(input.fullName().trim(),input.phone().trim(),input.email().trim(),new Address(address.line1().trim(),address.ward().trim(),address.province().trim()));
+        if(address==null||!validText(address.line1(),250)||(address.ward()!=null&&!validText(address.ward(),120))||!validText(address.province(),120))throw bad("INVALID_ADDRESS","Vui lòng nhập địa chỉ đầy đủ.");
+        return new Shipping(input.fullName().trim(),input.phone().trim(),input.email().trim(),new Address(address.line1().trim(),address.ward()==null?null:address.ward().trim(),address.province().trim()));
     }
     private boolean validText(String value,int max){return value!=null&&!value.isBlank()&&value.length()<=max;}
     private List<Item> items(UUID cart) {

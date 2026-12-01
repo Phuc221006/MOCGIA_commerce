@@ -30,7 +30,7 @@ public class CartController {
     private UUID user(Jwt jwt){return jwt==null?null:UUID.fromString(jwt.getSubject());}
     private String token(HttpServletRequest request){if(request.getCookies()!=null)for(Cookie c:request.getCookies())if(c.getName().equals("MG_CART"))return c.getValue();return null;}
     private Envelope<Cart> respond(Result result,HttpServletResponse response){
-        response.setHeader("Cache-Control","no-store");if(result.newGuestToken()!=null||result.clearGuestToken())response.addHeader("Set-Cookie",ResponseCookie.from("MG_CART",result.clearGuestToken()?"":result.newGuestToken()).httpOnly(true).secure(secure).sameSite("Lax").path("/api/v1").maxAge(result.clearGuestToken()?Duration.ZERO:Duration.ofDays(14)).build().toString());return new Envelope<>(result.cart());
+        response.setHeader("Cache-Control","no-store");if(result.newGuestToken()!=null||result.clearGuestToken()){String value=result.clearGuestToken()?"":result.newGuestToken();response.addHeader("Set-Cookie",ResponseCookie.from("MG_CART",value).httpOnly(true).secure(secure).sameSite("Lax").path("/api/v1").maxAge(result.clearGuestToken()?Duration.ZERO:Duration.ofDays(14)).build().toString());response.addHeader("Set-Cookie",ResponseCookie.from("MG_CART","").httpOnly(true).secure(secure).sameSite("Lax").path("/api/v1/cart").maxAge(Duration.ZERO).build().toString());}return new Envelope<>(result.cart());
     }
     private void fields(JsonNode body,Set<String> allowed){if(!body.isObject())throw invalid();body.fieldNames().forEachRemaining(k->{if(!allowed.contains(k))throw invalid();});}
     private int quantity(JsonNode body){JsonNode n=body.path("quantity");if(!n.isIntegralNumber()||!n.canConvertToInt())throw invalid();return n.intValue();}
