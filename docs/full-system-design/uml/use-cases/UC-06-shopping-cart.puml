@@ -1,0 +1,74 @@
+@startuml
+title UC-06: Sơ đồ Use Case Quản lý Giỏ hàng (MG-015)
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 180
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam roundcorner 8
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  FontColor #1A1A1A
+  ArrowColor #455A64
+}
+skinparam usecase<<impl>> {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+skinparam usecase<<demo>> {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam usecase<<partial>> {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+}
+skinparam usecase<<planned>> {
+  BackgroundColor #F3E5F5
+  BorderColor #7B1FA2
+  BorderStyle dashed
+}
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng đã đăng nhập" as Customer
+Guest <|-- Customer
+actor "Bộ lập lịch hệ thống" as Scheduler
+
+rectangle "Phân hệ Giỏ hàng (Không giữ tồn kho)" {
+  usecase "F01: Xem giỏ hàng & tính lại giá/tồn từ server" as F01 <<impl>>
+  usecase "F02: Thêm SKU vào giỏ hàng" as F02 <<impl>>
+  usecase "F03: Cập nhật số lượng dòng hàng" as F03 <<impl>>
+  usecase "F04: Xóa từng dòng hoặc làm trống giỏ hàng" as F04 <<impl>>
+  usecase "F05: Hợp nhất giỏ hàng khách vào giỏ tài khoản" as F05 <<impl>>
+  usecase "F06: Dọn dẹp giỏ hàng hết hạn định kỳ" as F06 <<impl>>
+  usecase "F07: Áp dụng / gỡ mã giảm giá (Voucher)" as F07 <<planned>>
+  usecase "F08: Ước tính phí giao lắp trên giỏ hàng" as F08 <<planned>>
+}
+
+Guest --> F01
+Guest --> F02
+Guest --> F03
+Guest --> F04
+Guest --> F07
+Guest --> F08
+Customer --> F05
+Scheduler --> F06
+
+F02 ..> F01 : <<include>>
+F03 ..> F01 : <<include>>
+F04 ..> F01 : <<include>>
+
+legend right
+  |= Màu sắc / Kiểu viền |= Trạng thái triển khai |
+  | <#E8F5E9> Xanh lá | Đã triển khai (IMPLEMENTED) |
+  | <#FFF8E1> Vàng cam | Đã triển khai — Chỉ Demo (DEMO ONLY) |
+  | <#E3F2FD> Xanh dương | Triển khai một phần (PARTIAL) |
+  | <#F3E5F5> Tím (nét đứt) | Dự kiến theo SRS (PLANNED) |
+endlegend
+
+@enduml

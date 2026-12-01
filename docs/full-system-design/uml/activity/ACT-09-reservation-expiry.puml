@@ -1,0 +1,30 @@
+@startuml
+title ACT-09: Quy trình Giải phóng Giữ tồn Quá hạn (Scheduler)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 170
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #EF6C00
+}
+
+|Bộ lập lịch hệ thống|
+start
+:Kích hoạt định kỳ OrderMaintenance.expire();
+|Hệ thống Backend|
+:Truy vấn đơn PENDING_PAYMENT có reservation_expires_at <= now();
+while (Còn đơn quá hạn?) is (Có)
+  :Khóa dòng đơn (FOR UPDATE);
+  if (Vẫn là PENDING_PAYMENT & chưa PAID?) then (Có)
+    :Giải phóng tồn giữ (reserved -= qty, reservation = EXPIRED);
+    :Cập nhật commerce_order -> order_status = EXPIRED;
+    :Đánh dấu payment_attempt PENDING -> EXPIRED;
+    :Ghi order_event (ORDER_EXPIRED);
+  endif
+endwhile (Hết)
+stop
+@enduml

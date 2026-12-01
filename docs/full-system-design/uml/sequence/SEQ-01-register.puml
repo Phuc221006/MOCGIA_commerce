@@ -1,0 +1,55 @@
+@startuml
+title SEQ-01: Đăng ký tài khoản bằng Email (FR-IDN-01)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam sequenceMessageAlign center
+skinparam roundcorner 6
+skinparam participant {
+  BackgroundColor #F8F9FA
+  BorderColor #455A64
+}
+skinparam actor {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam database {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+
+actor "Khách vãng lai" as Guest
+participant "AuthForm\n(/register)" as FE
+participant "AuthController" as Ctrl
+participant "AuthService" as Svc
+participant "AuthStore" as Repo
+database "PostgreSQL" as DB
+
+Guest -> FE : Nhập họ tên, email, mật khẩu
+FE -> Ctrl : GET /api/v1/auth/csrf
+Ctrl --> FE : 200 OK + cookie XSRF-TOKEN
+FE -> Ctrl : POST /api/v1/auth/register (X-XSRF-TOKEN, Register)
+Ctrl -> Ctrl : Kiểm tra rate limit REGISTER (5/phút) & @Valid
+Ctrl -> Svc : register(input, correlationId)
+Svc -> Svc : Kiểm tra độ dài UTF-8 mật khẩu (12..72) & chuẩn hóa email
+Svc -> Repo : byEmail(email, lock=true)
+Repo -> DB : SELECT app_user WHERE email_normalized = ?
+alt Email chưa tồn tại
+  Svc -> Svc : Băm mật khẩu BCrypt (cost 12) + sinh token SHA-256
+  Svc -> DB : INSERT app_user (email_verified=false)
+  Svc -> DB : INSERT user_role ('CUSTOMER')
+  Svc -> DB : INSERT email_verification_token (TTL)
+  Svc -> Repo : audit(userId, "REGISTER", "SUCCESS", correlationId)
+  Repo -> DB : INSERT security_audit_event
+  Svc --> Ctrl : Registered (dev token nếu local bật cờ)
+  Ctrl --> FE : 201 Created (Envelope<Registered>)
+  FE --> Guest : Thông báo kiểm tra email xác minh
+else Email đã tồn tại
+  Svc -> Repo : audit(null, "REGISTER", "FAILURE", correlationId)
+  Svc --> Ctrl : 409 EMAIL_ALREADY_EXISTS
+  Ctrl --> FE : 409 Conflict
+  FE --> Guest : Hiển thị lỗi email đã sử dụng
+end
+@enduml

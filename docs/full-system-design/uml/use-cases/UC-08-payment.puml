@@ -1,0 +1,69 @@
+@startuml
+title UC-08: Sơ đồ Use Case Thanh toán
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 180
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam roundcorner 8
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  FontColor #1A1A1A
+  ArrowColor #455A64
+}
+skinparam usecase<<impl>> {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+skinparam usecase<<demo>> {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam usecase<<partial>> {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+}
+skinparam usecase<<planned>> {
+  BackgroundColor #F3E5F5
+  BorderColor #7B1FA2
+  BorderStyle dashed
+}
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng đã đăng nhập" as Customer
+Guest <|-- Customer
+actor "Hệ thống thanh toán mô phỏng" as Simulator
+actor "Cổng thanh toán thật\n(Dự kiến)" as PSP
+
+rectangle "Phân hệ Thanh toán" {
+  usecase "H01: Thanh toán khi nhận hàng (COD)" as H01 <<demo>>
+  usecase "H02: Khởi tạo phiên thanh toán mô phỏng (Simulator)" as H02 <<demo>>
+  usecase "H03: Xử lý sự kiện kết quả thanh toán đã ký (Idempotent)" as H03 <<demo>>
+  usecase "H04: Thử thanh toán lại cho đơn chưa thanh toán" as H04 <<demo>>
+  usecase "H05: Thanh toán qua cổng PSP thật (QR / Thẻ / Ví)" as H05 <<planned>>
+  usecase "H06: Đối soát giao dịch thanh toán hàng ngày" as H06 <<planned>>
+}
+
+Guest --> H01
+Guest --> H02
+Guest --> H04
+Guest --> H05
+Simulator --> H03
+PSP --> H05
+
+H02 ..> H03 : <<include>>
+
+legend right
+  |= Màu sắc / Kiểu viền |= Trạng thái triển khai |
+  | <#E8F5E9> Xanh lá | Đã triển khai (IMPLEMENTED) |
+  | <#FFF8E1> Vàng cam | Đã triển khai — Chỉ Demo (DEMO ONLY) |
+  | <#E3F2FD> Xanh dương | Triển khai một phần (PARTIAL) |
+  | <#F3E5F5> Tím (nét đứt) | Dự kiến theo SRS (PLANNED) |
+endlegend
+
+@enduml

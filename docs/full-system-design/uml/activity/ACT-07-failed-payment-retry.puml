@@ -1,0 +1,39 @@
+@startuml
+title ACT-07: Quy trình Xử lý Thanh toán Thất bại & Thử lại
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 170
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #EF6C00
+}
+
+|Khách hàng / Simulator UI|
+start
+:Gửi sự kiện thanh toán FAILED hoặc CANCELLED;
+|Hệ thống Backend|
+:Kiểm tra chữ ký simulationToken & lưu payment_event;
+:Cập nhật payment_attempt & payment_status = FAILED/CANCELLED;
+:Giải phóng giữ tồn kho (reserved -= qty, reservation = RELEASED);
+|Khách hàng|
+:Xem thông báo lỗi tại /orders/{orderNumber};
+if (Muốn thanh toán lại?) then (Có)
+  :Nhấn "Thanh toán lại" (gửi POST /orders/{number}/payments + Idempotency-Key);
+  |Hệ thống Backend|
+  if (Đơn chưa EXPIRED & còn ATP?) then (Có)
+    :Tái giữ tồn kho (reserve) & tạo payment_attempt PENDING mới;
+    |Khách hàng|
+    :Thực hiện lại phiên thanh toán mô phỏng;
+    stop
+  else (Không)
+    :Thông báo hết hàng hoặc đơn đã quá hạn;
+    stop
+  endif
+else (Không)
+  stop
+endif
+@enduml

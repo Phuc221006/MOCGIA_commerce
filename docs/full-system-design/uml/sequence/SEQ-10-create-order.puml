@@ -1,0 +1,58 @@
+@startuml
+title SEQ-10: Tạo đơn hàng Idempotent & Giữ tồn kho 15 phút (FR-CHK-07, FR-CHK-08)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam sequenceMessageAlign center
+skinparam roundcorner 6
+skinparam participant {
+  BackgroundColor #F8F9FA
+  BorderColor #455A64
+}
+skinparam actor {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam database {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+
+actor "Khách hàng" as User
+participant "CheckoutPage" as FE
+participant "OrderController" as Ctrl
+participant "CheckoutService" as Svc
+participant "CheckoutTokens" as Tokens
+participant "InventoryService" as Inv
+participant "PaymentService" as Pay
+participant "OrderService" as Ord
+database "PostgreSQL" as DB
+
+User -> FE : Đồng ý điều khoản & nhấn "Đặt hàng"
+FE -> Ctrl : POST /api/v1/orders (Idempotency-Key, X-XSRF-TOKEN, CreateInput)
+Ctrl -> Svc : create(customerId, guestToken, idempotencyKey, input)
+Svc -> Ord : replay(scope, idempotencyKey)
+Ord -> DB : SELECT commerce_order WHERE idempotency_scope=? AND idempotency_key=?
+alt Đã tồn tại đơn với cùng requestHash
+  Svc --> Ctrl : Created(replayed=true, Order)
+  Ctrl --> FE : 200 OK (Idempotent replay)
+else Payload khác requestHash -> 409 IDEMPOTENCY_CONFLICT
+else Yêu cầu mới
+  Svc -> Tokens : Xác thực quoteToken (chưa hết hạn, khớp cartFingerprint & total)
+  Svc -> DB : INSERT commerce_order + order_item (snapshot giá, tên, ảnh, địa chỉ)
+  Svc -> Inv : reserve(orderId, lines, expiresAt=+15p)
+  Inv -> DB : SELECT inventory_balance FOR UPDATE -> Kiểm tra ATP >= qty -> UPDATE reserved
+  Inv -> DB : INSERT inventory_reservation (status='ACTIVE')
+  alt paymentMethod == "SIMULATOR"
+    Svc -> Pay : initial(order) -> INSERT payment_attempt (PENDING)
+  else paymentMethod == "COD"
+    Svc -> Inv : consume(orderId) -> UPDATE inventory_balance (on_hand-, reserved-)
+  end
+  Svc -> Ord : event(orderId, "ORDER_CREATED", details)
+  Svc -> DB : CLEAR cart_item
+  Svc --> Ctrl : Created(replayed=false, Order)
+  Ctrl --> FE : 201 Created (+ guestAccessToken nếu Guest)
+end
+@enduml

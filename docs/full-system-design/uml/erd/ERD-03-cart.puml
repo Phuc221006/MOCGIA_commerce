@@ -1,0 +1,56 @@
+@startuml
+title ERD-03: Module Giỏ hàng (V4__cart_foundation.sql)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam linetype ortho
+skinparam roundcorner 6
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  HeaderBackgroundColor #ECEFF1
+}
+
+entity "app_user" {
+  * id : uuid <<PK>>
+  --
+  email : varchar(254)
+}
+
+entity "sku" {
+  * id : uuid <<PK>>
+  --
+  sku_code : varchar(64)
+}
+
+entity "cart" {
+  * id : uuid <<PK>>
+  --
+  customer_id : uuid <<FK>>
+  guest_token_hash : char(64) <<UNIQUE>>
+  * status : varchar(16)
+  merged_into_cart_id : uuid <<FK>>
+  * created_at : timestamptz
+  * updated_at : timestamptz
+  * expires_at : timestamptz
+  * version : bigint
+}
+
+entity "cart_item" {
+  * id : uuid <<PK>>
+  --
+  * cart_id : uuid <<FK>>
+  * sku_id : uuid <<FK>>
+  * quantity : integer
+  last_seen_unit_price : numeric(19,0)
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+
+app_user |o--o{ cart : "customer_id"
+cart |o--o{ cart : "merged_into_cart_id"
+cart ||--o{ cart_item
+sku ||--o{ cart_item
+@enduml

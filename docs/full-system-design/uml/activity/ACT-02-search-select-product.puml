@@ -1,0 +1,39 @@
+@startuml
+title ACT-02: Quy trình Tìm kiếm, Lọc Catalog & Chọn SKU trên PDP
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 170
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #EF6C00
+}
+
+|Khách hàng|
+start
+:Nhập từ khóa ở trang chủ hoặc mở /catalog;
+:Chọn bộ lọc (danh mục, phòng, phong cách, chất liệu, màu, giá) & sắp xếp;
+|Hệ thống Backend|
+:CatalogQuery.parse() & kiểm tra tham số;
+:Lọc cùng SKU (same-SKU conjunction);
+:Tính facet counts & phân trang;
+|Khách hàng|
+:Xem danh sách sản phẩm & chọn 1 sản phẩm;
+:Mở /products/{slug};
+|Hệ thống Backend|
+:Trả thông tin sản phẩm, ảnh, thuộc tính & ma trận SKU;
+|Khách hàng|
+:Chọn tổ hợp thuộc tính (Màu sắc, Chất liệu, Kích thước...);
+|Hệ thống Backend|
+:Giải mã đúng 1 SKU (không fallback nếu ngừng bán);
+if (SKU hợp lệ & ACTIVE?) then (Không)
+  :Trả selectionNotice = SKU_UNAVAILABLE;
+  stop
+else (Có)
+  :Hiển thị giá hiệu lực & nhãn tồn định tính (AVAILABLE/LOW_STOCK/OUT_OF_STOCK);
+  stop
+endif
+@enduml

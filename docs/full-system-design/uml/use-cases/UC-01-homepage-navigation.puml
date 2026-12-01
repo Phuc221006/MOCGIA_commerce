@@ -1,0 +1,64 @@
+@startuml
+title UC-01: Sơ đồ Use Case Trang chủ và Điều hướng
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 180
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam roundcorner 8
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  FontColor #1A1A1A
+  ArrowColor #455A64
+}
+skinparam usecase<<impl>> {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+skinparam usecase<<demo>> {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam usecase<<partial>> {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+}
+skinparam usecase<<planned>> {
+  BackgroundColor #F3E5F5
+  BorderColor #7B1FA2
+  BorderStyle dashed
+}
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng đã đăng nhập" as Customer
+Guest <|-- Customer
+
+rectangle "Phân hệ Trang chủ & Điều hướng" {
+  usecase "A01: Xem trang chủ & 8 sản phẩm nổi bật" as A01 <<impl>>
+  usecase "A02: Tìm kiếm nhanh từ thanh điều hướng" as A02 <<impl>>
+  usecase "A03: Chuyển hướng từ bộ sưu tập sang Catalog" as A03 <<impl>>
+  usecase "A04: Điều hướng giỏ hàng, tài khoản & tra cứu đơn" as A04 <<impl>>
+  usecase "A05: Xem trang nội dung CMS & chính sách" as A05 <<planned>>
+}
+
+Guest --> A01
+Guest --> A02
+Guest --> A03
+Guest --> A04
+Guest --> A05
+A01 ..> A03 : <<extend>>
+
+legend right
+  |= Màu sắc / Kiểu viền |= Trạng thái triển khai |
+  | <#E8F5E9> Xanh lá | Đã triển khai (IMPLEMENTED) |
+  | <#FFF8E1> Vàng cam | Đã triển khai — Chỉ Demo (DEMO ONLY) |
+  | <#E3F2FD> Xanh dương | Triển khai một phần (PARTIAL) |
+  | <#F3E5F5> Tím (nét đứt) | Dự kiến theo SRS (PLANNED) |
+endlegend
+
+@enduml

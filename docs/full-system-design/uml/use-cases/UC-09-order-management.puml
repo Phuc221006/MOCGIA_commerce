@@ -1,0 +1,68 @@
+@startuml
+title UC-09: Sơ đồ Use Case Quản lý và Tra cứu Đơn hàng
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 180
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam roundcorner 8
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  FontColor #1A1A1A
+  ArrowColor #455A64
+}
+skinparam usecase<<impl>> {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+skinparam usecase<<demo>> {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam usecase<<partial>> {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+}
+skinparam usecase<<planned>> {
+  BackgroundColor #F3E5F5
+  BorderColor #7B1FA2
+  BorderStyle dashed
+}
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng đã đăng nhập" as Customer
+Guest <|-- Customer
+actor "Nhân viên CSKH" as CSKH
+
+rectangle "Phân hệ Đơn hàng" {
+  usecase "I01: Xem lịch sử đơn hàng của tài khoản (/orders)" as I01 <<impl>>
+  usecase "I02: Tra cứu đơn hàng Guest (/orders/lookup)" as I02 <<impl>>
+  usecase "I03: Xem chi tiết 6 trạng thái & dòng thời gian đơn hàng" as I03 <<partial>>
+  usecase "I04: Tự hủy đơn hàng trong cửa sổ cho phép" as I04 <<planned>>
+  usecase "I05: Tải hóa đơn / biên nhận đơn hàng" as I05 <<planned>>
+  usecase "I06: Tìm kiếm, ghi chú, giữ/nhả đơn & xử lý ngoại lệ (CSKH)" as I06 <<planned>>
+}
+
+Guest --> I02
+Guest --> I03
+Customer --> I01
+CSKH --> I06
+I01 ..> I03 : <<extend>>
+I02 ..> I03 : <<extend>>
+Customer --> I04
+Customer --> I05
+
+legend right
+  |= Màu sắc / Kiểu viền |= Trạng thái triển khai |
+  | <#E8F5E9> Xanh lá | Đã triển khai (IMPLEMENTED) |
+  | <#FFF8E1> Vàng cam | Đã triển khai — Chỉ Demo (DEMO ONLY) |
+  | <#E3F2FD> Xanh dương | Triển khai một phần (PARTIAL) |
+  | <#F3E5F5> Tím (nét đứt) | Dự kiến theo SRS (PLANNED) |
+endlegend
+
+@enduml

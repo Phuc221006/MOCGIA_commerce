@@ -1,0 +1,101 @@
+@startuml
+title ERD-04: Module Đơn hàng, Thanh toán & Giữ tồn kho (V5__demo_checkout_orders_payments.sql)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam linetype ortho
+skinparam roundcorner 6
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  HeaderBackgroundColor #ECEFF1
+}
+
+entity "commerce_order" {
+  * id : uuid <<PK>>
+  --
+  * order_number : varchar(40) <<UNIQUE>>
+  customer_id : uuid <<FK>>
+  cart_id : uuid <<FK>>
+  guest_token_hash : char(64)
+  * idempotency_scope : char(64)
+  * idempotency_key : varchar(128)
+  * request_hash : char(64)
+  * shipping_snapshot : jsonb
+  * subtotal : numeric(19,0)
+  * shipping_fee : numeric(19,0)
+  * total : numeric(19,0)
+  * order_status : varchar(24)
+  * payment_status : varchar(16)
+  * payment_method : varchar(16)
+  * fulfillment_status : varchar(24)
+  * installation_status : varchar(24)
+  * return_status : varchar(16)
+  * refund_status : varchar(16)
+  * reservation_expires_at : timestamptz
+}
+
+entity "order_item" {
+  * id : uuid <<PK>>
+  --
+  * order_id : uuid <<FK>>
+  * sku_id : uuid <<FK>>
+  * sku_code : varchar(64)
+  * product_name : varchar(200)
+  variant : text
+  image_url : text
+  * quantity : integer
+  * unit_price : numeric(19,0)
+  * subtotal : numeric(19,0)
+}
+
+entity "payment_attempt" {
+  * id : uuid <<PK>>
+  --
+  * order_id : uuid <<FK>>
+  * idempotency_key : varchar(128)
+  * provider_reference : varchar(128) <<UNIQUE>>
+  * status : varchar(16)
+  * amount : numeric(19,0)
+  * currency : char(3)
+  * expires_at : timestamptz
+}
+
+entity "payment_event" {
+  * id : uuid <<PK>>
+  --
+  * attempt_id : uuid <<FK>>
+  * provider_event_id : varchar(128) <<UNIQUE>>
+  * payload_hash : char(64)
+  * status : varchar(16)
+  * created_at : timestamptz
+}
+
+entity "inventory_reservation" {
+  * order_id : uuid <<PK, FK>>
+  * sku_id : uuid <<PK, FK>>
+  * warehouse_id : uuid <<PK, FK>>
+  --
+  * quantity : integer
+  * status : varchar(16)
+  * expires_at : timestamptz
+}
+
+entity "order_event" {
+  * id : uuid <<PK>>
+  --
+  * order_id : uuid <<FK>>
+  * event_type : varchar(64)
+  * details : jsonb
+  * created_at : timestamptz
+}
+
+commerce_order ||--o{ order_item
+commerce_order ||--o{ payment_attempt
+payment_attempt ||--o{ payment_event
+commerce_order ||--o{ inventory_reservation
+order_item ||--o{ inventory_reservation
+commerce_order ||--o{ order_event
+@enduml

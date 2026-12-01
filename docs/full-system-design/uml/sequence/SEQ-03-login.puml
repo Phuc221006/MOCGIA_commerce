@@ -1,0 +1,51 @@
+@startuml
+title SEQ-03: Đăng nhập hệ thống & cấp JWT + Refresh Cookie (FR-IDN-02)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam sequenceMessageAlign center
+skinparam roundcorner 6
+skinparam participant {
+  BackgroundColor #F8F9FA
+  BorderColor #455A64
+}
+skinparam actor {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam database {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+
+actor "Khách vãng lai" as Guest
+participant "AuthForm\n(/login)" as FE
+participant "AuthController" as Ctrl
+participant "AuthService" as Svc
+participant "AuthStore" as Repo
+database "PostgreSQL" as DB
+
+Guest -> FE : Nhập email & mật khẩu
+FE -> Ctrl : POST /api/v1/auth/login (X-XSRF-TOKEN, Login)
+Ctrl -> Ctrl : Kiểm tra rate limit LOGIN (10/phút)
+Ctrl -> Svc : login(input, correlationId)
+Svc -> Repo : byEmail(email, lock=true)
+Repo -> DB : SELECT app_user + user_role FOR UPDATE
+alt Tài khoản ACTIVE, không bị khóa, đúng mật khẩu & email_verified=true
+  Svc -> DB : UPDATE app_user SET failed_login_attempts = 0, locked_until = null
+  Svc -> Svc : Sinh JWT access token (HS256) + raw refresh token (SHA-256)
+  Svc -> DB : INSERT refresh_token (family_id, expires_at)
+  Svc -> Repo : audit(userId, "LOGIN", "SUCCESS", correlationId)
+  Svc --> Ctrl : Issued(Session, refreshToken)
+  Ctrl --> FE : 200 OK + Set-Cookie: MG_REFRESH (HttpOnly)
+  FE --> Guest : Lưu access token bộ nhớ & chuyển hướng
+else Sai mật khẩu / Chưa xác minh / Đang khóa
+  Svc -> DB : Tăng failed_login_attempts (khóa tạm nếu vượt ngưỡng)
+  Svc -> Repo : audit(userId, "LOGIN", "FAILURE", correlationId)
+  Svc --> Ctrl : 401 / 403 / 423
+  Ctrl --> FE : Lỗi xác thực có cấu trúc
+  FE --> Guest : Hiển thị thông báo lỗi an toàn
+end
+@enduml

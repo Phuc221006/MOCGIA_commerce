@@ -1,0 +1,43 @@
+@startuml
+title SEQ-11: Luồng thanh toán COD (Demo 01/12)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam sequenceMessageAlign center
+skinparam roundcorner 6
+skinparam participant {
+  BackgroundColor #F8F9FA
+  BorderColor #455A64
+}
+skinparam actor {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam database {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+
+actor "Khách hàng" as User
+participant "CheckoutPage" as FE
+participant "OrderController" as Ctrl
+participant "CheckoutService" as Svc
+participant "InventoryService" as Inv
+participant "OrderService" as Ord
+database "PostgreSQL" as DB
+
+User -> FE : Chọn phương thức COD & xác nhận đặt hàng
+FE -> Ctrl : POST /api/v1/orders (paymentMethod="COD")
+Ctrl -> Svc : create(...)
+Svc -> DB : INSERT commerce_order (order_status='CONFIRMED', payment_status='UNPAID', payment_method='COD')
+Svc -> Inv : reserve(orderId, lines, expiresAt)
+Inv -> DB : UPDATE inventory_balance (reserved += qty) & INSERT inventory_reservation (ACTIVE)
+Svc -> Inv : consume(orderId)
+Inv -> DB : UPDATE inventory_balance (on_hand -= qty, reserved -= qty) & UPDATE inventory_reservation (CONSUMED)
+Svc -> Ord : event(orderId, "ORDER_CREATED", "{method:COD}")
+Svc --> Ctrl : Order (CONFIRMED / UNPAID)
+Ctrl --> FE : 201 Created
+FE --> User : Chuyển tới trang xác nhận đơn hàng /orders/{orderNumber}
+@enduml
