@@ -1,9 +1,10 @@
-/* eslint-disable @next/next/no-img-element -- catalog media is supplied by the API. */
 import Link from "next/link";
 import Header from "@/components/Header";
 import Filters from "@/components/catalog/Filters";
 import QueryForm from "@/components/catalog/QueryForm";
+import ProductThumb from "@/components/catalog/ProductThumb";
 import { CatalogError, first, formatMoney, getCatalog, queryString, type SearchParams } from "@/lib/catalog-api";
+import { fallbackProductImageSrc, resolveProductImageSrc } from "@/lib/product-media";
 import "../commerce.css";
 
 export const metadata = { title: "Bộ sưu tập | Mộc Gia" };
@@ -26,7 +27,23 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
     <div className="catalog-layout"><Filters params={params} facets={facets} /><section aria-labelledby="catalog-results"><h2 className="visually-hidden" id="catalog-results">Kết quả sản phẩm</h2>
       <QueryForm action="/catalog" className="catalog-toolbar" role="search"><label>Tìm sản phẩm<input type="search" name="q" maxLength={120} defaultValue={first(params, "q")} placeholder="Tìm ghế, bàn..." /></label><button type="submit">Tìm kiếm</button><label>Sắp xếp<select name="sort" defaultValue={first(params, "sort") || "relevance"}>{sorts.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>{Object.entries(params).filter(([key]) => !["q", "sort", "page"].includes(key)).flatMap(([key, value]) => (Array.isArray(value) ? value : value ? [value] : []).map((item, i) => <input key={`${key}-${i}`} type="hidden" name={key} value={item} />))}</QueryForm>
       <p className="results-summary" role="status">{pagination.totalItems} sản phẩm</p>
-      {items.length ? <div className="catalog-grid">{items.map((item) => { const href = `/products/${item.slug}?sku=${encodeURIComponent(item.representativeSkuId)}`; return <article className="catalog-card" key={item.id}><Link className="catalog-image" href={href}>{item.image ? <img src={item.image.url} alt={item.image.alt} width={item.image.width} height={item.image.height} loading="lazy" /> : <span>Ảnh đang được cập nhật · Mộc Gia</span>}<span>{item.categoryLabel}</span></Link><h3><Link href={href}>{item.name}</Link></h3><p>{item.subtitle}</p><p>{item.priceRange ? `${item.priceRange.min.amount !== item.priceRange.max.amount ? "Từ " : ""}${formatMoney(item.priceRange.min)}` : "Chưa có giá"}</p><p>{item.availability.label}</p></article>; })}</div> : <div className="empty-results"><p>{pagination.totalItems ? "Trang này không có sản phẩm." : "Không tìm thấy sản phẩm phù hợp."}</p><Link href="/catalog">Xem tất cả sản phẩm</Link></div>}
+      {items.length ? <div className="catalog-grid">{items.map((item) => {
+        const href = `/products/${item.slug}?sku=${encodeURIComponent(item.representativeSkuId)}`;
+        const imgSrc = resolveProductImageSrc(item.image?.url, item.slug, item.name);
+        const fallbackSrc = fallbackProductImageSrc(item.slug, item.name);
+        return (
+          <article className="catalog-card" key={item.id}>
+            <Link className="catalog-image" href={href}>
+              <ProductThumb src={imgSrc} fallbackSrc={fallbackSrc} alt={item.image?.alt || item.name} width={800} height={1000} loading="lazy" />
+              <span>{item.categoryLabel}</span>
+            </Link>
+            <h3><Link href={href}>{item.name}</Link></h3>
+            <p>{item.subtitle}</p>
+            <p>{item.priceRange ? `${item.priceRange.min.amount !== item.priceRange.max.amount ? "Từ " : ""}${formatMoney(item.priceRange.min)}` : "Chưa có giá"}</p>
+            <p>{item.availability.label}</p>
+          </article>
+        );
+      })}</div> : <div className="empty-results"><p>{pagination.totalItems ? "Trang này không có sản phẩm." : "Không tìm thấy sản phẩm phù hợp."}</p><Link href="/catalog">Xem tất cả sản phẩm</Link></div>}
       {pagination.totalPages > 1 && <nav className="pagination" aria-label="Phân trang">{pagination.page > 1 && <Link href={pageLink(params, pagination.page - 1)}>Trang trước</Link>}<span>Trang {pagination.page} / {pagination.totalPages}</span>{pagination.page < pagination.totalPages && <Link href={pageLink(params, pagination.page + 1)}>Trang sau</Link>}</nav>}
     </section></div></main><footer><div className="wrap"><Link href="/">MỘC GIA · Về trang chủ</Link></div></footer></>;
 }
