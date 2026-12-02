@@ -2,7 +2,21 @@ export type User = { id: string; email: string; fullName: string; phone?: string
 export type Address = { id: string; label: string | null; recipientName: string; phone: string; line1: string; line2: string | null; ward: string | null; district: string; province: string; postalCode: string | null; isDefault: boolean };
 type Session = { accessToken: string; user: User };
 type Envelope<T> = { data: T };
-const base = `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8081"}/api/v1`;
+const configuredBase = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8081";
+function apiBase(): string {
+  if (typeof window !== "undefined") {
+    try {
+      const parsed = new URL(configuredBase);
+      const host = window.location.hostname;
+      if ((parsed.hostname === "127.0.0.1" && host === "localhost") || (parsed.hostname === "localhost" && host === "127.0.0.1")) {
+        parsed.hostname = host;
+        return `${parsed.toString().replace(/\/$/, "")}/api/v1`;
+      }
+    } catch { /* keep configured */ }
+  }
+  return `${configuredBase}/api/v1`;
+}
+const base = apiBase();
 let accessToken: string | null = null;
 let refreshPromise: Promise<Session> | null = null;
 let cartSessionChecked = false;
@@ -37,6 +51,24 @@ const errorMessages: Record<string, string> = {
   INVALID_REQUEST: "Thông tin gửi lên chưa hợp lệ.",
   INTERNAL_ERROR: "Đã có lỗi xảy ra. Vui lòng thử lại sau.",
   NOT_FOUND: "Không tìm thấy nội dung yêu cầu.",
+  CART_LIMIT_REACHED: "Giỏ hàng đã đạt giới hạn tối đa số sản phẩm.",
+  QUANTITY_UNAVAILABLE: "Số lượng yêu cầu vượt quá tồn kho hiện có.",
+  PRICE_UNAVAILABLE: "Sản phẩm hiện chưa có giá bán hợp lệ.",
+  SKU_UNAVAILABLE: "Phiên bản sản phẩm hiện không khả dụng.",
+  INVALID_QUANTITY: "Số lượng sản phẩm không hợp lệ.",
+  CART_EMPTY: "Giỏ hàng hiện đang trống.",
+  CHECKOUT_UNAVAILABLE: "Một số sản phẩm trong giỏ hiện chưa khả dụng cho đặt hàng.",
+  QUOTE_EXPIRED: "Báo giá đã hết hạn. Hệ thống đang cập nhật báo giá mới.",
+  QUOTE_CHANGED: "Giá hoặc giỏ hàng vừa thay đổi. Vui lòng kiểm tra lại tóm tắt đơn hàng.",
+  IDEMPOTENCY_CONFLICT: "Mã yêu cầu đã được sử dụng cho nội dung khác.",
+  STOCK_UNAVAILABLE: "Sản phẩm không đủ tồn kho tại thời điểm đặt hàng.",
+  ORDER_NOT_FOUND: "Không tìm thấy đơn hàng hoặc thông tin tra cứu chưa chính xác.",
+  PAYMENT_PENDING: "Đơn hàng đang có lượt thanh toán chờ xử lý.",
+  PAYMENT_NOT_ELIGIBLE: "Đơn hàng không đủ điều kiện để thanh toán lại.",
+  INVALID_CONTACT: "Vui lòng kiểm tra họ tên, email và số điện thoại.",
+  INVALID_ADDRESS: "Vui lòng nhập đầy đủ địa chỉ giao hàng (bao gồm phường/xã và tỉnh/thành phố).",
+  TERMS_REQUIRED: "Vui lòng xác nhận đồng ý điều khoản mua hàng.",
+  PAYMENT_METHOD_UNAVAILABLE: "Phương thức thanh toán này chưa khả dụng.",
 };
 
 async function csrf(): Promise<string> {
@@ -46,8 +78,8 @@ async function csrf(): Promise<string> {
   return body.data.token;
 }
 
-async function request<T>(path: string, method = "GET", body?: unknown, authenticated = false): Promise<T> {
-  const headers: Record<string, string> = {};
+async function request<T>(path: string, method = "GET", body?: unknown, authenticated = false, extraHeaders: Record<string, string> = {}): Promise<T> {
+  const headers: Record<string, string> = { ...extraHeaders };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (method !== "GET") headers["X-XSRF-TOKEN"] = await csrf();
   if (authenticated && accessToken) headers.Authorization = `Bearer ${accessToken}`;
@@ -60,7 +92,10 @@ async function request<T>(path: string, method = "GET", body?: unknown, authenti
     if (Array.isArray(result?.error?.field_errors)) for (const field of result.error.field_errors) {
       if (typeof field.field === "string") errors[field.field] = fieldMessage(field.field, typeof field.code === "string" ? field.code : "");
     }
-    throw new ApiError(response.status, errorMessages[result?.error?.code] || "Không thể hoàn tất yêu cầu. Vui lòng thử lại.", errors);
+    const fallbackMessage = typeof result?.error?.message === "string" && result.error.message.trim()
+      ? result.error.message
+      : "Không thể hoàn tất yêu cầu. Vui lòng thử lại.";
+    throw new ApiError(response.status, errorMessages[result?.error?.code] || fallbackMessage, errors);
   }
   if (response.status === 204) return undefined as T;
   return (await response.json() as Envelope<T>).data;
@@ -81,7 +116,7 @@ export async function login(email: string, password: string): Promise<User> {
   cartMergePending = true;
   try { await request("/cart/merge", "POST", undefined, true); cartMergePending = false; }
   catch (error) {
-    if (!(error instanceof ApiError) || error.status !== 404) throw error;
+    if (!(error instanceof ApiError) || (error.status !== 404 && error.status !== 400)) throw error;
     cartMergePending = false;
   }
   return session.user;
@@ -107,25 +142,25 @@ async function prepareCart(): Promise<void> {
   }
 }
 
-export async function cartRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+export async function cartRequest<T>(path: string, method = "GET", body?: unknown, headers?: Record<string, string>): Promise<T> {
   if (!cartPreparation) cartPreparation = prepareCart().finally(() => { cartPreparation = null; });
   await cartPreparation;
-  try { return await request<T>(path, method, body, true); }
+  try { return await request<T>(path, method, body, true, headers); }
   catch (error) {
     if (!(error instanceof ApiError) || error.status !== 401 || !accessToken) throw error;
     await refresh();
     await request("/cart/merge", "POST", undefined, true);
     cartMergePending = false;
-    return request<T>(path, method, body, true);
+    return request<T>(path, method, body, true, headers);
   }
 }
 
-export async function accountRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-  try { return await request<T>(path, method, body, true); }
+export async function accountRequest<T>(path: string, method = "GET", body?: unknown, headers?: Record<string, string>): Promise<T> {
+  try { return await request<T>(path, method, body, true, headers); }
   catch (error) {
     if (!(error instanceof ApiError) || error.status !== 401) throw error;
     await refresh();
-    return request<T>(path, method, body, true);
+    return request<T>(path, method, body, true, headers);
   }
 }
 

@@ -258,3 +258,11 @@ Coordinator /root owns TASK_BOARD.md, DECISIONS.md, skill mapping, and agent con
 - Tests: PostgreSQL 17.12 direct Maven suite 68/68 PASS (0 failures/errors/skips); frontend lint PASS; frontend build PASS; live API smoke PASS for CSRF, guest GET/add, price tampering rejection and anonymous protection.
 - Browser: BLOCKED_BY_EXTERNAL_TOOLING; no browser PASS claimed. Coordination mode: FILE_FALLBACK because Hub returns `Transport closed`.
 - Status: IMPLEMENTATION COMPLETE; pending user review. Checkout, payment, orders and reservation remain out of scope.
+
+## DEMO-1201-A Checkout Order Payment - 2026-12-01
+- Owner: Codex Integration Lead. Subtask owners: database/reservation, backend checkout/order/payment, frontend checkout/payment/order presentation, and DevOps/QA runtime evidence. Antigravity owns independent diagrams and browser QA under DEMO-1201-B.
+- SRS refs: UC-04/05; FR-CHK-01..05/07..10; FR-PAY-01..06; FR-ORD-01; BR-INV-01..03, BR-CHK-01..02, BR-PAY-01..03, BR-ORD-01..02.
+- Files and dependencies: contract `docs/api/DEMO_CHECKOUT_ORDER_PAYMENT_CONTRACT.md`; bounded ERD `docs/data/DEMO_CHECKOUT_ORDER_PAYMENT_ERD.md`; forward migration after V4; Cart API remains the source for active guest/auth cart. Depends on RECOVERY-004A/004B baseline `75bda456`.
+- Classroom-demo assumptions, explicitly not SRS approval: synthetic in-stock SKU, VND, fixed labelled 50,000 VND demo delivery fee, 15-minute reservation, COD and QA/demo-profile-only simulator. Guest checkout is approved by current Q-02 record; contradictory historic metadata was reconciled against its resolved entry.
+- Acceptance: server-authoritative quote/order total, atomic order/snapshot/reservation, idempotent order and verified simulator event, nonnegative ATP, guest-token ownership, authenticated history, frontend no-double-submit, regression/runtime/browser evidence. No real money/provider/card data, production deployment, refund/fulfillment/admin scope, or SRS sign-off claim.
+- Status: IN PROGRESS.

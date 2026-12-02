@@ -15,9 +15,23 @@ export const first = (params: SearchParams, key: string) => { const value = para
 export const values = (params: SearchParams, key: string) => { const value = params[key]; return Array.isArray(value) ? value : value === undefined ? [] : [value]; };
 export function queryString(params: SearchParams) { const query = new URLSearchParams(); Object.entries(params).forEach(([key, value]) => (Array.isArray(value) ? value : value === undefined ? [] : [value]).forEach((item) => query.append(key, item))); return query.toString(); }
 export function formatMoney(money: Money) { return `${money.amount.replace(/\B(?=(\d{3})+(?!\d))/g, ".")} ${money.currency === "VND" ? "₫" : money.currency}`; }
+const configuredCatalogBase = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8081";
+function catalogApiBase(): string {
+  if (typeof window !== "undefined") {
+    try {
+      const parsed = new URL(configuredCatalogBase);
+      const host = window.location.hostname;
+      if ((parsed.hostname === "127.0.0.1" && host === "localhost") || (parsed.hostname === "localhost" && host === "127.0.0.1")) {
+        parsed.hostname = host;
+        return `${parsed.toString().replace(/\/$/, "")}/api/v1`;
+      }
+    } catch { /* keep configured */ }
+  }
+  return `${configuredCatalogBase}/api/v1`;
+}
 async function get<T>(path: string): Promise<Envelope<T>> {
   let response: Response;
-  try { response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8081"}/api/v1${path}`, { cache: "no-store" }); }
+  try { response = await fetch(`${catalogApiBase()}${path}`, { cache: "no-store" }); }
   catch { throw new CatalogError(0); }
   if (!response.ok) throw new CatalogError(response.status);
   return response.json() as Promise<Envelope<T>>;

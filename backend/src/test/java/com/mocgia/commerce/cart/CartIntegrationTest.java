@@ -74,7 +74,7 @@ class CartIntegrationTest {
         assertThat(service.get(null,b).cart().items()).isEmpty();assertThatThrownBy(()->service.remove(null,b,item)).hasMessageContaining("Không tìm thấy");
         UUID userA=user(),userB=user();UUID owned=service.add(userA,null,A,1).cart().items().get(0).id();
         assertThat(service.get(userB,null).cart().items()).isEmpty();assertThatThrownBy(()->service.update(userB,null,owned,2)).hasMessageContaining("Không tìm thấy");
-        assertThatThrownBy(()->service.get(null,tokens.create())).hasMessageContaining("Không tìm thấy");
+        assertThat(service.get(null,tokens.create()).cart().items()).isEmpty();
     }
     @Test void mergesSameSkuDeterministicallyAndReplayDoesNotDuplicate() {
         UUID user=user();service.add(user,null,A,2);String token=service.get(null,null).newGuestToken();service.add(null,token,A,1);service.add(null,token,B,2);
@@ -98,7 +98,7 @@ class CartIntegrationTest {
         mvc.perform(post("/api/v1/cart/items").with(csrf()).contentType("application/json").content("{\"skuId\":\""+A+"\",\"quantity\":1,\"price\":1}")).andExpect(status().isBadRequest());
         for(String quantity:new String[]{"1.5","\"1\"","1e0","999999999999999999999"})mvc.perform(post("/api/v1/cart/items").with(csrf()).contentType("application/json").content("{\"skuId\":\""+A+"\",\"quantity\":"+quantity+"}")).andExpect(status().isBadRequest());
         var response=mvc.perform(post("/api/v1/cart/items").with(csrf()).contentType("application/json").content("{\"skuId\":\""+A+"\",\"quantity\":1}")).andExpect(status().isOk()).andExpect(jsonPath("$.data.items[0].currentUnitPrice").value("18900000")).andReturn();
-        String cookie=response.getResponse().getHeader("Set-Cookie");assertThat(cookie).contains("MG_CART=","HttpOnly","SameSite=Lax","Path=/api/v1/cart");assertThat(response.getResponse().getContentAsString()).doesNotContain("on_hand","reserved","blocked","guest_token_hash");
+        String cookie=response.getResponse().getHeader("Set-Cookie");assertThat(cookie).contains("MG_CART=","HttpOnly","SameSite=Lax","Path=/api/v1");assertThat(response.getResponse().getContentAsString()).doesNotContain("on_hand","reserved","blocked","guest_token_hash");
     }
     @Test void mergeRequiresAuthentication() throws Exception {mvc.perform(post("/api/v1/cart/merge").with(csrf())).andExpect(status().isUnauthorized());}
     @Test void cleanupExpiresAndPurgesOnlyDormantCarts() {

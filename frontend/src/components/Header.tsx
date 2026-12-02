@@ -38,11 +38,11 @@ export default function Header() {
 
 
     
-    <Link className="brand" href="/" aria-label="Mộc Gia — trang chủ"><span>MỘC GIA</span><small>FURNITURE &amp; LIVING</small></Link>
+    <Link className="brand" href="/"><span>MỘC GIA</span>{" "}<small>FURNITURE &amp; LIVING</small></Link>
     <nav className="desktop-nav" aria-label="Điều hướng chính"><Link href="/catalog">Bộ sưu tập</Link><Link href="/#spaces">Không gian</Link><Link href="/#story">Câu chuyện</Link></nav>
-    <div className="header-actions"><Link className="header-account" href="/account">Tài khoản</Link><Link className="search-link" href="/catalog" aria-label="Đến tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Tìm kiếm</span></Link><Link className="header-contact" href="/#contact">Liên hệ <span aria-hidden="true">↗</span></Link><button className="menu-toggle" hidden={!hydrated} ref={toggleRef} onClick={() => setOpen((value) => !value)} type="button" aria-expanded={open} aria-controls="mobile-nav"><span>Menu</span><motion.span aria-hidden="true" animate={{ opacity: open ? 0.65 : 1 }} transition={{ duration: reducedMotion ? 0 : 0.16 }}>☰</motion.span></button></div>
+    <div className="header-actions"><Link className="header-account" href="/account">Tài khoản</Link><Link href="/cart">Giỏ hàng</Link><Link className="search-link" href="/catalog" aria-label="Đến tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Tìm kiếm</span></Link><Link className="header-contact" href="/#contact">Liên hệ <span aria-hidden="true">↗</span></Link><button className="menu-toggle" hidden={!hydrated} ref={toggleRef} onClick={() => setOpen((value) => !value)} type="button" aria-expanded={open} aria-controls="mobile-nav"><span>Menu</span><motion.span aria-hidden="true" animate={{ opacity: open ? 0.65 : 1 }} transition={{ duration: reducedMotion ? 0 : 0.16 }}>☰</motion.span></button></div>
   </div>
-  <nav id="mobile-nav" hidden={hydrated && !open} onClick={onNavigate} className="mobile-nav wrap" aria-label="Điều hướng di động"><Link href="/catalog">Bộ sưu tập</Link><Link href="/#spaces">Không gian</Link><Link href="/#story">Câu chuyện</Link><Link href="/account">Tài khoản</Link><Link href="/#contact">Liên hệ</Link></nav>
+  <nav id="mobile-nav" hidden={hydrated && !open} onClick={onNavigate} className="mobile-nav wrap" aria-label="Điều hướng di động"><Link href="/catalog">Bộ sưu tập</Link><Link href="/#spaces">Không gian</Link><Link href="/#story">Câu chuyện</Link><Link href="/cart">Giỏ hàng</Link><Link href="/orders/lookup">Tra cứu đơn hàng</Link><Link href="/account">Tài khoản</Link><Link href="/#contact">Liên hệ</Link></nav>
 </header>
   );
 }

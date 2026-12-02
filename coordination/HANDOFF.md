@@ -1,0 +1,27 @@
+# DEMO 1201 Low Quota Handoff
+
+Updated: 2026-12-01. Branch: `demo/1201-checkout`; baseline: `75bda456`.
+
+## Completed checkpoints
+
+- `c997b49`: V5 forward schema plus atomic inventory reserve/release/consume. Focused PostgreSQL 17.12 test: 5/5 pass.
+- `9ff9573`: checkout/order/payment simulator API and focused tests: 14/14 pass, including concurrent last-stock race and 100 event replays.
+- `cb1705f`, `09d75d3`, `aff2ff1`: checkout/order UI, PDP-to-cart/Header entry, and Cart/account navigation. Frontend lint/build passed in the frontend handoff.
+- `3069e4`, `72be7a7`: bounded contract/ERD. Read `docs/api/DEMO_CHECKOUT_ORDER_PAYMENT_CONTRACT.md` first.
+
+## Current handoff
+
+Antigravity owns frontend/browser QA. Endpoint/state/request details were sent via Hub message #15. Simulator is QA/demo-profile-only; no real payments. Guest confirmation capability is recoverable only with the same guest-cart ownership proof and idempotency replay.
+
+## Next commands
+
+1. Run backend regression: `Set-Location backend; .\mvnw.cmd -q test` with the isolated QA environment.
+2. Build frontend: `Set-Location frontend; $env:NEXT_PUBLIC_API_BASE_URL='http://127.0.0.1:8082'; npm.cmd run lint; npm.cmd run build`.
+3. Restart only the task-owned QA runtime via `scripts/demo-start.ps1`, then have Antigravity execute Cart → Checkout → Simulator → Confirmation and report evidence.
+4. Push `demo/1201-checkout`, open/update Draft PR only; do not merge main/deploy.
+
+## Known limits
+
+- Stable `AUTH_JWT_SECRET` is required across backend restart while quotes/guest recovery capability remain live.
+- COD expires after 15 minutes; simulator success consumes demo stock because fulfillment is intentionally not implemented.
+- Independent browser QA and a clean full regression/build after final integration remain required before any demo-ready claim.
