@@ -66,7 +66,21 @@ class CatalogIntegrationTest {
     @Test void boundsPaginationAndRejectsManipulatedPricesAndUnknownQuery() throws Exception {
         for(String[] pair:new String[][]{{"foo","bar"},{"page","abc"},{"page","-1"},{"pageSize","0"},{"pageSize","49"},{"minPrice","-100"},{"price","1"}})
             mvc.perform(get("/api/v1/products").param(pair[0],pair[1])).andExpect(status().isBadRequest()).andExpect(jsonPath("$.error.code").value("INVALID_QUERY")).andExpect(jsonPath("$.error.field_errors[0].field").value(pair[0])).andExpect(jsonPath("$.error.correlation_id").isNotEmpty());
-        mvc.perform(get("/api/v1/products").param("page","9999")).andExpect(status().isOk()).andExpect(jsonPath("$.data.items").isEmpty()).andExpect(jsonPath("$.data.pagination.totalItems").value(7));
+        mvc.perform(get("/api/v1/products").param("page","9999")).andExpect(status().isOk()).andExpect(jsonPath("$.data.items").isEmpty()).andExpect(jsonPath("$.data.pagination.totalItems").value(30));
+    }
+    @Test void servesThirtyPublishedProductsWithCoversAndCatalogQueries() throws Exception {
+        mvc.perform(get("/api/v1/products").param("pageSize","24"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.items.length()").value(24))
+            .andExpect(jsonPath("$.data.pagination.totalItems").value(30)).andExpect(jsonPath("$.data.pagination.totalPages").value(2))
+            .andExpect(jsonPath("$.data.items[0].image.url").value(org.hamcrest.Matchers.startsWith("https://")));
+        mvc.perform(get("/api/v1/products").param("page","2").param("pageSize","24"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.items.length()").value(6));
+        mvc.perform(get("/api/v1/products").param("q","sofa").param("sort","price_asc"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.pagination.totalItems").value(6));
+        mvc.perform(get("/api/v1/products").param("category","10000000-0000-0000-0000-000000000002"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.pagination.totalItems").value(5));
+        mvc.perform(get("/api/v1/products/sofa-lua"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.media[0].url").value(org.hamcrest.Matchers.startsWith("https://")));
     }
     @Test void readsEffectivePricesAtHalfOpenBoundaryAndPreservesHistory() {
         UUID sku=UUID.fromString("30000000-0000-0000-0000-000000000009");

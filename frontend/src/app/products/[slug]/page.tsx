@@ -20,7 +20,7 @@ export default async function ProductDetail({ params, searchParams }: { params: 
   return <><a className="skip" href="#main">Đến nội dung chính</a><Header /><main id="main" className="commerce-page wrap">
     <nav className="breadcrumbs" aria-label="Đường dẫn"><Link href="/">Trang chủ</Link><span aria-hidden="true">/</span><Link href="/catalog">Bộ sưu tập</Link><span aria-hidden="true">/</span><span>{product.name}</span></nav>
     {result.meta?.dataSource === "demo" && <p className="commerce-notice">Dữ liệu sản phẩm và giá mang tính minh họa.</p>}
-    <div className="pdp-layout"><Gallery key={sku?.id ?? "unselected"} images={sku?.media?.length ? sku.media : product.media ?? []} /><section className="pdp-info"><p className="eyebrow">MỘC GIA / {product.category.label}</p><h1>{product.name}</h1><p className="pdp-description">{product.description}</p>
+    <div className="pdp-layout"><Gallery key={sku?.id ?? "unselected"} slug={product.slug} productName={product.name} images={sku?.media?.length ? sku.media : product.media ?? []} /><section className="pdp-info"><p className="eyebrow">MỘC GIA / {product.category.label}</p><h1>{product.name}</h1><p className="pdp-description">{product.description}</p>
       {product.selectionNotice && <p className="selection-notice" role="status">Phiên bản trong liên kết không khả dụng. Vui lòng chọn lại bên dưới.</p>}
       <p className="pdp-price">{sku ? sku.price ? formatMoney(sku.price) : "Chưa có giá" : "Chọn phiên bản để xem giá"}</p>
       <VariantSelector slug={product.slug} options={product.options} skus={product.skus} selected={sku} />

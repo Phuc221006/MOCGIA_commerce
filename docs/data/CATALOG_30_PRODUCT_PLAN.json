@@ -1,0 +1,310 @@
+{
+  "targetPublished": 30,
+  "keepDraft": "don-mo",
+  "existingPublished": 7,
+  "newPublished": 23,
+  "priceNote": "Giá đề xuất minh họa; 7 sản phẩm hiện có giữ nguyên giá và SKU thực tế, không ghi đè.",
+  "imageNote": "Mỗi sản phẩm cần một ảnh đại diện khác biệt, đúng vật thể/màu/chất liệu; imageBrief là chỉ dẫn tìm ảnh, không phải URL đã xác minh.",
+  "products": [
+    {
+      "slug": "ghe-sofa-nang",
+      "name": "Ghế sofa Nắng",
+      "category": "SOFA",
+      "room": "phong-khach",
+      "style": "hien-dai",
+      "imageBrief": "Sofa vải dệt màu be, 3 chỗ",
+      "illustrativePriceVnd": 18900000,
+      "existing": true
+    },
+    {
+      "slug": "ban-tra-may",
+      "name": "Bàn trà Mây",
+      "category": "TABLE",
+      "room": "phong-khach",
+      "style": "japandi",
+      "imageBrief": "Bàn trà gỗ sồi thấp bo tròn",
+      "illustrativePriceVnd": 6500000,
+      "existing": true
+    },
+    {
+      "slug": "ghe-thu-gian-moc",
+      "name": "Ghế thư giãn Mộc",
+      "category": "CHAIR",
+      "room": "phong-khach",
+      "style": "japandi",
+      "imageBrief": "Ghế thư giãn khung gỗ đệm vải",
+      "illustrativePriceVnd": 8200000,
+      "existing": true
+    },
+    {
+      "slug": "giuong-yen",
+      "name": "Giường Yên",
+      "category": "BED",
+      "room": "phong-ngu",
+      "style": "japandi",
+      "imageBrief": "Giường gỗ sồi tối giản",
+      "illustrativePriceVnd": 16500000,
+      "existing": true
+    },
+    {
+      "slug": "ban-an-nep",
+      "name": "Bàn ăn Nếp",
+      "category": "TABLE",
+      "room": "phong-an",
+      "style": "hien-dai",
+      "imageBrief": "Bàn ăn gỗ chữ nhật 6 chỗ",
+      "illustrativePriceVnd": 12800000,
+      "existing": true
+    },
+    {
+      "slug": "ke-sach-tram",
+      "name": "Kệ sách Trầm",
+      "category": "STORAGE",
+      "room": "phong-khach",
+      "style": "hien-dai",
+      "imageBrief": "Kệ sách đứng gỗ óc chó",
+      "illustrativePriceVnd": 9600000,
+      "existing": true
+    },
+    {
+      "slug": "sofa-an",
+      "name": "Sofa An",
+      "category": "SOFA",
+      "room": "phong-khach",
+      "style": "japandi",
+      "imageBrief": "Sofa vải be dáng thấp bo mềm",
+      "illustrativePriceVnd": 22400000,
+      "existing": true
+    },
+    {
+      "slug": "sofa-lua",
+      "name": "Sofa Lụa",
+      "category": "SOFA",
+      "room": "phong-khach",
+      "style": "japandi",
+      "imageBrief": "Sofa hai chỗ vải kem",
+      "illustrativePriceVnd": 14900000,
+      "existing": false
+    },
+    {
+      "slug": "sofa-goc-am",
+      "name": "Sofa góc Ấm",
+      "category": "SOFA",
+      "room": "phong-khach",
+      "style": "hien-dai",
+      "imageBrief": "Sofa chữ L màu xám nhạt",
+      "illustrativePriceVnd": 28900000,
+      "existing": false
+    },
+    {
+      "slug": "sofa-bong",
+      "name": "Sofa Bông",
+      "category": "SOFA",
+      "room": "phong-khach",
+      "style": "hien-dai",
+      "imageBrief": "Sofa vải boucle trắng ngà",
+      "illustrativePriceVnd": 19900000,
+      "existing": false
+    },
+    {
+      "slug": "ban-ben-hat",
+      "name": "Bàn bên Hạt",
+      "category": "TABLE",
+      "room": "phong-khach",
+      "style": "japandi",
+      "imageBrief": "Bàn phụ tròn nhỏ chân gỗ",
+      "illustrativePriceVnd": 2490000,
+      "existing": false
+    },
+    {
+      "slug": "ban-lam-viec-tinh",
+      "name": "Bàn làm việc Tĩnh",
+      "category": "TABLE",
+      "room": "phong-lam-viec",
+      "style": "japandi",
+      "imageBrief": "Bàn viết gỗ có ngăn kéo",
+      "illustrativePriceVnd": 6900000,
+      "existing": false
+    },
+    {
+      "slug": "ban-an-vong",
+      "name": "Bàn ăn Vòng",
+      "category": "TABLE",
+      "room": "phong-an",
+      "style": "japandi",
+      "imageBrief": "Bàn ăn tròn chân trụ",
+      "illustrativePriceVnd": 10900000,
+      "existing": false
+    },
+    {
+      "slug": "ban-trang-diem-suong",
+      "name": "Bàn trang điểm Sương",
+      "category": "TABLE",
+      "room": "phong-ngu",
+      "style": "hien-dai",
+      "imageBrief": "Bàn trang điểm gỗ kèm gương",
+      "illustrativePriceVnd": 5900000,
+      "existing": false
+    },
+    {
+      "slug": "ban-console-thanh",
+      "name": "Bàn console Thanh",
+      "category": "TABLE",
+      "room": "phong-khach",
+      "style": "hien-dai",
+      "imageBrief": "Bàn console hẹp đặt lối vào",
+      "illustrativePriceVnd": 4900000,
+      "existing": false
+    },
+    {
+      "slug": "ghe-an-tre",
+      "name": "Ghế ăn Tre",
+      "category": "CHAIR",
+      "room": "phong-an",
+      "style": "japandi",
+      "imageBrief": "Ghế ăn khung gỗ tựa mây đan",
+      "illustrativePriceVnd": 2190000,
+      "existing": false
+    },
+    {
+      "slug": "ghe-an-mien",
+      "name": "Ghế ăn Miên",
+      "category": "CHAIR",
+      "room": "phong-an",
+      "style": "hien-dai",
+      "imageBrief": "Ghế ăn bọc vải màu kem",
+      "illustrativePriceVnd": 2690000,
+      "existing": false
+    },
+    {
+      "slug": "ghe-bap-benh-gio",
+      "name": "Ghế bập bênh Gió",
+      "category": "CHAIR",
+      "room": "phong-khach",
+      "style": "japandi",
+      "imageBrief": "Ghế bập bênh gỗ cong",
+      "illustrativePriceVnd": 5900000,
+      "existing": false
+    },
+    {
+      "slug": "ghe-bang-lam",
+      "name": "Ghế băng Lam",
+      "category": "CHAIR",
+      "room": "phong-an",
+      "style": "japandi",
+      "imageBrief": "Ghế băng gỗ dài",
+      "illustrativePriceVnd": 3990000,
+      "existing": false
+    },
+    {
+      "slug": "don-vai-may",
+      "name": "Đôn vải Mây",
+      "category": "CHAIR",
+      "room": "phong-khach",
+      "style": "hien-dai",
+      "imageBrief": "Đôn tròn bọc vải kem",
+      "illustrativePriceVnd": 1790000,
+      "existing": false
+    },
+    {
+      "slug": "giuong-mien",
+      "name": "Giường Miên",
+      "category": "BED",
+      "room": "phong-ngu",
+      "style": "hien-dai",
+      "imageBrief": "Giường đầu giường bọc vải be",
+      "illustrativePriceVnd": 18900000,
+      "existing": false
+    },
+    {
+      "slug": "giuong-ngan",
+      "name": "Giường Ngân",
+      "category": "BED",
+      "room": "phong-ngu",
+      "style": "japandi",
+      "imageBrief": "Giường platform gỗ thấp",
+      "illustrativePriceVnd": 13900000,
+      "existing": false
+    },
+    {
+      "slug": "giuong-tua",
+      "name": "Giường Tựa",
+      "category": "BED",
+      "room": "phong-ngu",
+      "style": "hien-dai",
+      "imageBrief": "Giường đầu giường gỗ nan dọc",
+      "illustrativePriceVnd": 17900000,
+      "existing": false
+    },
+    {
+      "slug": "tu-ao-nau",
+      "name": "Tủ áo Nâu",
+      "category": "STORAGE",
+      "room": "phong-ngu",
+      "style": "japandi",
+      "imageBrief": "Tủ quần áo gỗ hai cánh",
+      "illustrativePriceVnd": 17900000,
+      "existing": false
+    },
+    {
+      "slug": "tu-dau-giuong-som",
+      "name": "Tủ đầu giường Sớm",
+      "category": "STORAGE",
+      "room": "phong-ngu",
+      "style": "japandi",
+      "imageBrief": "Tủ đầu giường hai ngăn kéo",
+      "illustrativePriceVnd": 3290000,
+      "existing": false
+    },
+    {
+      "slug": "ke-tivi-song",
+      "name": "Kệ TV Sóng",
+      "category": "STORAGE",
+      "room": "phong-khach",
+      "style": "hien-dai",
+      "imageBrief": "Kệ TV gỗ dáng thấp",
+      "illustrativePriceVnd": 7900000,
+      "existing": false
+    },
+    {
+      "slug": "tu-giay-loi",
+      "name": "Tủ giày Lối",
+      "category": "STORAGE",
+      "room": "phong-khach",
+      "style": "japandi",
+      "imageBrief": "Tủ giày cửa nan gỗ",
+      "illustrativePriceVnd": 5490000,
+      "existing": false
+    },
+    {
+      "slug": "tu-ngan-keo-tho",
+      "name": "Tủ ngăn kéo Thô",
+      "category": "STORAGE",
+      "room": "phong-ngu",
+      "style": "japandi",
+      "imageBrief": "Tủ gỗ nhiều ngăn kéo",
+      "illustrativePriceVnd": 7490000,
+      "existing": false
+    },
+    {
+      "slug": "tu-ly-su",
+      "name": "Tủ ly Sứ",
+      "category": "STORAGE",
+      "room": "phong-an",
+      "style": "hien-dai",
+      "imageBrief": "Tủ sideboard cửa kính",
+      "illustrativePriceVnd": 11900000,
+      "existing": false
+    },
+    {
+      "slug": "ke-trang-tri-nen",
+      "name": "Kệ trang trí Nền",
+      "category": "STORAGE",
+      "room": "phong-khach",
+      "style": "japandi",
+      "imageBrief": "Kệ gỗ mở dạng bậc",
+      "illustrativePriceVnd": 4590000,
+      "existing": false
+    }
+  ]
+}
