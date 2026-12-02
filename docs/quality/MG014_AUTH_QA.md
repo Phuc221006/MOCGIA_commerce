@@ -16,7 +16,7 @@ Owner: QA / Security. Date: 2026-11-13. Status: COMPLETE FOR THE DOCUMENTED MG-0
 
 | Check | Command | Result |
 |---|---|---|
-| Backend full suite | `.\mvnw.cmd -q test` with `MG_TEST_DB_URL=jdbc:postgresql://localhost:55432/mocgia_test`, `MG_TEST_DB_USERNAME=mocgia`, `MG_TEST_DB_PASSWORD=mocgia` | PASS — 37 tests, 0 failures, 0 errors, 0 skipped |
+| Backend full suite | `.\mvnw.cmd -q test` with `MG_TEST_DB_URL=jdbc:postgresql://localhost:55432/mocgia_test`, `MG_TEST_DB_USERNAME=mocgia`, `MG_TEST_DB_PASSWORD=<redacted>` | PASS — 37 tests, 0 failures, 0 errors, 0 skipped |
 | Integration flow | Included in the suite when `MG_TEST_DB_URL` is set | PASS — 2 tests against PostgreSQL 17.11 |
 | Frontend lint | `npm run lint` | PASS — no findings |
 | Frontend production build | `npm run build` | PASS — required auth/account routes present in the route table |
@@ -65,7 +65,7 @@ Total 37. The test classes cover controller contracts, validation, rate limiting
 | Mobile 390×844 | No horizontal overflow; navigation usable | PASS |
 | Unknown-origin refresh | Rejected by the backend | PASS — covered by controller test |
 
-Test account used for the manual browser pass: `mg014.qa.2315@example.com`, final password `mat-khau-rat-dai-02`. No production account was used.
+Test account used for the historical manual browser pass; account identifier and password redacted in RECOVERY-002. No production account was used.
 
 ## Accessibility
 

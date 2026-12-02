@@ -56,9 +56,9 @@ Only the documented query keys are allowed. Unknown keys, duplicate singleton pa
 - `minPrice`, `maxPrice`: optional nonnegative whole-dong decimal strings for the bounded VND channel; min <= max, at most 19 decimal digits, no signs/exponents/separators/fractions. Database/API comparison uses an exact representation. Production tax/rounding/multi-currency policy remains open.
 - `minWidthMm`, `maxWidthMm`, `minDepthMm`, `maxDepthMm`, `minHeightMm`, `maxHeightMm`: optional positive integers; min <= max for each dimension. These are assembled/use dimensions, not package dimensions. Missing product dimensions cannot satisfy a dimension constraint.
 - `minRating`: optional integer 1..5; absent means no rating filter. Unrated is represented by null, never a fabricated rating.
-- Repeated `availability`: `in_stock`, `made_to_order`, `out_of_stock`, `unavailable`; max 4 distinct values. Discontinued SKUs are not returned as saleable variants. `made_to_order` is an informational state, not authorization to oversell or create future-supply promises. `transfer` fulfillment is `unavailable` until its policy is approved; do not seed it as currently available.
+- Repeated `availability`: `in_stock`, `low_stock`, `made_to_order`, `out_of_stock`, `unavailable`; max 5 distinct values. Discontinued SKUs are not returned as saleable variants. `low_stock` is qualitative only; `made_to_order` is informational, not authorization to oversell or create future-supply promises. `transfer` fulfillment is `unavailable` until its policy is approved; do not seed it as currently available.
 - `sort`: `relevance` (default), `bestselling`, `newest`, `price_asc`, `price_desc`, `rating`. `relevance` with no query uses configured merchandising order. Price sorts use each product's lowest non-null current price among its SKUs matching the active filters; products without a current price sort last in both directions. Unrated sorts last for rating. Every sort appends immutable product ID ascending as tie-breaker. Genuine fixture sales ranks may be synthetic and must be labelled as sample data.
-- `page`: positive integer, default 1. `pageSize`: integer 1..48, default 12. Invalid syntax or values below 1 return 400; a valid page beyond the last page returns an explicit empty page with total and navigation back to page one. Changing filters/sort resets page to one. No silent parameter coercion.
+- `page`: positive integer, default 1. `pageSize`: integer 1..48, default 24. Invalid syntax or values below 1 return 400; a valid page beyond the last page returns an explicit empty page with total and navigation back to page one. Changing filters/sort resets page to one. No silent parameter coercion.
 - No `snapshot` key is accepted in v0.3. Deterministic sort and a consistent transaction protect one response; concurrent catalog/price/inventory changes can still move products between offset pages. v0.2's stronger snapshot proposal is explicitly deferred rather than claimed implemented.
 
 `category` matches the selected node or descendants, rejecting hierarchy cycles at the data boundary. OR still applies between selected category subtrees. Material/color are the named attribute filters in this version; returned generic ProductAttribute/value tuples preserve other valid variant relationships without inventing arbitrary new query syntax. Numeric and list values submitted empty are invalid at the API boundary. The Next.js form adapter may omit empty optional controls before building the API URL; this is input encoding, not authority to change server values.
@@ -75,7 +75,7 @@ Response shape (TypeScript notation documents JSON; shared executable types are 
 type Money = { amount: string; currency: "VND" };
 type Media = { id: string; url: string; alt: string; width: number; height: number; order: number };
 type Availability = {
-  status: "in_stock" | "made_to_order" | "out_of_stock" | "unavailable";
+  status: "in_stock" | "low_stock" | "made_to_order" | "out_of_stock" | "unavailable";
   label: string;
   asOf: string;
   expiresAt: string | null;

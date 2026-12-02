@@ -1,5 +1,26 @@
 # Phase 1 task board
 
+## MG-015 Cart & Server-side Pricing Revalidation - 2026-11-17
+- Owner: Codex Integration Lead. Status: IN_PROGRESS after MG-013B closure.
+- Previous blocker MG015-B01 (missing catalog authority): RESOLVED by MG-013B V2/V3 and live Catalog/Pricing/Inventory APIs.
+- Database owner: `/root/mg015_db_impl` -> V4 cart migration and schema documentation.
+- Backend owner: `/root/mg015_backend_impl` -> `backend/src/main/java/com/mocgia/commerce/cart/**` and cart tests.
+- Frontend owner: `/root/mg015_frontend_impl` -> `/cart`, cart components/API client and cart CSS only.
+- Coordination mode: FILE_FALLBACK because Hub returns `Transport closed`.
+
+## MG-013B Catalog, Pricing & Inventory Review - 2026-11-17
+- Owner: Codex Integration Lead; Antigravity review owners: BA/Architect, UI/UX, QA/Security. Status: BLOCKED / REVIEW HANDOFF COMPLETE.
+- Exclusive review files: `docs/discovery/MG013B_BA_REVIEW.md`, `docs/design/MG013B_CATALOG_PDP_STATE_REVIEW.md`, `docs/quality/MG013B_VERIFICATION_PLAN.md`; no production files changed.
+- Repository finding: backend Catalog/Pricing/Inventory runtime and migrations are absent; frontend Catalog/PDP still use typed fixtures.
+- Dependencies: approved physical catalog schema/migration, PostgreSQL APIs, fixture-removal adapter, then executable QA/browser verification.
+
+## MG-013B Codex implementation - 2026-11-17
+- Database owner: `/root/mg013b_db_impl` -> `backend/src/main/resources/db/migration/schema/V2__catalog_foundation.sql`, `backend/src/main/resources/db/migration/demo/V3__catalog_demo_data.sql`, `docs/data/MG013B_IMPLEMENTED_SCHEMA.md`.
+- Backend owner: `/root/mg013b_backend_impl` -> `backend/src/main/java/com/mocgia/commerce/{catalog,pricing,inventory}/` and matching tests; no cart.
+- Frontend owner: `/root/mg013b_frontend_impl` -> Catalog/PDP routes, components and API client only; no cart.
+- Coordinator owns shared docs and integration. Dependencies: V2/V3 contract before backend integration; backend API before fixture removal verification.
+- Result: implementation complete for Catalog/Pricing/Inventory authority; PostgreSQL, backend, live API and frontend lint/build evidence recorded in INTEGRATION_NOTES. Browser remains external-tooling blocked.
+
 Updated: 2026-11-12. Source: docs/SRS/SRS_Thuong_mai_dien_tu_Noi_that_Moc_Gia_v1.0.docx, v1.0 pending approval. All planning outputs are proposals, not approval evidence. Coordinator alone writes this board and DECISIONS.md. Agent messages are notifications only.
 
 ## MG-001 SRS discovery and MVP backlog
@@ -186,3 +207,54 @@ Coordinator /root owns TASK_BOARD.md, DECISIONS.md, skill mapping, and agent con
 - Status: BLOCKED pending PostgreSQL integration and browser evidence.
 - DEC-039 is now APPROVED by the Product Owner: Guest Checkout allowed; account creation optional. No checkout implementation started.
 - MG-014C environment check: Docker CLI/Compose installed but Docker daemon stopped/unavailable; `psql` not installed; compose service is `postgres` on port 5432 and requires `DB_PASSWORD`. B03 remains OPEN. B04 is BLOCKED_BY_EXTERNAL_TOOLING. B05 is TOOLING_DEBT with FILE_FALLBACK active.
+
+## MG-015 Cart & Server-side Pricing Revalidation - 2026-11-17
+- Lead / Orchestrator: Antigravity (Review Lead / Product, UX & Quality Orchestrator). Implementation Owner: Codex (Integration Lead).
+- SRS REFS: FR-CAR-01..10, BR-CAR-01, BR-PRC-01..02, BR-INV-01..04, FE-04, UC-04, NFR-SEC-01..16, NFR-A11Y-01..05.
+- Core Invariants:
+  1. Cart does NOT lock price (`BR-CAR-01`, `BR-PRC-01`).
+  2. Cart does NOT reserve stock (`BR-INV-01`, `BR-INV-02`).
+  3. Server pricing and availability are strictly authoritative (`FR-CAR-02`).
+  4. Guest Checkout remains APPROVED (`DEC-039`).
+- Owned Deliverables (Antigravity):
+  - Architecture & Requirements: `docs/architecture/MG015_CART_REQUIREMENTS.md`
+  - UI / UX Design Specification: `docs/design/MG015_CART_UI_DESIGN.md`
+  - Acceptance Criteria: `docs/discovery/MG015_CART_ACCEPTANCE.md`
+  - QA Test Plan & Security Review: `docs/quality/MG015_CART_QA.md`
+  - Coordination Records: `docs/coordination/TASK_BOARD.md` & `DECISIONS.md`
+- Implementation Scope (Codex):
+  - Database: `V4` Flyway migration for `cart` and `cart_item` tables (preserving `V1` auth and `V2` catalog foundations). Catalog authority prerequisite (`DEC-MG015-001`) is now RESOLVED.
+  - Backend: `CartController`, `CartService`, `CartStore`, repricing engine, CSRF enforcement, guest-to-user merge.
+  - Frontend: Next.js `/cart` route, responsive layout (1440px / 390px / 320px), interactive steppers, price-change & out-of-stock notices, 0 Axe violations.
+- Gates & Stop Condition: Complete specification & review handoff delivered. STOPPING AFTER HANDOFF. Checkout implementation is STRICTLY PROHIBITED in this milestone.
+- Status: SPECIFICATION & DESIGN REVIEW COMPLETE (READY FOR CODEX IMPLEMENTATION — PREREQUISITES RESOLVED).
+
+## MG-013B Catalog, Pricing & Inventory Backend Review - 2026-11-17
+- Owner: Antigravity (Review Lead / Product, UX & Quality Orchestrator). Implementation Owner: Codex (Integration Lead).
+- SRS REFS: FR-CAT-01..11, FR-SRH-01..07, FR-PDP-01..10, BR-CAT-01..04, BR-PRC-01..02, BR-INV-01..04, FE-02/03.
+- Scope: Review Product vs SKU boundaries, price effective-date rules, inventory ATP rules, Catalog/PDP API contract v0.3, UI/UX state coverage, and QA verification matrix. Zero production code modified.
+- Owned Deliverables (Antigravity):
+  - BA / Architecture: `docs/discovery/MG013B_BA_REVIEW.md`
+  - UI / UX State Review: `docs/design/MG013B_CATALOG_PDP_STATE_REVIEW.md`
+  - QA Verification Plan: `docs/quality/MG013B_VERIFICATION_PLAN.md`
+  - Blocker Ledger: `docs/coordination/BLOCKERS.md`
+- Key Review Findings:
+  1. Product is the merchandising aggregate; SKU is the saleable unit. SKU code is globally unique (`BR-CAT-02`); option tuple is unique per Product (`BR-CAT-03`); package dimensions/weight are mandatory (`FR-CAT-04`).
+  2. Effective price is a half-open interval `[from, to)`, immutable, channel-specific, with zero temporal overlap (`BR-PRC-01`).
+  3. ATP is `on_hand - reserved - blocked >= 0` (`BR-INV-01`). Public storefront APIs expose qualitative availability only (`in_stock`, `low_stock`, `made_to_order`, `out_of_stock`, `unavailable`); raw stock balances are strictly hidden (`FR-PDP-03`).
+  4. UI/UX: Existing Catalog/PDP design verified; fully supports all 5 backend-driven states (price unavailable, out of stock, unavailable SKU, no result, API error). No visual redesign required. 4 technical gaps identified for API integration.
+  5. QA / Security: 12-pillar verification plan established (VER-01..VER-12). All execution is currently BLOCKED pending backend foundation.
+- Blockers & Gates:
+  - `MG013B-B01 (CRITICAL BLOCKER)`: Backend packages `catalog`, `pricing`, `inventory` contain only `package-info.java`. No entity, repository, service, controller, or DDL exists.
+  - `MG013B-B02 (CRITICAL BLOCKER)`: Flyway catalog migration `V2` is missing.
+  - `MG013B-B03 (HIGH)`: Frontend routes still import hardcoded fixtures in `catalog.ts`.
+  - Gate: Cart (MG-015) implementation is BLOCKED until Codex delivers this catalog backend authority (`DEC-MG015-001`). Do NOT start Cart.
+- Status: REVIEW HANDOFF COMPLETE (BLOCKED PENDING CODEX RUNTIME FOUNDATION).
+
+## MG-015 implementation verification - 2026-11-17
+- Owner: Codex Integration Lead; reviewers: Antigravity QA/Security and UI/UX.
+- Files: V4 cart migration; `backend/src/main/java/com/mocgia/commerce/cart/**`; `backend/src/test/java/com/mocgia/commerce/cart/**`; `frontend/src/app/cart/**`; `frontend/src/components/cart/**`; typed cart/account API clients; `docs/api/CART_API_CONTRACT.md`.
+- Acceptance: guest and authenticated cart CRUD; opaque hashed guest identity; deterministic idempotent merge; server repricing and qualitative availability; no inventory reservation; client price fields rejected; responsive `/cart` with loading/error/empty/price-change states.
+- Tests: PostgreSQL 17.12 direct Maven suite 68/68 PASS (0 failures/errors/skips); frontend lint PASS; frontend build PASS; live API smoke PASS for CSRF, guest GET/add, price tampering rejection and anonymous protection.
+- Browser: BLOCKED_BY_EXTERNAL_TOOLING; no browser PASS claimed. Coordination mode: FILE_FALLBACK because Hub returns `Transport closed`.
+- Status: IMPLEMENTATION COMPLETE; pending user review. Checkout, payment, orders and reservation remain out of scope.

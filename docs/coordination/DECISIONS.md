@@ -74,11 +74,12 @@ Below are complete source A/Q inventories. Source milestone is retained; OPEN re
 - Source due milestone: Trước content build.
 - Decision/selected option: none. Approver relevant business authority/PO; approval date/evidence none. Options/impact analysis required before disposition.
 
-### Q-02 - OPEN
+### Q-02 - RESOLVED (APPROVED)
 
 - Question: Cho phép guest checkout hay bắt buộc tài khoản?
 - Source owner: PO.
 - Source due milestone: Trước UX checkout.
+- Resolution: Guest Checkout is APPROVED per DEC-039. Shoppers may complete checkout as a guest without creating an account; authenticated customers receive saved addresses, default selection, and persistent order history. Approved by: Product Owner (2026-11-17).
 - Decision/selected option: none. Approver relevant business authority/PO; approval date/evidence none. Options/impact analysis required before disposition.
 
 ### Q-03 - OPEN
@@ -360,3 +361,71 @@ These entries record task authorization, configuration and proposals separately.
 - Endpoint compatibility: `/api/v1/auth/me` is canonical; `/api/v1/account/me` remains a temporary compatibility alias. Status: APPROVED FOR MG-014B implementation.
 - Coordination fallback: `FILE_FALLBACK` is active while the Hub returns `Transport closed`; no false Hub lock or acknowledgement is recorded.
 - DEC-039 Guest Checkout: `APPROVED`. Guest Checkout is allowed and account creation is optional. Authenticated customers receive saved addresses, profile, order history and faster repeat checkout. Approved by: Product Owner. No checkout implementation is part of MG-014C.
+### MG-015 prerequisite decision - 2026-11-17
+- Decision ID: DEC-MG015-001
+- Topic: Catalog authority prerequisite for Cart
+- Proposal: Do not implement a cart that uses frontend fixtures, in-memory prices, or an SKU column without a valid catalog foreign key. Complete the missing MG-013 PostgreSQL catalog/product/SKU/price/inventory authority first, then add cart migration/API.
+- Owner: Codex Integration Lead
+- Reviewer: Antigravity Review Lead / Product Owner
+- Status: PROPOSED
+- Affected modules: catalog, pricing, inventory, cart, database migrations, frontend API integration
+- SRS references: BR-CAR-01, BR-CHK-01, BR-PRC-01, BR-INV-01
+
+### MG-013B review gate - 2026-11-17
+- Decision ID: DEC-MG013B-001 (RESOLVED - FOUNDATION DELIVERED)
+- Topic: Catalog/Pricing/Inventory foundation gate
+- Proposal: Keep MG-013B implementation and MG-015 blocked until PostgreSQL Product/SKU/Price/Inventory schema, APIs, and frontend fixture-removal adapter exist and are reviewed.
+- Owner: Codex Integration Lead
+- Reviewer: Antigravity Review Lead / Product Owner
+- Status: PROPOSED
+- Affected modules: catalog, pricing, inventory, frontend Catalog/PDP, future cart
+- SRS references: FR-CAT-01..11, FR-SRH-01..07, FR-PDP-01..10, BR-CAT-01..04, BR-PRC-01..02, BR-INV-01..04, BR-CAR-01, BR-CHK-01
+
+### MG-013B implementation ownership - 2026-11-17
+- Decision ID: DEC-MG013B-002
+- Topic: Sequential Catalog foundation implementation
+- Proposal: Database migration/schema completes before backend API integration; frontend remains API-backed only after contract endpoints are available. V1 remains immutable. Cart remains out of scope.
+- Owner: Codex Integration Lead
+- Reviewer: Antigravity Review Lead
+- Status: APPROVED FOR THIS MILESTONE
+- Affected modules: catalog, pricing, inventory, frontend Catalog/PDP
+- SRS references: FR-CAT-01..11, FR-SRH-01..07, FR-PDP-01..10, BR-CAT-01..04, BR-PRC-01..02, BR-INV-01..04
+
+### MG-013B contract delta - 2026-11-17
+- Decision ID: DEC-MG013B-003
+- Topic: Catalog pagination and qualitative availability
+- Proposal: Implement the explicit MG-013B request defaults (`pageSize=24`, bounded 1..48) and expose `low_stock` as a qualitative state when ATP is positive but at/below the documented threshold. Existing v0.3 contract text using a different default must be reconciled in the API document.
+- Owner: Codex Integration Lead
+- Reviewer: Antigravity Review Lead / Product Owner
+- Status: PROPOSED
+- Affected modules: Catalog API, Inventory availability mapping, frontend Catalog/PDP
+- SRS references: FR-CAT, FR-SRH, FR-PDP, BR-INV-01
+
+### MG-015 implementation ownership - 2026-11-17
+- Decision ID: DEC-MG015-002
+- Topic: Cart authority and ownership
+- Proposal: Cart stores customer intent only. Current price, availability and totals are read from Catalog/Pricing/Inventory on every cart read/mutation. Guest identity is an opaque HttpOnly `MG_CART` token whose SHA-256 hash is stored; authenticated identity derives from the JWT principal. Merge is transactional, deterministic and idempotent. No inventory reservation or checkout behavior is included.
+- Owner: Codex Integration Lead
+- Reviewer: Antigravity Review Lead / Product Owner
+- Status: APPROVED FOR THIS MILESTONE
+- Affected modules: cart, catalog, pricing, inventory, auth security, frontend cart
+- SRS references: FR-CAR-01..10, BR-CAR-01, BR-CHK-01, BR-INV-01..04, DEC-039
+- Antigravity Review Lead Disposition: CONCUR & APPROVED. Antigravity agrees that Cart cannot perform authoritative repricing or ATP checks without the underlying PostgreSQL catalog/SKU/price/inventory schema from MG-013. Implementation sequencing gate confirmed: Codex must establish authoritative PostgreSQL catalog tables (V2 migration) before applying cart migrations.
+
+### MG-015 Cart & Repricing Foundation Decisions - 2026-11-17
+
+- DEC-042 Cart Pricing & Stock Invariants:
+  - Policy: Cart does NOT lock price. Cart does NOT reserve stock. Server values are authoritative. Client submitted prices are completely ignored. Physical stock holds occur only upon Checkout confirmation with a 15-minute expiring TTL.
+  - Owner: BA / Architect (Antigravity Review Lead)
+  - Approver: Product Owner / Codex Integration Lead
+  - Status: APPROVED FOR MG-015 SPECIFICATION
+
+- DEC-043 Guest-to-User Cart Merge Policy:
+  - Policy: Upon sign-in or registration, the guest cart (identified by `MG_CART` cookie) is merged into the authenticated user's cart. If the same SKU exists in both, quantities are summed (capped at max line limit = 10 units). The merge operation is idempotent and invalidates the guest token.
+  - Owner: BA / Architect
+  - Status: APPROVED FOR MG-015 SPECIFICATION
+
+- DEC-044 Guest Cart Token Entropy & Cookie Security:
+  - Policy: `cart_token` must be a cryptographically secure random value (UUIDv4 or 32 random bytes). Persisted server-side as SHA-256 hash. Delivered via `HttpOnly`, `SameSite=Lax`, `Secure` (in prod), Path=`/api/v1/cart` cookie. State-changing requests enforce CSRF double-submit token.
+  - Owner: QA / Security
+  - Status: APPROVED FOR MG-015 SPECIFICATION

@@ -43,3 +43,52 @@ Reason: Coordination Hub MCP calls return `Transport closed`; no locks or acknow
 - Resolution: Used this file fallback without claiming Hub locks or acknowledgements.
 - Verification: Registration/inbox/status calls still return `Transport closed`.
 - Remaining risk: Cross-orchestrator task locking and acknowledgements remain unavailable.
+## MG015-B01 - Missing MG-013 catalog authority
+
+- Status: RESOLVED
+- Owner: Codex / Backend + Database
+- Resolution: MG-013B implemented V2/V3 PostgreSQL Catalog/Pricing/Inventory authority and live APIs.
+- Verification: MG-013B full backend suite (56/56) and live Catalog/PDP smoke passed.
+- Remaining risk: None blocking MG-015 start; large-catalog projection optimization remains deferred.
+
+## MG013B-B01 - Missing Catalog/Pricing/Inventory runtime foundation
+
+- Status: RESOLVED
+- Owner: Codex Backend + Database; reviewer: Antigravity QA/Security
+- Resolution: Implemented Catalog/Pricing/Inventory modules, V2 schema and opt-in V3 demo data.
+- Verification: PostgreSQL integration and full backend suite pass; live list/PDP smoke passes.
+- Remaining risk: In-memory bounded scan is not suitable for large catalogs; optimize with indexed projections before scale-up.
+
+## MG013B-B02 - Frontend fixture data remains production source
+
+- Status: RESOLVED FOR MG-013B
+- Owner: Codex Frontend
+- Resolution: Catalog/PDP now use `catalog-api.ts` with no fixture fallback, loading/error/empty/unavailable/media states and exact money strings.
+- Verification: frontend lint/build pass; live API smoke confirmed list and PDP responses.
+- Remaining risk: Homepage Collection cards remain fixture-backed and require a later alignment pass if treated as catalog API consumers.
+
+## MG013B-B03 - Open catalog policy decisions
+
+- Status: MEDIUM / OPEN
+- Owner: Product Owner / BA / Architecture
+- Resolution: Review identified pagination consistency under writes, transfer/MTO availability, price/tax/rounding, channel/currency and warehouse scope as unresolved.
+- Verification: Recorded in BA and QA review documents.
+- Remaining risk: Contract and migration semantics may change before implementation.
+
+## MG015-B01 - Catalog/Pricing/Inventory prerequisite
+
+- Status: RESOLVED. MG-013B V2/V3 authority is live and consumed by CartService.
+- Verification: PostgreSQL-backed cart and full-suite tests pass.
+- Remaining risk: large-catalog query optimization remains deferred.
+
+## MG015-B02 - Browser re-verification
+
+- Status: BLOCKED_BY_EXTERNAL_TOOLING. `/cart` lint/build pass; no browser host or local E2E runner is available.
+- Verification: no independent browser PASS claimed.
+- Remaining risk: responsive interaction review when tooling returns.
+
+## MG015-B03 - Coordination Hub
+
+- Status: TOOLING_DEBT / FILE_FALLBACK_ACTIVE. Hub returns `Transport closed`; durable coordination docs remain authoritative for this workflow.
+- Verification: no Hub locks or acknowledgements claimed.
+- Remaining risk: cross-orchestrator locking remains manual.

@@ -1,6 +1,6 @@
 spring:
   flyway:
-    locations: classpath:db/migration/schema,classpath:db/migration/dev
+    locations: classpath:db/migration/schema
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/mocgia}
     username: ${DB_USERNAME:mocgia}

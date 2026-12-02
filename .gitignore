@@ -7,6 +7,7 @@ node_modules/
 out/
 build/
 dist/
+target/
 coverage/
 .turbo/
 .vercel/
@@ -15,6 +16,20 @@ coverage/
 .env*
 !.env.example
 !.env.*.example
+*.local.yml
+*.local.yaml
+*.local.properties
+*.local.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+credentials.json
+*service-account*.json
 
 # Logs
 *.log

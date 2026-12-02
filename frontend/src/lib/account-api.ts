@@ -2,9 +2,12 @@ export type User = { id: string; email: string; fullName: string; phone?: string
 export type Address = { id: string; label: string | null; recipientName: string; phone: string; line1: string; line2: string | null; ward: string | null; district: string; province: string; postalCode: string | null; isDefault: boolean };
 type Session = { accessToken: string; user: User };
 type Envelope<T> = { data: T };
-const base = `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8080"}/api/v1`;
+const base = `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8081"}/api/v1`;
 let accessToken: string | null = null;
 let refreshPromise: Promise<Session> | null = null;
+let cartSessionChecked = false;
+let cartMergePending = false;
+let cartPreparation: Promise<void> | null = null;
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public fieldErrors: Record<string, string> = {}) { super(message); }
@@ -65,7 +68,7 @@ async function request<T>(path: string, method = "GET", body?: unknown, authenti
 
 export async function refresh(): Promise<Session> {
   if (!refreshPromise) refreshPromise = request<Session>("/auth/refresh", "POST")
-    .then((session) => { accessToken = session.accessToken; return session; })
+    .then((session) => { accessToken = session.accessToken; cartSessionChecked = true; cartMergePending = true; return session; })
     .catch((error) => { accessToken = null; throw error; })
     .finally(() => { refreshPromise = null; });
   return refreshPromise;
@@ -74,11 +77,47 @@ export async function refresh(): Promise<Session> {
 export async function login(email: string, password: string): Promise<User> {
   const session = await request<Session>("/auth/login", "POST", { email, password });
   accessToken = session.accessToken;
+  cartSessionChecked = true;
+  cartMergePending = true;
+  try { await request("/cart/merge", "POST", undefined, true); cartMergePending = false; }
+  catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 404) throw error;
+    cartMergePending = false;
+  }
   return session.user;
 }
 
 export async function logout(): Promise<void> {
-  try { await request("/auth/logout", "POST"); } finally { accessToken = null; }
+  try { await request("/auth/logout", "POST"); } finally { accessToken = null; cartSessionChecked = true; cartMergePending = false; }
+}
+
+// Cart accepts either the current account or its opaque guest cookie. A failed network
+// refresh is not treated as proof that the customer is a guest.
+async function prepareCart(): Promise<void> {
+  if (!accessToken && !cartSessionChecked) {
+    try { await refresh(); }
+    catch (error) {
+      if (!(error instanceof ApiError) || error.status !== 401) throw error;
+      cartSessionChecked = true;
+    }
+  }
+  if (accessToken && cartMergePending) {
+    await request("/cart/merge", "POST", undefined, true);
+    cartMergePending = false;
+  }
+}
+
+export async function cartRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  if (!cartPreparation) cartPreparation = prepareCart().finally(() => { cartPreparation = null; });
+  await cartPreparation;
+  try { return await request<T>(path, method, body, true); }
+  catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 401 || !accessToken) throw error;
+    await refresh();
+    await request("/cart/merge", "POST", undefined, true);
+    cartMergePending = false;
+    return request<T>(path, method, body, true);
+  }
 }
 
 export async function accountRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {

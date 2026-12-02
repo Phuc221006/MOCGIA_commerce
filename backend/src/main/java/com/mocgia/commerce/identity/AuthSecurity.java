@@ -72,7 +72,7 @@ public class AuthSecurity {
                     .requestMatchers("/api/v1/auth/csrf","/api/v1/auth/register","/api/v1/auth/verify-email",
                             "/api/v1/auth/login","/api/v1/auth/refresh","/api/v1/auth/logout",
                             "/api/v1/auth/forgot-password","/api/v1/auth/reset-password",
-                            "/api/v1/products/**","/v3/api-docs/**","/swagger-ui/**","/swagger-ui.html","/error").permitAll()
+                            "/api/v1/products/**","/api/v1/cart/**","/v3/api-docs/**","/swagger-ui/**","/swagger-ui.html","/error").permitAll()
                     .requestMatchers("/api/v1/auth/me").authenticated()
                     .requestMatchers("/api/v1/account/**").authenticated().anyRequest().denyAll())
             .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)))
