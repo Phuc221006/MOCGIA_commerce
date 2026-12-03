@@ -5,7 +5,7 @@
 
 | Mã UC | Sơ đồ | Tên Use Case | Actor | SRS | UI Route | API | Bảng CSDL | Trạng thái | Kiểm thử |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `UC-01.1` | `UC-01` | Xem trang chủ và bộ sưu tập nổi bật | Người mua hàng | FE-01 | `/` | `GET /api/v1/products?limit=8` | `product, sku, sku_price` | IMPLEMENTED | MG-CATALOG-30_FINAL.md (8/8 links PASS) |
+| `UC-01.1` | `UC-01` | Xem trang chủ và bộ sưu tập nổi bật | Người mua hàng | FE-01 | `/` | `GET /api/v1/products?page=1&pageSize=8` | `product, sku, sku_price` | IMPLEMENTED | Chưa có test tự động trực tiếp (xác minh UI tại MG-CATALOG-30_FINAL.md) |
 | `UC-01.2` | `UC-01` | Tìm kiếm nhanh sản phẩm | Người mua hàng | FR-SRH-01, FE-01 | `/catalog?q=...` | `GET /api/v1/products?q=...` | `product, sku` | IMPLEMENTED | CatalogIntegrationTest |
 | `UC-02.1` | `UC-02` | Đăng ký tài khoản | Khách vãng lai | FR-IDN-01 | `/register` | `POST /api/v1/auth/register` | `app_user, role, user_role, email_verification_token` | PARTIALLY IMPLEMENTED | AuthFlowIntegrationTest |
 | `UC-02.2` | `UC-02` | Xác minh email tài khoản | Khách vãng lai | FR-IDN-02 | `/verify-email` | `POST /api/v1/auth/verify-email` | `app_user, email_verification_token` | IMPLEMENTED | AuthFlowIntegrationTest |
@@ -21,7 +21,7 @@
 | `UC-04.1` | `UC-04` | Xem danh sách sản phẩm | Người mua hàng | FR-CAT-02, FE-02 | `/catalog` | `GET /api/v1/products` | `product, sku, category, sku_price` | IMPLEMENTED | CatalogIntegrationTest (12/12 PASS) |
 | `UC-04.2` | `UC-04` | Tìm kiếm sản phẩm | Người mua hàng | FR-SRH-01..03 | `/catalog` | `GET /api/v1/products?q=...` | `product, sku` | PARTIALLY IMPLEMENTED | CatalogIntegrationTest |
 | `UC-04.3` | `UC-04` | Lọc và sắp xếp sản phẩm | Người mua hàng | FR-SRH-04..07 | `/catalog` | `GET /api/v1/products?category=...&room=...&sort=...` | `product, sku, category, inventory_balance` | IMPLEMENTED | CatalogIntegrationTest |
-| `UC-04.4` | `UC-04` | Xem chi tiết sản phẩm | Người mua hàng | FR-PDP-01..03, 05..07 | `/products/[slug]` | `GET /api/v1/products/{slug}` | `product, sku, product_media, sku_price, inventory_balance` | PARTIALLY IMPLEMENTED | MG-CATALOG-30_FINAL.md |
+| `UC-04.4` | `UC-04` | Xem chi tiết sản phẩm | Người mua hàng | FR-PDP-01..03, 05..07 | `/products/[slug]` | `GET /api/v1/products/{slug}` | `product, sku, product_media, sku_price, inventory_balance` | PARTIALLY IMPLEMENTED | CatalogIntegrationTest |
 | `UC-04.5` | `UC-04` | Chọn phiên bản sản phẩm | Người mua hàng | FR-PDP-02..03 | `/products/[slug]` | `GET /api/v1/products/{slug}?sku=...` | `sku, sku_option_value, inventory_balance, sku_price` | IMPLEMENTED | CatalogIntegrationTest |
 | `UC-05.1` | `UC-05` | Xem giỏ hàng | Người mua hàng | FR-CAR-01, FE-04 | `/cart` | `GET /api/v1/cart` | `cart, cart_item, sku, sku_price, inventory_balance` | IMPLEMENTED | CartIntegrationTest (12/12 PASS) |
 | `UC-05.2` | `UC-05` | Thêm sản phẩm vào giỏ hàng | Người mua hàng | FR-CAR-02, BR-CAR-01 | `/products/[slug]` | `POST /api/v1/cart/items` | `cart, cart_item, inventory_balance` | IMPLEMENTED | CartIntegrationTest |
@@ -36,16 +36,16 @@
 | `UC-08.1` | `UC-08` | Tra cứu đơn hàng | Khách vãng lai | FR-ORD-01, FE-07 | `/orders/lookup` | `GET /api/v1/orders/{orderNumber}` | `commerce_order` | IMPLEMENTED | CheckoutIntegrationTest |
 | `UC-08.2` | `UC-08` | Xem lịch sử đơn hàng | Khách hàng | FR-ORD-01, FE-07 | `/orders; /account/orders` | `GET /api/v1/orders` | `commerce_order` | IMPLEMENTED | CheckoutIntegrationTest |
 | `UC-08.3` | `UC-08` | Xem chi tiết đơn hàng | Người mua hàng | FR-ORD-01, FE-07 | `/orders/[orderNumber]` | `GET /api/v1/orders/{orderNumber}` | `commerce_order, order_item, order_event, payment_attempt` | PARTIALLY IMPLEMENTED | CheckoutIntegrationTest |
-| `UC-09.1` | `UC-09` | Quản lý tài khoản và phân quyền nội bộ | Quản trị viên | FR-IDN-07, 11, AD-01 | `PLANNED (/admin/users)` | `PLANNED (/api/v1/admin/users/**)` | `app_user, role (V1 seed)` | PLANNED | PLANNED |
-| `UC-09.2` | `UC-09` | Cấu hình tham số hệ thống | Quản trị viên | AD-09..10, FR-OPS-13 | `PLANNED (/admin/settings)` | `PLANNED (/api/v1/admin/settings)` | `PLANNED` | PLANNED | PLANNED |
-| `UC-09.3` | `UC-09` | Xem báo cáo và nhật ký kiểm toán | Quản trị viên | FR-OPS-14, AD-10 | `PLANNED (/admin/reports)` | `PLANNED (/api/v1/admin/reports, /audit-logs)` | `security_audit_event + PLANNED` | PLANNED | PLANNED |
-| `UC-09.4` | `UC-09` | Quản lý danh mục và sản phẩm | Nhân viên vận hành | FR-CAT-01..12, AD-02 | `PLANNED (/admin/catalog)` | `PLANNED (/api/v1/admin/products/**)` | `product, sku, category` | PLANNED | PLANNED |
-| `UC-09.5` | `UC-09` | Quản lý bảng giá sản phẩm | Nhân viên vận hành | FR-CAT-08, AD-03 | `PLANNED (/admin/pricing)` | `PLANNED (/api/v1/admin/pricing/**)` | `sku_price` | PLANNED | PLANNED |
-| `UC-09.6` | `UC-09` | Quản lý nội dung và khuyến mãi | Nhân viên vận hành | FR-OPS-01..09, FR-CAR-05 | `PLANNED (/admin/promotions)` | `PLANNED (/api/v1/admin/cms, /promotions)` | `PLANNED` | PLANNED | PLANNED |
-| `UC-10.1` | `UC-10` | Quản lý tồn kho và điều chuyển kho | Nhân viên kho | FR-FUL-01..05 | `PLANNED (/admin/inventory)` | `PLANNED (/api/v1/admin/inventory/**)` | `warehouse, inventory_balance + ledger (PLANNED)` | PLANNED | PLANNED |
-| `UC-10.2` | `UC-10` | Đóng gói và bàn giao vận chuyển | Nhân viên kho, Đơn vị vận chuyển | FR-FUL-06..09 | `PLANNED (/admin/fulfillment)` | `PLANNED (/api/v1/admin/fulfillment/**)` | `PLANNED` | PLANNED | PLANNED |
-| `UC-10.3` | `UC-10` | Điều phối giao hàng và lắp đặt | Nhân viên kho | FR-FUL-10..12 | `PLANNED (/admin/installations)` | `PLANNED (/api/v1/admin/installations/**)` | `PLANNED` | PLANNED | PLANNED |
-| `UC-10.4` | `UC-10` | Hỗ trợ xử lý đơn hàng và ngoại lệ | Nhân viên CSKH | FR-ORD-02..08 | `PLANNED (/admin/orders)` | `PLANNED (/api/v1/admin/orders/**)` | `commerce_order, order_event` | PLANNED | PLANNED |
-| `UC-10.5` | `UC-10` | Yêu cầu hủy đơn, đổi trả và bảo hành | Khách hàng | FR-ORD-05, FR-AFT-01..06, FE-08 | `PLANNED (/orders/[number]/return)` | `PLANNED (/api/v1/orders/{number}/returns)` | `PLANNED` | PLANNED | PLANNED |
-| `UC-10.6` | `UC-10` | Thẩm định đổi trả và hoàn tiền | Nhân viên CSKH, Quản trị viên, Cổng thanh toán trực tuyến | FR-AFT-07..12, FR-PAY-08..09 | `PLANNED (/admin/returns)` | `PLANNED (/api/v1/admin/refunds/**)` | `PLANNED` | PLANNED | PLANNED |
-| `UC-10.7` | `UC-10` | Đánh giá sản phẩm | Khách hàng, Nhân viên vận hành | FR-REV-01..07 | `PLANNED (/products/[slug]#reviews)` | `PLANNED (/api/v1/reviews/**)` | `PLANNED` | PLANNED | PLANNED |
+| `UC-09.1` | `UC-09` | Quản lý tài khoản và phân quyền nội bộ | Quản trị viên | FR-IDN-07, 11, AD-01 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `app_user, role (V1 seed)` | PLANNED | PLANNED |
+| `UC-09.2` | `UC-09` | Cấu hình tham số hệ thống | Quản trị viên | AD-09..10, FR-OPS-13 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | PLANNED | PLANNED |
+| `UC-09.3` | `UC-09` | Xem báo cáo và nhật ký kiểm toán | Quản trị viên | FR-OPS-14, AD-10 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `security_audit_event + PLANNED` | PLANNED | PLANNED |
+| `UC-09.4` | `UC-09` | Quản lý danh mục và sản phẩm | Nhân viên vận hành | FR-CAT-01..12, AD-02 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `product, sku, category` | PLANNED | PLANNED |
+| `UC-09.5` | `UC-09` | Quản lý bảng giá sản phẩm | Nhân viên vận hành | FR-CAT-08, AD-03 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `sku_price` | PLANNED | PLANNED |
+| `UC-09.6` | `UC-09` | Quản lý nội dung và khuyến mãi | Nhân viên vận hành | FR-OPS-01..09, FR-CAR-05 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | PLANNED | PLANNED |
+| `UC-10.1` | `UC-10` | Quản lý tồn kho và điều chuyển kho | Nhân viên kho | FR-FUL-01..05 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `warehouse, inventory_balance + ledger (PLANNED)` | PLANNED | PLANNED |
+| `UC-10.2` | `UC-10` | Đóng gói và bàn giao vận chuyển | Nhân viên kho, Đơn vị vận chuyển | FR-FUL-06..09 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | PLANNED | PLANNED |
+| `UC-10.3` | `UC-10` | Điều phối giao hàng và lắp đặt | Nhân viên kho | FR-FUL-10..12 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | PLANNED | PLANNED |
+| `UC-10.4` | `UC-10` | Hỗ trợ xử lý đơn hàng và ngoại lệ | Nhân viên CSKH | FR-ORD-02..08 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `commerce_order, order_event` | PLANNED | PLANNED |
+| `UC-10.5` | `UC-10` | Yêu cầu hủy đơn, đổi trả và bảo hành | Khách hàng | FR-ORD-05, FR-AFT-01..06, FE-08 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | PLANNED | PLANNED |
+| `UC-10.6` | `UC-10` | Thẩm định đổi trả và hoàn tiền | Nhân viên CSKH, Quản trị viên, Cổng thanh toán trực tuyến | FR-AFT-07..12, FR-PAY-08..09 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | PLANNED | PLANNED |
+| `UC-10.7` | `UC-10` | Đánh giá sản phẩm | Khách hàng, Nhân viên vận hành | FR-REV-01..07 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | PLANNED | PLANNED |

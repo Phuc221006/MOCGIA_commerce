@@ -664,6 +664,7 @@
    - Chọn kết quả Thất bại hoặc Hủy: hệ thống giải phóng giữ tồn để người mua có thể thực hiện thanh toán lại trong thời hạn.
 9. **Luồng ngoại lệ:**
    - Sự kiện bị gửi trùng lặp nhiều lần: hệ thống xử lý chống lặp, không cộng dồn tiền hay trừ kho nhiều lần.
+   - Đơn hàng đã hết hạn giữ tồn 15 phút (order_status=EXPIRED): hệ thống từ chối hoặc không xác nhận thanh toán thành công.
 10. **Quy tắc nghiệp vụ:**
    - Chế độ mô phỏng chỉ hoạt động ở hồ sơ chạy kiểm thử/demo (qa/demo).
    - Cập nhật kết quả thanh toán đảm bảo tính nhất quán khi nhận trùng sự kiện.
@@ -1084,7 +1085,7 @@
 
 | Mã UC | Tham chiếu SRS | Giao diện (UI) | API Endpoint | Bảng CSDL | Mã nguồn chính | Sequence / Activity | Kiểm thử |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `UC-01.1` | FE-01 | `/` | `GET /api/v1/products?limit=8` | `product, sku, sku_price` | `frontend/src/app/page.tsx; Collection.tsx` | — / — | MG-CATALOG-30_FINAL.md (8/8 links PASS) |
+| `UC-01.1` | FE-01 | `/` | `GET /api/v1/products?page=1&pageSize=8` | `product, sku, sku_price` | `frontend/src/app/page.tsx; Collection.tsx` | — / — | Chưa có test tự động trực tiếp (xác minh UI tại MG-CATALOG-30_FINAL.md) |
 | `UC-01.2` | FR-SRH-01, FE-01 | `/catalog?q=...` | `GET /api/v1/products?q=...` | `product, sku` | `Header.tsx; CatalogController.java` | SEQ-05-view-catalog / ACT-02 | CatalogIntegrationTest |
 | `UC-02.1` | FR-IDN-01 | `/register` | `POST /api/v1/auth/register` | `app_user, role, user_role, email_verification_token` | `AuthController.java; AuthService.java` | SEQ-01-register / ACT-01 | AuthFlowIntegrationTest |
 | `UC-02.2` | FR-IDN-02 | `/verify-email` | `POST /api/v1/auth/verify-email` | `app_user, email_verification_token` | `AuthController.java; AuthService.java` | SEQ-02-verify-email / ACT-01 | AuthFlowIntegrationTest |
@@ -1100,7 +1101,7 @@
 | `UC-04.1` | FR-CAT-02, FE-02 | `/catalog` | `GET /api/v1/products` | `product, sku, category, sku_price` | `CatalogController.java; CatalogService.java` | SEQ-05-view-catalog / ACT-02 | CatalogIntegrationTest (12/12 PASS) |
 | `UC-04.2` | FR-SRH-01..03 | `/catalog` | `GET /api/v1/products?q=...` | `product, sku` | `CatalogController.java; CatalogQuery.java` | SEQ-05-view-catalog / ACT-02 | CatalogIntegrationTest |
 | `UC-04.3` | FR-SRH-04..07 | `/catalog` | `GET /api/v1/products?category=...&room=...&sort=...` | `product, sku, category, inventory_balance` | `CatalogController.java; Filters.tsx` | SEQ-05-view-catalog / ACT-02 | CatalogIntegrationTest |
-| `UC-04.4` | FR-PDP-01..03, 05..07 | `/products/[slug]` | `GET /api/v1/products/{slug}` | `product, sku, product_media, sku_price, inventory_balance` | `CatalogController.java; frontend/src/app/products/[slug]/page.tsx` | SEQ-06-view-pdp / ACT-02 | MG-CATALOG-30_FINAL.md |
+| `UC-04.4` | FR-PDP-01..03, 05..07 | `/products/[slug]` | `GET /api/v1/products/{slug}` | `product, sku, product_media, sku_price, inventory_balance` | `CatalogController.java; frontend/src/app/products/[slug]/page.tsx` | SEQ-06-view-pdp / ACT-02 | CatalogIntegrationTest |
 | `UC-04.5` | FR-PDP-02..03 | `/products/[slug]` | `GET /api/v1/products/{slug}?sku=...` | `sku, sku_option_value, inventory_balance, sku_price` | `VariantSelector.tsx; CatalogService.java` | SEQ-06-view-pdp / ACT-02 | CatalogIntegrationTest |
 | `UC-05.1` | FR-CAR-01, FE-04 | `/cart` | `GET /api/v1/cart` | `cart, cart_item, sku, sku_price, inventory_balance` | `CartController.java; CartService.java; CartPage.tsx` | SEQ-07-add-to-cart / ACT-03 | CartIntegrationTest (12/12 PASS) |
 | `UC-05.2` | FR-CAR-02, BR-CAR-01 | `/products/[slug]` | `POST /api/v1/cart/items` | `cart, cart_item, inventory_balance` | `CartController.java; CartService.java` | SEQ-07-add-to-cart / ACT-03 | CartIntegrationTest |
@@ -1115,16 +1116,16 @@
 | `UC-08.1` | FR-ORD-01, FE-07 | `/orders/lookup` | `GET /api/v1/orders/{orderNumber}` | `commerce_order` | `OrderController.java; GuestLookup.tsx` | SEQ-14-order-lookup-history / ACT-08 | CheckoutIntegrationTest |
 | `UC-08.2` | FR-ORD-01, FE-07 | `/orders; /account/orders` | `GET /api/v1/orders` | `commerce_order` | `OrderController.java; OrderHistory.tsx` | SEQ-14-order-lookup-history / ACT-08 | CheckoutIntegrationTest |
 | `UC-08.3` | FR-ORD-01, FE-07 | `/orders/[orderNumber]` | `GET /api/v1/orders/{orderNumber}` | `commerce_order, order_item, order_event, payment_attempt` | `OrderController.java; OrderDetail.tsx` | SEQ-14-order-lookup-history / ACT-08 | CheckoutIntegrationTest |
-| `UC-09.1` | FR-IDN-07, 11, AD-01 | `PLANNED (/admin/users)` | `PLANNED (/api/v1/admin/users/**)` | `app_user, role (V1 seed)` | `PLANNED` | — / — | PLANNED |
-| `UC-09.2` | AD-09..10, FR-OPS-13 | `PLANNED (/admin/settings)` | `PLANNED (/api/v1/admin/settings)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
-| `UC-09.3` | FR-OPS-14, AD-10 | `PLANNED (/admin/reports)` | `PLANNED (/api/v1/admin/reports, /audit-logs)` | `security_audit_event + PLANNED` | `PLANNED` | — / — | PLANNED |
-| `UC-09.4` | FR-CAT-01..12, AD-02 | `PLANNED (/admin/catalog)` | `PLANNED (/api/v1/admin/products/**)` | `product, sku, category` | `PLANNED` | — / — | PLANNED |
-| `UC-09.5` | FR-CAT-08, AD-03 | `PLANNED (/admin/pricing)` | `PLANNED (/api/v1/admin/pricing/**)` | `sku_price` | `PLANNED` | — / — | PLANNED |
-| `UC-09.6` | FR-OPS-01..09, FR-CAR-05 | `PLANNED (/admin/promotions)` | `PLANNED (/api/v1/admin/cms, /promotions)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
-| `UC-10.1` | FR-FUL-01..05 | `PLANNED (/admin/inventory)` | `PLANNED (/api/v1/admin/inventory/**)` | `warehouse, inventory_balance + ledger (PLANNED)` | `PLANNED` | — / — | PLANNED |
-| `UC-10.2` | FR-FUL-06..09 | `PLANNED (/admin/fulfillment)` | `PLANNED (/api/v1/admin/fulfillment/**)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
-| `UC-10.3` | FR-FUL-10..12 | `PLANNED (/admin/installations)` | `PLANNED (/api/v1/admin/installations/**)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
-| `UC-10.4` | FR-ORD-02..08 | `PLANNED (/admin/orders)` | `PLANNED (/api/v1/admin/orders/**)` | `commerce_order, order_event` | `PLANNED` | — / — | PLANNED |
-| `UC-10.5` | FR-ORD-05, FR-AFT-01..06, FE-08 | `PLANNED (/orders/[number]/return)` | `PLANNED (/api/v1/orders/{number}/returns)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
-| `UC-10.6` | FR-AFT-07..12, FR-PAY-08..09 | `PLANNED (/admin/returns)` | `PLANNED (/api/v1/admin/refunds/**)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
-| `UC-10.7` | FR-REV-01..07 | `PLANNED (/products/[slug]#reviews)` | `PLANNED (/api/v1/reviews/**)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
+| `UC-09.1` | FR-IDN-07, 11, AD-01 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `app_user, role (V1 seed)` | `PLANNED` | — / — | PLANNED |
+| `UC-09.2` | AD-09..10, FR-OPS-13 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
+| `UC-09.3` | FR-OPS-14, AD-10 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `security_audit_event + PLANNED` | `PLANNED` | — / — | PLANNED |
+| `UC-09.4` | FR-CAT-01..12, AD-02 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `product, sku, category` | `PLANNED` | — / — | PLANNED |
+| `UC-09.5` | FR-CAT-08, AD-03 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `sku_price` | `PLANNED` | — / — | PLANNED |
+| `UC-09.6` | FR-OPS-01..09, FR-CAR-05 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
+| `UC-10.1` | FR-FUL-01..05 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `warehouse, inventory_balance + ledger (PLANNED)` | `PLANNED` | — / — | PLANNED |
+| `UC-10.2` | FR-FUL-06..09 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
+| `UC-10.3` | FR-FUL-10..12 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
+| `UC-10.4` | FR-ORD-02..08 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `commerce_order, order_event` | `PLANNED` | — / — | PLANNED |
+| `UC-10.5` | FR-ORD-05, FR-AFT-01..06, FE-08 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
+| `UC-10.6` | FR-AFT-07..12, FR-PAY-08..09 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
+| `UC-10.7` | FR-REV-01..07 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | `PLANNED` | — / — | PLANNED |

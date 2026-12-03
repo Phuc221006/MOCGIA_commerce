@@ -34,7 +34,7 @@
 
 ## 2. Quy ước quan hệ UML 2.5.1 áp dụng
 
-- **Generalization (Kế thừa):** `Khách vãng lai` và `Khách hàng` kế thừa từ Actor tổng quát `Người mua hàng` (mũi tên đường liền, đầu tam giác rỗng hướng về `Người mua hàng`). Chỉ các nghiệp vụ dùng chung cho cả hai trạng thái xác thực mới nối với `Người mua hàng`.
+- **Generalization (Kế thừa) & Quy tắc truy vết Actor:** `Khách vãng lai` và `Khách hàng` kế thừa từ Actor tổng quát `Người mua hàng` (mũi tên đường liền, đầu tam giác rỗng hướng về `Người mua hàng`). Chỉ các nghiệp vụ dùng chung cho cả hai trạng thái xác thực mới nối với `Người mua hàng`. Trên các sơ đồ chi tiết, đường Association có thể nối trực tiếp với Actor chuyên biệt (`Khách vãng lai`, `Khách hàng`) hoặc Actor tổng quát (`Người mua hàng`) theo quan hệ kế thừa; toàn bộ sơ đồ hiện hành (`UC-00A`, `UC-01`..`UC-08`) chỉ sử dụng 3 Actor này. Các Actor nội bộ và hệ thống ngoài dự kiến chỉ xuất hiện ở sơ đồ dự kiến (`UC-00B`, `UC-09`, `UC-10`).
 - **Association (Kết hợp):** Đường liền không mũi tên nối trực tiếp giữa Actor và Use Case.
 - **Không ép `«include»` / `«extend»`:** Các hành vi có điều kiện như *hợp nhất giỏ hàng khi đăng nhập* hoặc *chọn địa chỉ từ sổ địa chỉ khi đặt hàng* được đặc tả trong **Luồng thay thế** của `UC-02.3` và `UC-06.1`/`UC-06.2` để sơ đồ súc tích, không nhầm lẫn với luồng màn hình.
 
