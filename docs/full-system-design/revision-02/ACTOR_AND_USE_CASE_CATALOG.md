@@ -102,10 +102,11 @@
 
 | Phân hệ Use Case (`revision-02`) | Sơ đồ Sequence tương ứng | Sơ đồ Activity tương ứng |
 | --- | --- | --- |
-| `UC-01` (Trang chủ & điều hướng) | — | `ACT-02` (tìm kiếm nhanh) |
-| `UC-02` (Đăng ký & xác thực) | `SEQ-01-register`, `SEQ-02-verify-email`, `SEQ-03-login`, `SEQ-04-forgot-reset-password`, `SEQ-08-merge-cart` | `ACT-01` |
-| `UC-04` (Danh mục, tìm kiếm & chi tiết) | `SEQ-05-view-catalog`, `SEQ-06-view-pdp` | `ACT-02` |
-| `UC-05` (Quản lý giỏ hàng) | `SEQ-07-add-to-cart` | `ACT-03` |
-| `UC-06` (Đặt hàng) | `SEQ-09-checkout-quote`, `SEQ-10-create-order` | `ACT-04`, `ACT-09` |
-| `UC-07` (Thanh toán) | `SEQ-11-cod-payment`, `SEQ-12-payment-simulator`, `SEQ-13-payment-retry` | `ACT-05`, `ACT-06`, `ACT-07` |
-| `UC-08` (Lịch sử & tra cứu đơn hàng) | `SEQ-14-order-lookup-history` | `ACT-08` |
+| `UC-01` (Trang chủ & điều hướng) | — *(Chưa có sơ đồ riêng)* | — *(Chưa có sơ đồ riêng)* |
+| `UC-02` (Đăng ký & xác thực `UC-02.1..UC-02.5`; riêng `UC-02.6` Đăng xuất chưa có sơ đồ riêng) | `SEQ-01-register`, `SEQ-02-verify-email`, `SEQ-03-login`, `SEQ-04-forgot-reset-password` *(tham chiếu chéo `SEQ-08-merge-cart` thuộc nhóm Cart)* | `ACT-01-register-login` |
+| `UC-03` (Quản lý tài khoản) | — *(Chưa có sơ đồ riêng)* | — *(Chưa có sơ đồ riêng)* |
+| `UC-04` (Danh mục, tìm kiếm & chi tiết) | `SEQ-05-view-catalog`, `SEQ-06-view-pdp` | `ACT-02-search-select-product` |
+| `UC-05` (Quản lý giỏ hàng) | `SEQ-07-add-to-cart`, `SEQ-08-merge-cart` | `ACT-03-manage-cart` |
+| `UC-06` (Đặt hàng) | `SEQ-09-checkout-quote`, `SEQ-10-create-order` | `ACT-04-checkout`, `ACT-09-reservation-expiry` *(job nội bộ hết hạn giữ tồn)* |
+| `UC-07` (Thanh toán) | `SEQ-11-cod-payment`, `SEQ-12-payment-simulator`, `SEQ-13-payment-retry` | `ACT-05-cod-payment`, `ACT-06-simulated-payment`, `ACT-07-failed-payment-retry` |
+| `UC-08` (Lịch sử & tra cứu đơn hàng) | `SEQ-14-order-lookup-history` | `ACT-08-order-lookup-history` |

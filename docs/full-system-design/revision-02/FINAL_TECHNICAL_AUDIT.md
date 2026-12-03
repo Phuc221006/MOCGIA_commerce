@@ -101,3 +101,26 @@
 5. Mỗi claim IMPLEMENTED có source/test evidence; planned không có endpoint/source giả định.
 
 **Status:** `FAIL — handoff requested to Antigravity`.
+
+## 6. Final re-review of MG-DOCS-005
+
+**Reviewed commit:** `6e50daf588ac6780125d8278a3d7d69b1ea973f7` (`docs/full-system-analysis`), diff baseline `ee1af0dc12965829fe42ce0bc24fbbfc9e554ff0`.
+
+### Re-review result
+
+- `MG-DOCS-004-01`: **RESOLVED** — COD uses `POST /api/v1/orders`, with `CONFIRMED/UNPAID`, consumed inventory and no online payment attempt.
+- `MG-DOCS-004-02`: **RESOLVED** — COD, simulator, retry, reservation expiry and `qa/demo` profile are distinguished.
+- `MG-DOCS-004-03`: **NOT RESOLVED** — `SEQ-08-merge-cart` remains under Authentication and Cart is still only `SEQ-07-add-to-cart`; UC-02.6 points logout to the login sequence; UC-01 points to `ACT-02` although that activity is search/select product. Handoff message 30 sent to Antigravity.
+- `MG-DOCS-004-04`: **RESOLVED** — shared Markdown, Word, PDF and Excel checks contain `sku`, `sku_price`, `commerce_order`; old names are absent.
+- `MG-DOCS-004-05`: **RESOLVED** — `page=1&pageSize=8` is used; `limit=8` is absent.
+- `MG-DOCS-004-06`: **RESOLVED** — Payment Simulator is explicitly historical/removed and is absent from current actor diagrams.
+- `MG-DOCS-004-07`: **RESOLVED** — implemented/planned labels and test evidence are separated; UC-01.1 explicitly says no direct automated test.
+- `MG-DOCS-004-08`: **RESOLVED** — actor generalization/tracing rule is documented and current/planned actor sets are consistent.
+
+### Cross-format verification
+
+- Markdown and Excel contain 44 rows with matching shared UC/API/database/status/test fields.
+- DOCX and technical-report PDF extracts contain the corrected database names, COD endpoint/status terms and `pageSize=8`; the Use Case PDF has no obsolete actor/table/API tokens in diagram text.
+- Draw.io/SVG current diagrams contain no Payment Simulator or Scheduler actor. The planned overview remains aligned with the planned actor catalog.
+
+**Updated status:** `FAIL — 7/8 finding groups resolved; MG-DOCS-004-03 remains open. No FINAL PASS or push performed.`

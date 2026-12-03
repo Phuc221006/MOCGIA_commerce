@@ -1086,13 +1086,13 @@
 | Mã UC | Tham chiếu SRS | Giao diện (UI) | API Endpoint | Bảng CSDL | Mã nguồn chính | Sequence / Activity | Kiểm thử |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `UC-01.1` | FE-01 | `/` | `GET /api/v1/products?page=1&pageSize=8` | `product, sku, sku_price` | `frontend/src/app/page.tsx; Collection.tsx` | — / — | Chưa có test tự động trực tiếp (xác minh UI tại MG-CATALOG-30_FINAL.md) |
-| `UC-01.2` | FR-SRH-01, FE-01 | `/catalog?q=...` | `GET /api/v1/products?q=...` | `product, sku` | `Header.tsx; CatalogController.java` | SEQ-05-view-catalog / ACT-02 | CatalogIntegrationTest |
+| `UC-01.2` | FR-SRH-01, FE-01 | `/catalog?q=...` | `GET /api/v1/products?q=...` | `product, sku` | `Header.tsx; CatalogController.java` | — (Chưa có sơ đồ riêng) / — (Chưa có sơ đồ riêng) | CatalogIntegrationTest |
 | `UC-02.1` | FR-IDN-01 | `/register` | `POST /api/v1/auth/register` | `app_user, role, user_role, email_verification_token` | `AuthController.java; AuthService.java` | SEQ-01-register / ACT-01 | AuthFlowIntegrationTest |
 | `UC-02.2` | FR-IDN-02 | `/verify-email` | `POST /api/v1/auth/verify-email` | `app_user, email_verification_token` | `AuthController.java; AuthService.java` | SEQ-02-verify-email / ACT-01 | AuthFlowIntegrationTest |
-| `UC-02.3` | FR-IDN-03, FR-CAR-09 | `/login` | `POST /api/v1/auth/login; POST /api/v1/cart/merge` | `app_user, refresh_token, cart, cart_item, security_audit_event` | `AuthController.java; CartService.java` | SEQ-03-login; SEQ-08-merge-cart / ACT-01 | AuthFlowIntegrationTest; CartIntegrationTest |
+| `UC-02.3` | FR-IDN-03, FR-CAR-09 | `/login` | `POST /api/v1/auth/login; POST /api/v1/cart/merge` | `app_user, refresh_token, cart, cart_item, security_audit_event` | `AuthController.java; CartService.java` | SEQ-03-login (tham chiếu chéo: SEQ-08-merge-cart thuộc nhóm Cart) / ACT-01-register-login | AuthFlowIntegrationTest; CartIntegrationTest |
 | `UC-02.4` | FR-IDN-04 | `/forgot-password` | `POST /api/v1/auth/forgot-password` | `password_reset_token, security_audit_event` | `AuthController.java; AuthService.java` | SEQ-04-forgot-reset-password / ACT-01 | AuthFlowIntegrationTest |
 | `UC-02.5` | FR-IDN-04 | `/reset-password` | `POST /api/v1/auth/reset-password` | `app_user, password_reset_token, refresh_token` | `AuthController.java; AuthService.java` | SEQ-04-forgot-reset-password / ACT-01 | AuthFlowIntegrationTest |
-| `UC-02.6` | FR-IDN-03 | `Header / /account` | `POST /api/v1/auth/logout` | `refresh_token, security_audit_event` | `AuthController.java; AuthService.java` | SEQ-03-login / ACT-01 | AuthFlowIntegrationTest |
+| `UC-02.6` | FR-IDN-03 | `Header / /account` | `POST /api/v1/auth/logout` | `refresh_token, security_audit_event` | `AuthController.java; AuthService.java` | — (Chưa có sơ đồ riêng) / — (Chưa có sơ đồ riêng) | AuthFlowIntegrationTest |
 | `UC-03.1` | FR-IDN-05, FE-09 | `/account/profile` | `GET /api/v1/account/profile; PATCH /api/v1/account/profile` | `app_user` | `AccountController.java` | — / — | AuthFlowIntegrationTest |
 | `UC-03.2` | FR-IDN-05, FE-09 | `/account/addresses` | `GET /api/v1/account/addresses` | `address` | `AccountController.java` | — / — | AuthFlowIntegrationTest |
 | `UC-03.3` | FR-IDN-05 | `/account/addresses` | `POST /api/v1/account/addresses` | `address` | `AccountController.java` | — / — | AuthFlowIntegrationTest |
