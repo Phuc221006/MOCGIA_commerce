@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="440" viewBox="0 0 840 440">
+<defs>
+  <marker id="genArrow" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="12" markerHeight="12" orient="auto">
+    <path d="M 1 1 L 13 7 L 1 13 Z" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="840" height="440" fill="#ffffff"/>
+<text x="420.0" y="26" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" fill="#000000">UC-07: Sơ đồ Use Case Thanh toán</text>
+<rect x="250" y="48" width="550" height="360" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<text x="525.0" y="72" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">Hệ thống Mộc Gia Commerce — Thanh toán</text>
+<line x1="55.5" y1="283.0" x2="96.8" y2="199.0" stroke="#000000" stroke-width="1.3" marker-end="url(#genArrow)"/>
+<line x1="154.5" y1="283.0" x2="113.2" y2="199.0" stroke="#000000" stroke-width="1.3" marker-end="url(#genArrow)"/>
+<line x1="139.0" y1="149.0" x2="340.2" y2="131.3" stroke="#000000" stroke-width="1.2"/>
+<line x1="139.0" y1="153.8" x2="342.9" y2="220.1" stroke="#000000" stroke-width="1.2"/>
+<line x1="139.0" y1="158.5" x2="353.5" y2="309.5" stroke="#000000" stroke-width="1.2"/>
+<circle cx="105" cy="130" r="9" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="105" y1="139" x2="105" y2="160" stroke="#000000" stroke-width="1.4"/>
+<line x1="91" y1="147" x2="119" y2="147" stroke="#000000" stroke-width="1.4"/>
+<line x1="105" y1="160" x2="93" y2="177" stroke="#000000" stroke-width="1.4"/>
+<line x1="105" y1="160" x2="117" y2="177" stroke="#000000" stroke-width="1.4"/>
+<text x="105" y="193" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">Người mua hàng</text>
+<circle cx="50" cy="295" r="9" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="50" y1="304" x2="50" y2="325" stroke="#000000" stroke-width="1.4"/>
+<line x1="36" y1="312" x2="64" y2="312" stroke="#000000" stroke-width="1.4"/>
+<line x1="50" y1="325" x2="38" y2="342" stroke="#000000" stroke-width="1.4"/>
+<line x1="50" y1="325" x2="62" y2="342" stroke="#000000" stroke-width="1.4"/>
+<text x="50" y="358" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">Khách vãng lai</text>
+<circle cx="160" cy="295" r="9" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="160" y1="304" x2="160" y2="325" stroke="#000000" stroke-width="1.4"/>
+<line x1="146" y1="312" x2="174" y2="312" stroke="#000000" stroke-width="1.4"/>
+<line x1="160" y1="325" x2="148" y2="342" stroke="#000000" stroke-width="1.4"/>
+<line x1="160" y1="325" x2="172" y2="342" stroke="#000000" stroke-width="1.4"/>
+<text x="160" y="358" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">Khách hàng</text>
+<ellipse cx="525" cy="130" rx="185" ry="28" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="525" y="126.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">UC-07.1: Thanh toán khi nhận</text>
+<text x="525" y="141.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">hàng</text>
+<ellipse cx="525" cy="225" rx="185" ry="28" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="525" y="221.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">UC-07.2: Thanh toán trực</text>
+<text x="525" y="236.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">tuyến mô phỏng</text>
+<ellipse cx="525" cy="320" rx="185" ry="28" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="525" y="316.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">UC-07.3: Thanh toán lại đơn</text>
+<text x="525" y="331.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">hàng</text>
+</svg>

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="650" viewBox="0 0 1060 650">
+<defs>
+  <marker id="genArrow" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="12" markerHeight="12" orient="auto">
+    <path d="M 1 1 L 13 7 L 1 13 Z" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1060" height="650" fill="#ffffff"/>
+<text x="530.0" y="26" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" fill="#000000">UC-10: Sơ đồ Use Case Vận hành và Hậu mãi Dự kiến (SRS v1.0)</text>
+<rect x="230" y="48" width="585" height="575" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<text x="522.5" y="72" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">Phân hệ Vận hành, Kho vận &amp; Hậu mãi (Dự kiến SRS v1.0)</text>
+<line x1="129.0" y1="162.2" x2="323.6" y2="113.3" stroke="#000000" stroke-width="1.2"/>
+<line x1="129.0" y1="166.0" x2="322.2" y2="183.8" stroke="#000000" stroke-width="1.2"/>
+<line x1="129.0" y1="169.8" x2="326.8" y2="254.4" stroke="#000000" stroke-width="1.2"/>
+<line x1="721.9" y1="185.6" x2="911.0" y2="194.5" stroke="#000000" stroke-width="1.2"/>
+<line x1="129.0" y1="344.5" x2="322.1" y2="335.6" stroke="#000000" stroke-width="1.2"/>
+<line x1="129.0" y1="352.5" x2="333.3" y2="486.4" stroke="#000000" stroke-width="1.2"/>
+<line x1="129.0" y1="476.8" x2="324.3" y2="418.9" stroke="#000000" stroke-width="1.2"/>
+<line x1="129.0" y1="484.5" x2="326.3" y2="564.6" stroke="#000000" stroke-width="1.2"/>
+<line x1="129.0" y1="580.5" x2="326.3" y2="500.4" stroke="#000000" stroke-width="1.2"/>
+<line x1="719.7" y1="491.1" x2="911.0" y2="433.2" stroke="#000000" stroke-width="1.2"/>
+<line x1="721.9" y1="569.1" x2="911.0" y2="555.8" stroke="#000000" stroke-width="1.2"/>
+<circle cx="95" cy="145" r="9" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="154" x2="95" y2="175" stroke="#000000" stroke-width="1.4"/>
+<line x1="81" y1="162" x2="109" y2="162" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="175" x2="83" y2="192" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="175" x2="107" y2="192" stroke="#000000" stroke-width="1.4"/>
+<text x="95" y="208" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">Nhân viên kho</text>
+<circle cx="95" cy="325" r="9" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="334" x2="95" y2="355" stroke="#000000" stroke-width="1.4"/>
+<line x1="81" y1="342" x2="109" y2="342" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="355" x2="83" y2="372" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="355" x2="107" y2="372" stroke="#000000" stroke-width="1.4"/>
+<text x="95" y="388" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">Nhân viên CSKH</text>
+<circle cx="95" cy="460" r="9" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="469" x2="95" y2="490" stroke="#000000" stroke-width="1.4"/>
+<line x1="81" y1="477" x2="109" y2="477" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="490" x2="83" y2="507" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="490" x2="107" y2="507" stroke="#000000" stroke-width="1.4"/>
+<text x="95" y="523" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">Khách hàng</text>
+<circle cx="95" cy="565" r="9" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="574" x2="95" y2="595" stroke="#000000" stroke-width="1.4"/>
+<line x1="81" y1="582" x2="109" y2="582" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="595" x2="83" y2="612" stroke="#000000" stroke-width="1.4"/>
+<line x1="95" y1="595" x2="107" y2="612" stroke="#000000" stroke-width="1.4"/>
+<text x="95" y="628" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">Quản trị viên</text>
+<circle cx="945" cy="535" r="9" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="945" y1="544" x2="945" y2="565" stroke="#000000" stroke-width="1.4"/>
+<line x1="931" y1="552" x2="959" y2="552" stroke="#000000" stroke-width="1.4"/>
+<line x1="945" y1="565" x2="933" y2="582" stroke="#000000" stroke-width="1.4"/>
+<line x1="945" y1="565" x2="957" y2="582" stroke="#000000" stroke-width="1.4"/>
+<text x="945" y="598" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">Nhân viên vận hành</text>
+<circle cx="945" cy="175" r="9" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="945" y1="184" x2="945" y2="205" stroke="#000000" stroke-width="1.4"/>
+<line x1="931" y1="192" x2="959" y2="192" stroke="#000000" stroke-width="1.4"/>
+<line x1="945" y1="205" x2="933" y2="222" stroke="#000000" stroke-width="1.4"/>
+<line x1="945" y1="205" x2="957" y2="222" stroke="#000000" stroke-width="1.4"/>
+<text x="945" y="238" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">Đơn vị vận chuyển</text>
+<circle cx="945" cy="410" r="9" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>
+<line x1="945" y1="419" x2="945" y2="440" stroke="#000000" stroke-width="1.4"/>
+<line x1="931" y1="427" x2="959" y2="427" stroke="#000000" stroke-width="1.4"/>
+<line x1="945" y1="440" x2="933" y2="457" stroke="#000000" stroke-width="1.4"/>
+<line x1="945" y1="440" x2="957" y2="457" stroke="#000000" stroke-width="1.4"/>
+<text x="945" y="473" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">Cổng thanh toán</text>
+<text x="945" y="488" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">trực tuyến</text>
+<ellipse cx="522" cy="110" rx="200" ry="26" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="522" y="106.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">UC-10.1: Quản lý tồn kho và</text>
+<text x="522" y="121.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">điều chuyển kho</text>
+<ellipse cx="522" cy="185" rx="200" ry="26" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="522" y="181.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">UC-10.2: Đóng gói và bàn</text>
+<text x="522" y="196.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">giao vận chuyển</text>
+<ellipse cx="522" cy="260" rx="200" ry="26" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="522" y="256.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">UC-10.3: Điều phối giao hàng</text>
+<text x="522" y="271.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">và lắp đặt</text>
+<ellipse cx="522" cy="335" rx="200" ry="26" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="522" y="331.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">UC-10.4: Hỗ trợ xử lý đơn</text>
+<text x="522" y="346.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">hàng và ngoại lệ</text>
+<ellipse cx="522" cy="415" rx="200" ry="26" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="522" y="411.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">UC-10.5: Yêu cầu hủy đơn,</text>
+<text x="522" y="426.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">đổi trả và bảo hành</text>
+<ellipse cx="522" cy="495" rx="200" ry="26" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="522" y="491.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">UC-10.6: Thẩm định đổi trả</text>
+<text x="522" y="506.0" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">và hoàn tiền</text>
+<ellipse cx="522" cy="570" rx="200" ry="26" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+<text x="522" y="573.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000">UC-10.7: Đánh giá sản phẩm</text>
+</svg>
