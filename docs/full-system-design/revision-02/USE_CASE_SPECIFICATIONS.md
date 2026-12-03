@@ -265,7 +265,7 @@
 
 | STT | Hành động Actor | Phản hồi hệ thống |
 | --- | --- | --- |
-| 1 | Chọn thêm địa chỉ mới và nhập đầy đủ thông tin người nhận, điện thoại, tỉnh/thành, quận/huyện, phường/xã và số nhà. | Hệ thống kiểm tra đầy đủ các trường bắt buộc. |
+| 1 | Chọn thêm địa chỉ mới và nhập đầy đủ thông tin người nhận, điện thoại, địa chỉ chi tiết (số nhà/đường), phường/xã và tỉnh/thành phố. | Hệ thống kiểm tra đầy đủ các trường bắt buộc. |
 | 2 | Xác nhận lưu địa chỉ. | Hệ thống lưu địa chỉ mới và cập nhật danh sách hiển thị. |
 
 8. **Luồng thay thế:**
@@ -624,23 +624,24 @@
 
 1. **Mã Use Case:** `UC-07.1` *(Sơ đồ: `UC-07`, Trạng thái: `IMPLEMENTED — DEMO ONLY`)*
 2. **Tên Use Case:** Thanh toán khi nhận hàng
-3. **Mô tả:** Người mua hàng chọn phương thức thanh toán tiền mặt khi giao hàng (COD) cho đơn hàng đã tạo.
+3. **Mô tả:** Người mua hàng chọn phương thức thanh toán tiền mặt khi giao hàng (COD) ngay khi xác nhận đặt hàng.
 4. **Actor:** Người mua hàng
-5. **Tiền điều kiện:** Đơn hàng đã được tạo và chọn phương thức COD.
-6. **Hậu điều kiện:** Giao dịch COD được ghi nhận, đơn hàng chuyển sang trạng thái xác nhận chờ xử lý giao hàng.
+5. **Tiền điều kiện:** Người mua hàng đang ở bước xác nhận đặt hàng với báo giá còn hiệu lực (<= 5 phút) và chọn phương thức thanh toán COD.
+6. **Hậu điều kiện:** Đơn hàng được tạo ở trạng thái CONFIRMED và trạng thái thanh toán UNPAID; tồn kho được giữ và tiêu thụ ngay; không phát sinh phiên thanh toán trực tuyến.
 7. **Luồng sự kiện chính:**
 
 | STT | Hành động Actor | Phản hồi hệ thống |
 | --- | --- | --- |
-| 1 | Chọn thanh toán khi nhận hàng (COD) khi đặt hàng hoặc trên trang đơn hàng. | Hệ thống tạo bản ghi thanh toán COD và cập nhật trạng thái đơn hàng sang đã xác nhận. |
+| 1 | Chọn phương thức thanh toán khi nhận hàng (COD) và xác nhận đặt hàng. | Hệ thống tạo đơn hàng ở trạng thái xác nhận, ghi nhận thanh toán chưa thu tiền (UNPAID) và trừ tồn kho thực tế ngay. |
 | 2 | Xem xác nhận đơn hàng. | Hệ thống hiển thị mã đơn hàng và thông báo thanh toán khi nhận hàng. |
 
 8. **Luồng thay thế:**
    - Không có.
 9. **Luồng ngoại lệ:**
-   - Đơn hàng đã thanh toán trước đó hoặc đã bị hủy: từ chối ghi nhận COD.
+   - Báo giá hết hạn hoặc sản phẩm hết tồn kho: từ chối tạo đơn COD và yêu cầu xác nhận lại.
 10. **Quy tắc nghiệp vụ:**
-   - Đơn COD giữ trạng thái thanh toán chưa thu tiền cho đến khi giao hàng thành công.
+   - Đơn COD được xác nhận ngay khi đặt hàng nhưng giữ trạng thái thanh toán UNPAID cho đến khi thu tiền khi giao hàng.
+   - Đơn COD không tạo lượt thanh toán trực tuyến và không hỗ trợ thanh toán lại qua cổng mô phỏng.
 
 ---
 
@@ -650,19 +651,19 @@
 2. **Tên Use Case:** Thanh toán trực tuyến mô phỏng
 3. **Mô tả:** Người mua hàng thực hiện thanh toán qua giao diện mô phỏng nội bộ (dùng cho kiểm thử/demo) để xác nhận kết quả thành công, thất bại hoặc hủy.
 4. **Actor:** Người mua hàng
-5. **Tiền điều kiện:** Đơn hàng đã được tạo với phương thức thanh toán trực tuyến mô phỏng và chưa thanh toán xong.
-6. **Hậu điều kiện:** Trạng thái thanh toán và đơn hàng được cập nhật tương ứng với kết quả mô phỏng.
+5. **Tiền điều kiện:** Đơn hàng đã được tạo với phương thức SIMULATOR ở trạng thái PENDING_PAYMENT và đang có lượt thanh toán PENDING còn hạn.
+6. **Hậu điều kiện:** Nếu thành công: đơn chuyển CONFIRMED, thanh toán PAID và tiêu thụ tồn kho; nếu thất bại/hủy: giải phóng giữ tồn và giữ đơn ở trạng thái PENDING_PAYMENT.
 7. **Luồng sự kiện chính:**
 
 | STT | Hành động Actor | Phản hồi hệ thống |
 | --- | --- | --- |
-| 1 | Khởi tạo giao dịch thanh toán mô phỏng cho đơn hàng. | Hệ thống tạo phiên thanh toán và hiển thị các lựa chọn kết quả mô phỏng (Thành công, Thất bại, Hủy). |
-| 2 | Chọn kết quả thanh toán mô phỏng. | Hệ thống xác thực phiên thanh toán và cập nhật trạng thái thanh toán/đơn hàng (nếu thành công thì xác nhận đơn và trừ kho thực). |
+| 1 | Mở chi tiết đơn hàng chờ thanh toán mô phỏng và chọn kết quả mô phỏng (Thành công, Thất bại hoặc Hủy). | Hệ thống xác thực phiên thanh toán và tính hợp lệ của trạng thái đơn. |
+| 2 | Gửi xác nhận kết quả thanh toán mô phỏng. | Hệ thống ghi nhận sự kiện thanh toán, cập nhật trạng thái thanh toán/đơn hàng và xử lý tồn kho tương ứng. |
 
 8. **Luồng thay thế:**
-   - Chọn kết quả Thất bại hoặc Hủy: giữ tồn hoặc ghi nhận thất bại để người mua có thể thanh toán lại.
+   - Chọn kết quả Thất bại hoặc Hủy: hệ thống giải phóng giữ tồn để người mua có thể thực hiện thanh toán lại trong thời hạn.
 9. **Luồng ngoại lệ:**
-   - Giao dịch bị gửi trùng lặp nhiều lần: hệ thống xử lý chống lặp, không cộng dồn tiền hay trừ kho nhiều lần.
+   - Sự kiện bị gửi trùng lặp nhiều lần: hệ thống xử lý chống lặp, không cộng dồn tiền hay trừ kho nhiều lần.
 10. **Quy tắc nghiệp vụ:**
    - Chế độ mô phỏng chỉ hoạt động ở hồ sơ chạy kiểm thử/demo (qa/demo).
    - Cập nhật kết quả thanh toán đảm bảo tính nhất quán khi nhận trùng sự kiện.
@@ -673,21 +674,21 @@
 
 1. **Mã Use Case:** `UC-07.3` *(Sơ đồ: `UC-07`, Trạng thái: `IMPLEMENTED — DEMO ONLY`)*
 2. **Tên Use Case:** Thanh toán lại đơn hàng
-3. **Mô tả:** Người mua hàng thực hiện thanh toán lại cho đơn hàng chưa hoàn tất thanh toán (do lần trước thất bại hoặc hủy).
+3. **Mô tả:** Người mua hàng thực hiện thanh toán lại cho đơn hàng SIMULATOR chưa hoàn tất thanh toán (do lần trước thất bại hoặc hủy).
 4. **Actor:** Người mua hàng
-5. **Tiền điều kiện:** Đơn hàng tồn tại, còn trong thời hạn chờ thanh toán và chưa ở trạng thái đã thanh toán hoặc đã hủy.
-6. **Hậu điều kiện:** Phiên thanh toán mới được tạo và xử lý cho đơn hàng.
+5. **Tiền điều kiện:** Đơn hàng có phương thức SIMULATOR, chưa thanh toán (payment_status != PAID), chưa quá hạn (order_status != EXPIRED) và không có lượt thanh toán PENDING.
+6. **Hậu điều kiện:** Tồn kho được giữ lại đến hạn mới, lượt thanh toán PENDING mới được tạo và đơn hàng chuyển trạng thái thanh toán về PENDING.
 7. **Luồng sự kiện chính:**
 
 | STT | Hành động Actor | Phản hồi hệ thống |
 | --- | --- | --- |
-| 1 | Mở chi tiết đơn hàng đang chờ thanh toán hoặc thanh toán thất bại. | Hệ thống kiểm tra điều kiện cho phép thanh toán lại. |
-| 2 | Chọn thanh toán lại và hoàn tất giao dịch. | Hệ thống tạo lượt thanh toán mới và cập nhật trạng thái đơn hàng khi thành công. |
+| 1 | Mở chi tiết đơn hàng đang chờ thanh toán sau lần thanh toán thất bại/hủy. | Hệ thống kiểm tra điều kiện cho phép thanh toán lại và khóa chống gửi trùng. |
+| 2 | Chọn thanh toán lại. | Hệ thống giữ lại tồn kho, tạo lượt thanh toán mới và hiển thị giao diện thanh toán mô phỏng. |
 
 8. **Luồng thay thế:**
-   - Người mua đổi phương thức sang thanh toán khi nhận hàng nếu đơn hàng còn hợp lệ.
+   - Không có (đơn hàng giữ nguyên phương thức SIMULATOR).
 9. **Luồng ngoại lệ:**
-   - Đơn hàng đã quá hạn giữ tồn 15 phút và bị hủy: từ chối thanh toán lại và thông báo đặt đơn mới.
+   - Đơn hàng đã hết hạn giữ tồn 15 phút (EXPIRED) hoặc đã có lượt thanh toán đang chờ: từ chối thanh toán lại.
 10. **Quy tắc nghiệp vụ:**
    - Mỗi lần thanh toán lại sinh một lượt thanh toán mới; không ghi đè lịch sử các lượt thất bại trước.
 
@@ -1083,47 +1084,47 @@
 
 | Mã UC | Tham chiếu SRS | Giao diện (UI) | API Endpoint | Bảng CSDL | Mã nguồn chính | Sequence / Activity | Kiểm thử |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `UC-01.1` | FE-01 | `/` | `GET /api/v1/products?limit=8` | `product, product_variant, price_entry` | `frontend/src/app/page.tsx; Collection.tsx` | — / — | MG-CATALOG-30_FINAL.md (8/8 links PASS) |
-| `UC-01.2` | FR-SRH-01, FE-01 | `/catalog?q=...` | `GET /api/v1/products?q=...` | `product, product_variant` | `Header.tsx; CatalogController.java` | SEQ-03 / ACT-02 | CatalogIntegrationTest |
-| `UC-02.1` | FR-IDN-01 | `/register` | `POST /api/v1/auth/register` | `app_user, role, email_verification_token` | `AuthController.java; AuthService.java` | SEQ-01 / ACT-01 | AuthFlowIntegrationTest |
-| `UC-02.2` | FR-IDN-02 | `/verify-email` | `POST /api/v1/auth/verify-email` | `app_user, email_verification_token` | `AuthController.java; AuthService.java` | SEQ-01 / ACT-01 | AuthFlowIntegrationTest |
-| `UC-02.3` | FR-IDN-03, FR-CAR-09 | `/login` | `POST /api/v1/auth/login; POST /api/v1/cart/merge` | `app_user, refresh_token, cart, security_audit_event` | `AuthController.java; CartService.java` | SEQ-02 / ACT-01 | AuthFlowIntegrationTest; CartIntegrationTest |
-| `UC-02.4` | FR-IDN-04 | `/forgot-password` | `POST /api/v1/auth/forgot-password` | `password_reset_token, security_audit_event` | `AuthController.java; AuthService.java` | SEQ-01 / ACT-01 | AuthFlowIntegrationTest |
-| `UC-02.5` | FR-IDN-04 | `/reset-password` | `POST /api/v1/auth/reset-password` | `app_user, password_reset_token, refresh_token` | `AuthController.java; AuthService.java` | SEQ-01 / ACT-01 | AuthFlowIntegrationTest |
-| `UC-02.6` | FR-IDN-03 | `Header / /account` | `POST /api/v1/auth/logout` | `refresh_token, security_audit_event` | `AuthController.java; AuthService.java` | SEQ-02 / ACT-01 | AuthFlowIntegrationTest |
+| `UC-01.1` | FE-01 | `/` | `GET /api/v1/products?limit=8` | `product, sku, sku_price` | `frontend/src/app/page.tsx; Collection.tsx` | — / — | MG-CATALOG-30_FINAL.md (8/8 links PASS) |
+| `UC-01.2` | FR-SRH-01, FE-01 | `/catalog?q=...` | `GET /api/v1/products?q=...` | `product, sku` | `Header.tsx; CatalogController.java` | SEQ-05-view-catalog / ACT-02 | CatalogIntegrationTest |
+| `UC-02.1` | FR-IDN-01 | `/register` | `POST /api/v1/auth/register` | `app_user, role, user_role, email_verification_token` | `AuthController.java; AuthService.java` | SEQ-01-register / ACT-01 | AuthFlowIntegrationTest |
+| `UC-02.2` | FR-IDN-02 | `/verify-email` | `POST /api/v1/auth/verify-email` | `app_user, email_verification_token` | `AuthController.java; AuthService.java` | SEQ-02-verify-email / ACT-01 | AuthFlowIntegrationTest |
+| `UC-02.3` | FR-IDN-03, FR-CAR-09 | `/login` | `POST /api/v1/auth/login; POST /api/v1/cart/merge` | `app_user, refresh_token, cart, cart_item, security_audit_event` | `AuthController.java; CartService.java` | SEQ-03-login; SEQ-08-merge-cart / ACT-01 | AuthFlowIntegrationTest; CartIntegrationTest |
+| `UC-02.4` | FR-IDN-04 | `/forgot-password` | `POST /api/v1/auth/forgot-password` | `password_reset_token, security_audit_event` | `AuthController.java; AuthService.java` | SEQ-04-forgot-reset-password / ACT-01 | AuthFlowIntegrationTest |
+| `UC-02.5` | FR-IDN-04 | `/reset-password` | `POST /api/v1/auth/reset-password` | `app_user, password_reset_token, refresh_token` | `AuthController.java; AuthService.java` | SEQ-04-forgot-reset-password / ACT-01 | AuthFlowIntegrationTest |
+| `UC-02.6` | FR-IDN-03 | `Header / /account` | `POST /api/v1/auth/logout` | `refresh_token, security_audit_event` | `AuthController.java; AuthService.java` | SEQ-03-login / ACT-01 | AuthFlowIntegrationTest |
 | `UC-03.1` | FR-IDN-05, FE-09 | `/account/profile` | `GET /api/v1/account/profile; PATCH /api/v1/account/profile` | `app_user` | `AccountController.java` | — / — | AuthFlowIntegrationTest |
 | `UC-03.2` | FR-IDN-05, FE-09 | `/account/addresses` | `GET /api/v1/account/addresses` | `address` | `AccountController.java` | — / — | AuthFlowIntegrationTest |
 | `UC-03.3` | FR-IDN-05 | `/account/addresses` | `POST /api/v1/account/addresses` | `address` | `AccountController.java` | — / — | AuthFlowIntegrationTest |
 | `UC-03.4` | FR-IDN-05 | `/account/addresses` | `PATCH /api/v1/account/addresses/{id}` | `address` | `AccountController.java` | — / — | AuthFlowIntegrationTest |
 | `UC-03.5` | FR-IDN-05 | `/account/addresses` | `DELETE /api/v1/account/addresses/{id}` | `address` | `AccountController.java` | — / — | AuthFlowIntegrationTest |
-| `UC-04.1` | FR-CAT-02, FE-02 | `/catalog` | `GET /api/v1/products` | `product, product_variant, category, price_entry` | `CatalogController.java; CatalogService.java` | SEQ-03 / ACT-02 | CatalogIntegrationTest (12/12 PASS) |
-| `UC-04.2` | FR-SRH-01..03 | `/catalog` | `GET /api/v1/products?q=...` | `product, product_variant` | `CatalogController.java; CatalogQuery.java` | SEQ-03 / ACT-02 | CatalogIntegrationTest |
-| `UC-04.3` | FR-SRH-04..07 | `/catalog` | `GET /api/v1/products?category=...&room=...&sort=...` | `product, product_variant, category, inventory_balance` | `CatalogController.java; Filters.tsx` | SEQ-03 / ACT-02 | CatalogIntegrationTest |
-| `UC-04.4` | FR-PDP-01..03, 05..07 | `/products/[slug]` | `GET /api/v1/products/{slug}` | `product, product_variant, product_media, price_entry, inventory_balance` | `CatalogController.java; frontend/src/app/products/[slug]/page.tsx` | SEQ-04 / ACT-02 | MG-CATALOG-30_FINAL.md |
-| `UC-04.5` | FR-PDP-02..03 | `/products/[slug]` | `GET /api/v1/products/{slug}?sku=...` | `product_variant, inventory_balance, price_entry` | `VariantSelector.tsx; CatalogService.java` | SEQ-04 / ACT-02 | CatalogIntegrationTest |
-| `UC-05.1` | FR-CAR-01, FE-04 | `/cart` | `GET /api/v1/cart` | `cart, cart_item, product_variant, price_entry` | `CartController.java; CartService.java; CartPage.tsx` | SEQ-05 / ACT-03 | CartIntegrationTest (12/12 PASS) |
-| `UC-05.2` | FR-CAR-02, BR-CAR-01 | `/products/[slug]` | `POST /api/v1/cart/items` | `cart, cart_item, inventory_balance` | `CartController.java; CartService.java` | SEQ-05 / ACT-03 | CartIntegrationTest |
-| `UC-05.3` | FR-CAR-03 | `/cart` | `PATCH /api/v1/cart/items/{id}` | `cart_item, inventory_balance` | `CartController.java; CartService.java` | SEQ-05 / ACT-03 | CartIntegrationTest |
-| `UC-05.4` | FR-CAR-04 | `/cart` | `DELETE /api/v1/cart/items/{id}` | `cart_item` | `CartController.java; CartService.java` | SEQ-05 / ACT-03 | CartIntegrationTest |
-| `UC-05.5` | FR-CAR-04 | `/cart` | `DELETE /api/v1/cart` | `cart_item` | `CartController.java; CartService.java` | SEQ-05 / ACT-03 | CartIntegrationTest |
-| `UC-06.1` | FR-CHK-01..02, FE-05 | `/checkout` | `POST /api/v1/checkout/quote` | `cart, cart_item, inventory_balance, price_entry` | `CheckoutController.java; CheckoutService.java` | SEQ-07 / ACT-04 | CheckoutIntegrationTest |
-| `UC-06.2` | FR-CHK-05, 07..10, DEC-039 | `/checkout` | `POST /api/v1/orders` | `customer_order, order_item, inventory_reservation, order_event` | `OrderController.java; CheckoutService.java; InventoryService.java` | SEQ-08 / ACT-04 | CheckoutConcurrencyTest; CheckoutIntegrationTest |
-| `UC-07.1` | FR-PAY-01, FE-06 | `/checkout; /orders/[orderNumber]` | `POST /api/v1/orders/{orderNumber}/payments` | `payment_attempt, customer_order` | `PaymentController.java; PaymentService.java` | SEQ-09 / ACT-05 | CheckoutIntegrationTest |
-| `UC-07.2` | FR-PAY-02..06, FE-06 | `/orders/[orderNumber]` | `POST /api/v1/orders/{number}/payments; POST /api/v1/demo/payments/{attemptId}/events` | `payment_attempt, payment_event, customer_order` | `PaymentController.java; DemoPaymentController.java; PaymentService.java` | SEQ-10 / ACT-06 | CheckoutIntegrationTest |
-| `UC-07.3` | FR-PAY-05 | `/orders/[orderNumber]` | `POST /api/v1/orders/{number}/payments` | `payment_attempt, customer_order` | `PaymentController.java; PaymentService.java` | SEQ-11 / ACT-07 | CheckoutIntegrationTest |
-| `UC-08.1` | FR-ORD-01, FE-07 | `/orders/lookup` | `GET /api/v1/orders/{orderNumber}` | `customer_order` | `OrderController.java; GuestLookup.tsx` | SEQ-14 / ACT-08 | CheckoutIntegrationTest |
-| `UC-08.2` | FR-ORD-01, FE-07 | `/orders; /account/orders` | `GET /api/v1/orders` | `customer_order` | `OrderController.java; OrderHistory.tsx` | SEQ-14 / ACT-08 | CheckoutIntegrationTest |
-| `UC-08.3` | FR-ORD-01, FE-07 | `/orders/[orderNumber]` | `GET /api/v1/orders/{orderNumber}` | `customer_order, order_item, order_event, payment_attempt` | `OrderController.java; OrderDetail.tsx` | SEQ-14 / ACT-08 | CheckoutIntegrationTest |
+| `UC-04.1` | FR-CAT-02, FE-02 | `/catalog` | `GET /api/v1/products` | `product, sku, category, sku_price` | `CatalogController.java; CatalogService.java` | SEQ-05-view-catalog / ACT-02 | CatalogIntegrationTest (12/12 PASS) |
+| `UC-04.2` | FR-SRH-01..03 | `/catalog` | `GET /api/v1/products?q=...` | `product, sku` | `CatalogController.java; CatalogQuery.java` | SEQ-05-view-catalog / ACT-02 | CatalogIntegrationTest |
+| `UC-04.3` | FR-SRH-04..07 | `/catalog` | `GET /api/v1/products?category=...&room=...&sort=...` | `product, sku, category, inventory_balance` | `CatalogController.java; Filters.tsx` | SEQ-05-view-catalog / ACT-02 | CatalogIntegrationTest |
+| `UC-04.4` | FR-PDP-01..03, 05..07 | `/products/[slug]` | `GET /api/v1/products/{slug}` | `product, sku, product_media, sku_price, inventory_balance` | `CatalogController.java; frontend/src/app/products/[slug]/page.tsx` | SEQ-06-view-pdp / ACT-02 | MG-CATALOG-30_FINAL.md |
+| `UC-04.5` | FR-PDP-02..03 | `/products/[slug]` | `GET /api/v1/products/{slug}?sku=...` | `sku, sku_option_value, inventory_balance, sku_price` | `VariantSelector.tsx; CatalogService.java` | SEQ-06-view-pdp / ACT-02 | CatalogIntegrationTest |
+| `UC-05.1` | FR-CAR-01, FE-04 | `/cart` | `GET /api/v1/cart` | `cart, cart_item, sku, sku_price, inventory_balance` | `CartController.java; CartService.java; CartPage.tsx` | SEQ-07-add-to-cart / ACT-03 | CartIntegrationTest (12/12 PASS) |
+| `UC-05.2` | FR-CAR-02, BR-CAR-01 | `/products/[slug]` | `POST /api/v1/cart/items` | `cart, cart_item, inventory_balance` | `CartController.java; CartService.java` | SEQ-07-add-to-cart / ACT-03 | CartIntegrationTest |
+| `UC-05.3` | FR-CAR-03 | `/cart` | `PATCH /api/v1/cart/items/{id}` | `cart_item, inventory_balance` | `CartController.java; CartService.java` | — / ACT-03 | CartIntegrationTest |
+| `UC-05.4` | FR-CAR-04 | `/cart` | `DELETE /api/v1/cart/items/{id}` | `cart_item` | `CartController.java; CartService.java` | — / ACT-03 | CartIntegrationTest |
+| `UC-05.5` | FR-CAR-04 | `/cart` | `DELETE /api/v1/cart` | `cart_item` | `CartController.java; CartService.java` | — / ACT-03 | CartIntegrationTest |
+| `UC-06.1` | FR-CHK-01..02, FE-05 | `/checkout` | `POST /api/v1/checkout/quote` | `cart, cart_item, address, inventory_balance, sku_price` | `CheckoutController.java; CheckoutService.java` | SEQ-09-checkout-quote / ACT-04 | CheckoutIntegrationTest |
+| `UC-06.2` | FR-CHK-05, 07..10, DEC-039 | `/checkout` | `POST /api/v1/orders` | `commerce_order, order_item, inventory_reservation, inventory_balance, order_event, cart_item` | `OrderController.java; CheckoutService.java; InventoryService.java` | SEQ-10-create-order / ACT-04; ACT-09 | CheckoutConcurrencyTest; CheckoutIntegrationTest |
+| `UC-07.1` | FR-PAY-01, FE-06 | `/checkout; /orders/[orderNumber]` | `POST /api/v1/orders (paymentMethod=COD)` | `commerce_order, order_item, inventory_reservation, inventory_balance, order_event` | `OrderController.java; CheckoutService.java; InventoryService.java` | SEQ-11-cod-payment / ACT-05 | CheckoutIntegrationTest |
+| `UC-07.2` | FR-PAY-02..06, FE-06 | `/orders/[orderNumber]` | `POST /api/v1/demo/payments/{attemptId}/events` | `payment_attempt, payment_event, commerce_order, inventory_reservation, inventory_balance, order_event` | `DemoPaymentController.java; PaymentService.java` | SEQ-12-payment-simulator / ACT-06 | CheckoutIntegrationTest |
+| `UC-07.3` | FR-PAY-05 | `/orders/[orderNumber]` | `POST /api/v1/orders/{number}/payments` | `payment_attempt, commerce_order, inventory_reservation, inventory_balance, order_event` | `PaymentController.java; PaymentService.java` | SEQ-13-payment-retry / ACT-07 | CheckoutIntegrationTest |
+| `UC-08.1` | FR-ORD-01, FE-07 | `/orders/lookup` | `GET /api/v1/orders/{orderNumber}` | `commerce_order` | `OrderController.java; GuestLookup.tsx` | SEQ-14-order-lookup-history / ACT-08 | CheckoutIntegrationTest |
+| `UC-08.2` | FR-ORD-01, FE-07 | `/orders; /account/orders` | `GET /api/v1/orders` | `commerce_order` | `OrderController.java; OrderHistory.tsx` | SEQ-14-order-lookup-history / ACT-08 | CheckoutIntegrationTest |
+| `UC-08.3` | FR-ORD-01, FE-07 | `/orders/[orderNumber]` | `GET /api/v1/orders/{orderNumber}` | `commerce_order, order_item, order_event, payment_attempt` | `OrderController.java; OrderDetail.tsx` | SEQ-14-order-lookup-history / ACT-08 | CheckoutIntegrationTest |
 | `UC-09.1` | FR-IDN-07, 11, AD-01 | `PLANNED (/admin/users)` | `PLANNED (/api/v1/admin/users/**)` | `app_user, role (V1 seed)` | `PLANNED` | — / — | PLANNED |
 | `UC-09.2` | AD-09..10, FR-OPS-13 | `PLANNED (/admin/settings)` | `PLANNED (/api/v1/admin/settings)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
 | `UC-09.3` | FR-OPS-14, AD-10 | `PLANNED (/admin/reports)` | `PLANNED (/api/v1/admin/reports, /audit-logs)` | `security_audit_event + PLANNED` | `PLANNED` | — / — | PLANNED |
-| `UC-09.4` | FR-CAT-01..12, AD-02 | `PLANNED (/admin/catalog)` | `PLANNED (/api/v1/admin/products/**)` | `product, product_variant, category` | `PLANNED` | — / — | PLANNED |
-| `UC-09.5` | FR-CAT-08, AD-03 | `PLANNED (/admin/pricing)` | `PLANNED (/api/v1/admin/pricing/**)` | `price_entry` | `PLANNED` | — / — | PLANNED |
+| `UC-09.4` | FR-CAT-01..12, AD-02 | `PLANNED (/admin/catalog)` | `PLANNED (/api/v1/admin/products/**)` | `product, sku, category` | `PLANNED` | — / — | PLANNED |
+| `UC-09.5` | FR-CAT-08, AD-03 | `PLANNED (/admin/pricing)` | `PLANNED (/api/v1/admin/pricing/**)` | `sku_price` | `PLANNED` | — / — | PLANNED |
 | `UC-09.6` | FR-OPS-01..09, FR-CAR-05 | `PLANNED (/admin/promotions)` | `PLANNED (/api/v1/admin/cms, /promotions)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
 | `UC-10.1` | FR-FUL-01..05 | `PLANNED (/admin/inventory)` | `PLANNED (/api/v1/admin/inventory/**)` | `warehouse, inventory_balance + ledger (PLANNED)` | `PLANNED` | — / — | PLANNED |
 | `UC-10.2` | FR-FUL-06..09 | `PLANNED (/admin/fulfillment)` | `PLANNED (/api/v1/admin/fulfillment/**)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
 | `UC-10.3` | FR-FUL-10..12 | `PLANNED (/admin/installations)` | `PLANNED (/api/v1/admin/installations/**)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
-| `UC-10.4` | FR-ORD-02..08 | `PLANNED (/admin/orders)` | `PLANNED (/api/v1/admin/orders/**)` | `customer_order, order_event` | `PLANNED` | — / — | PLANNED |
+| `UC-10.4` | FR-ORD-02..08 | `PLANNED (/admin/orders)` | `PLANNED (/api/v1/admin/orders/**)` | `commerce_order, order_event` | `PLANNED` | — / — | PLANNED |
 | `UC-10.5` | FR-ORD-05, FR-AFT-01..06, FE-08 | `PLANNED (/orders/[number]/return)` | `PLANNED (/api/v1/orders/{number}/returns)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
 | `UC-10.6` | FR-AFT-07..12, FR-PAY-08..09 | `PLANNED (/admin/returns)` | `PLANNED (/api/v1/admin/refunds/**)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
 | `UC-10.7` | FR-REV-01..07 | `PLANNED (/products/[slug]#reviews)` | `PLANNED (/api/v1/reviews/**)` | `PLANNED` | `PLANNED` | — / — | PLANNED |

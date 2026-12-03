@@ -102,9 +102,10 @@
 
 | Phân hệ Use Case (`revision-02`) | Sơ đồ Sequence tương ứng | Sơ đồ Activity tương ứng |
 | --- | --- | --- |
-| `UC-02` (Đăng ký & xác thực) | `SEQ-01`, `SEQ-02` | `ACT-01` |
-| `UC-04` (Danh mục, tìm kiếm & chi tiết) | `SEQ-03`, `SEQ-04` | `ACT-02` |
-| `UC-05` (Quản lý giỏ hàng) | `SEQ-05` | `ACT-03` |
-| `UC-06` (Đặt hàng) | `SEQ-07`, `SEQ-08` | `ACT-04` |
-| `UC-07` (Thanh toán) | `SEQ-09`, `SEQ-10`, `SEQ-11` | `ACT-05`, `ACT-06`, `ACT-07` |
-| `UC-08` (Lịch sử & tra cứu đơn hàng) | `SEQ-14` | `ACT-08` |
+| `UC-01` (Trang chủ & điều hướng) | — | `ACT-02` (tìm kiếm nhanh) |
+| `UC-02` (Đăng ký & xác thực) | `SEQ-01-register`, `SEQ-02-verify-email`, `SEQ-03-login`, `SEQ-04-forgot-reset-password`, `SEQ-08-merge-cart` | `ACT-01` |
+| `UC-04` (Danh mục, tìm kiếm & chi tiết) | `SEQ-05-view-catalog`, `SEQ-06-view-pdp` | `ACT-02` |
+| `UC-05` (Quản lý giỏ hàng) | `SEQ-07-add-to-cart` | `ACT-03` |
+| `UC-06` (Đặt hàng) | `SEQ-09-checkout-quote`, `SEQ-10-create-order` | `ACT-04`, `ACT-09` |
+| `UC-07` (Thanh toán) | `SEQ-11-cod-payment`, `SEQ-12-payment-simulator`, `SEQ-13-payment-retry` | `ACT-05`, `ACT-06`, `ACT-07` |
+| `UC-08` (Lịch sử & tra cứu đơn hàng) | `SEQ-14-order-lookup-history` | `ACT-08` |
