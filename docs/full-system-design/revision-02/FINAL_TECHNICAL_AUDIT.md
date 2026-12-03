@@ -124,3 +124,16 @@
 - Draw.io/SVG current diagrams contain no Payment Simulator or Scheduler actor. The planned overview remains aligned with the planned actor catalog.
 
 **Updated status:** `FAIL — 7/8 finding groups resolved; MG-DOCS-004-03 remains open. No FINAL PASS or push performed.`
+
+## 7. Final re-review of MG-DOCS-004-03
+
+**Reviewed commit:** `624e458f144685f2ca5860ad5946f05fd197b150` on `docs/full-system-analysis`.
+
+- `SEQ-08-merge-cart` is listed under the Cart group in `ACTOR_AND_USE_CASE_CATALOG.md`; Authentication records only a cross-reference.
+- `UC-02.6` has no sequence mapping in `USE_CASE_SPECIFICATIONS.md` and no longer points to the login sequence.
+- `UC-01` has no Activity mapping, and `UC-01.2` no longer points to `ACT-02`.
+- The published Excel traceability row for `UC-02.3` uses the same Cart cross-reference, while `UC-02.6` and `UC-01.2` use no-diagram markers.
+- The published DOCX/PDF artifacts contain no obsolete `UC-02.6 → SEQ-03-login` or `UC-01.2 → ACT-02` mapping. The exported PDF text and Excel rows were inspected directly.
+- `git diff --check` is clean and no related mapping regression was found.
+
+**Final status:** `FINAL PASS — MG-DOCS-004-03 resolved; publication set synchronized.`
