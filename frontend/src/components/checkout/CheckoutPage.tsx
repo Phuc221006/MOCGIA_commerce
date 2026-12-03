@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, type Address } from "@/lib/account-api";
 import { getCart, type Cart } from "@/lib/cart-api";
 import { createOrder, currentUserProfile, money, quoteCheckout, savedAddresses, saveGuestToken, type Quote, type Shipping } from "@/lib/checkout";
+import ProductThumb from "@/components/catalog/ProductThumb";
+import { fallbackProductImageSrc, resolveProductImageSrc } from "@/lib/product-media";
 
 const empty: Shipping = { fullName: "", phone: "", email: "", address: { line1: "", ward: "", province: "" } };
 const message = (error: unknown) => error instanceof Error ? error.message : "Không thể hoàn tất yêu cầu. Vui lòng thử lại.";
@@ -263,10 +265,22 @@ export default function CheckoutPage() {
               <>
                 <ul>
                   {quote.items.map((item) => (
-                    <li key={item.skuId}>
-                      {item.productName} {item.variant && `— ${item.variant}`} × {item.quantity}
-                      <br />
-                      <strong>{money(item.subtotal, quote.currency)}</strong>
+                    <li key={item.skuId} className="checkout-item-row">
+                      <div className="checkout-item-photo">
+                        <ProductThumb
+                          src={resolveProductImageSrc(item.imageUrl, undefined, item.productName)}
+                          fallbackSrc={fallbackProductImageSrc(undefined, item.productName)}
+                          alt={item.productName}
+                          width={800}
+                          height={1000}
+                          fallbackText="Ảnh"
+                        />
+                      </div>
+                      <div>
+                        {item.productName} {item.variant && `— ${item.variant}`} × {item.quantity}
+                        <br />
+                        <strong>{money(item.subtotal, quote.currency)}</strong>
+                      </div>
                     </li>
                   ))}
                 </ul>
