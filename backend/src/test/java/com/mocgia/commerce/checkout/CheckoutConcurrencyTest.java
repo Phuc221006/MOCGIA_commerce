@@ -44,7 +44,7 @@ class CheckoutConcurrencyTest {
         for(int i=0;i<2;i++) {
             String guest=carts.get(null,null).newGuestToken();carts.add(null,guest,SKU,(int)available);guests.add(guest);
             Quote quote=checkout.quote(null,guest,new QuoteInput("Khách Race","0901234567","race@example.test",new Address("12 Đường Demo","Phường Demo","Hồ Chí Minh"),null));
-            inputs.add(new CreateInput(quote.quoteId(),"COD",true));
+            inputs.add(new CreateInput(quote.quoteId(),"SIMULATOR",true));
         }
         ExecutorService executor=Executors.newFixedThreadPool(2);CountDownLatch ready=new CountDownLatch(2),start=new CountDownLatch(1);
         Queue<Created> created=new ConcurrentLinkedQueue<>();List<Future<Object>> futures=new ArrayList<>();
