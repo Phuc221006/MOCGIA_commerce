@@ -1,0 +1,36 @@
+package com.mocgia.commerce.admin;
+
+import com.mocgia.commerce.shared.api.ApiException;
+import java.util.Collection;
+import java.util.Set;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.stereotype.Component;
+
+@Component
+public final class AdminAuthorization {
+    public static final Set<String> STAFF_ROLES = Set.of("ADMIN", "OPERATIONS", "WAREHOUSE", "CUSTOMER_SERVICE");
+
+    public void requireStaff(Jwt jwt) {
+        if (jwt == null || !roles(jwt).stream().anyMatch(STAFF_ROLES::contains)) deny("ADMIN_ACCESS_DENIED", "Staff access is required.");
+    }
+
+    public void requirePreAuth(Jwt jwt) {
+        requireStaff(jwt);
+        if (!Boolean.TRUE.equals(jwt.getClaim("admin_pre_auth"))) deny("MFA_REQUIRED", "Complete staff MFA before accessing the admin portal.");
+    }
+
+    public void requireFull(Jwt jwt, String... allowed) {
+        requireStaff(jwt);
+        if (!Boolean.TRUE.equals(jwt.getClaim("admin_mfa"))) deny("MFA_REQUIRED", "Complete staff MFA before accessing the admin portal.");
+        if (allowed.length > 0 && roles(jwt).stream().noneMatch(Set.of(allowed)::contains)) deny("INSUFFICIENT_PERMISSION", "The staff role is not permitted for this action.");
+    }
+
+    public Set<String> roles(Jwt jwt) {
+        Object value = jwt == null ? null : jwt.getClaim("roles");
+        if (value instanceof Collection<?> values) return values.stream().map(Object::toString).collect(java.util.stream.Collectors.toUnmodifiableSet());
+        return Set.of();
+    }
+
+    private void deny(String code, String message) { throw new ApiException(HttpStatus.FORBIDDEN, code, message); }
+}
