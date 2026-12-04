@@ -26,6 +26,9 @@ public final class AdminAuthorization {
         if (allowed.length > 0 && roles(jwt).stream().noneMatch(Set.of(allowed)::contains)) deny("INSUFFICIENT_PERMISSION", "The staff role is not permitted for this action.");
     }
 
+    public void requireCatalogRead(Jwt jwt) { requireFull(jwt, "ADMIN", "OPERATIONS"); }
+    public void requireCatalogWrite(Jwt jwt) { requireFull(jwt, "ADMIN", "OPERATIONS"); }
+
     public Set<String> roles(Jwt jwt) {
         Object value = jwt == null ? null : jwt.getClaim("roles");
         if (value instanceof Collection<?> values) return values.stream().map(Object::toString).collect(java.util.stream.Collectors.toUnmodifiableSet());
