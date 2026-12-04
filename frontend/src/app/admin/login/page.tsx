@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
     setBusy(true);
     try {
       const res = await adminApi.login(email.trim(), password);
-      if (res.status === "MFA_SETUP_REQUIRED") {
+      if (res.status === "MFA_ENROLLMENT_REQUIRED") {
         push("Tài khoản cần thiết lập xác thực hai bước (MFA).", "info");
         router.push("/admin/mfa/setup");
         return;
@@ -46,10 +46,6 @@ export default function AdminLoginPage() {
         return;
       }
       if (res.status === "AUTHENTICATED") {
-        if (!res.user.mfaVerified) {
-          router.push("/admin/mfa/verify");
-          return;
-        }
         push("Đăng nhập quản trị thành công.", "success");
         router.push("/admin");
       }

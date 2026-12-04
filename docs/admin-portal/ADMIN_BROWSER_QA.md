@@ -1,40 +1,37 @@
-# Báo Cáo Kiểm Thử Trình Duyệt Độc Lập (`MG-017B`)
+# Báo Cáo Kiểm Thử Trình Duyệt & Bảo Mật Tích Hợp (`MG-017C`)
 
-**Môi trường kiểm thử:** Next.js `16.4.6` production build (`http://127.0.0.1:3005`) + Playwright Chromium (`1440x900` Desktop, `390x844` Mobile).  
-**Kiểm tra build & lint:** `npm run lint` (0 errors, 0 warnings) và `npm run build` (27/27 routes PASS).
+**Môi trường tích hợp:**
+- Backend: `feature/mg-017b-admin-foundation` (`f130421784aca56ab5b15edd51448aa6a855bd8d`) trên PostgreSQL QA `mocgia_qa_017c` (`Flyway V1–V7`, `30` sản phẩm, `local,demo`).
+- Frontend: `feature/mg-017b-admin-frontend` (`Next.js 16.4.6` production build trên `http://127.0.0.1:3005`).
+- Trình duyệt: Playwright Chromium (`1440x900` Desktop, `390x844` Mobile).
 
 ---
 
-## 1. Bảng kết quả kiểm thử (Test Cases)
+## 1. Kết quả kiểm thử End-to-End & Bảo mật
 
-| STT | Hạng mục kiểm thử | Kết quả | Chi tiết quan sát |
+| Nhóm | Kịch bản kiểm thử | Kết quả | Bằng chứng quan sát |
 | --- | --- | --- | --- |
-| 1 | Admin Login UI & Validation (Desktop `1440x900`) | **PASS** | Hiển thị form tiếng Việt, validation email/mật khẩu, nút `Hiện`/`Ẩn` mật khẩu hoạt động chính xác. |
-| 2 | Admin Login Responsive (Mobile `390x844`) | **PASS** | Không tràn ngang (`scrollWidth <= innerWidth`), bố cục cân đối. |
-| 3 | MFA Verify & Recovery UI | **PASS** | Kiểm tra đủ 6 chữ số TOTP, liên kết chuyển qua lại `/admin/mfa/recovery` và `/admin/login`. |
-| 4 | MFA Setup Guard khi thiếu challenge token | **PASS** | Không crash, hiển thị thông báo tiếng Việt và liên kết quay lại `/admin/login`. |
-| 5 | Trang `/admin/forbidden` (`403`) | **PASS** | Hiển thị thông báo từ chối truy cập rõ ràng bằng tiếng Việt. |
-| 6 | Kiểm tra `localStorage` hygiene | **PASS** | `Object.keys(localStorage)` rỗng (`[]`), không lưu token/secret/PII. |
-| 7 | Storefront Regression (`/`, `/catalog`, `/cart`) | **PASS** | Giao diện và điều hướng Storefront giữ nguyên vẹn, không bị ảnh hưởng bởi Admin CSS. |
-| 8 | Live Admin Login + MFA Enrollment/Challenge + Recovery + Invalid TOTP + Rate-limit | **BLOCKED** | Backend trên nhánh hiện hành chưa có `/api/v1/admin/auth/*` và TOTP MFA endpoints (`HTTP 401` mặc định từ Spring Security khi probe `/api/v1/admin/auth/me`). |
-| 9 | Live RBAC (`CUSTOMER` truy cập Admin, Staff chưa MFA, thiếu quyền, Session expiry, Logout) | **BLOCKED** | Chờ backend hoàn thiện RBAC & session `/api/v1/admin/**` từ Codex. |
-| 10 | Console errors trên flow đầy đủ | **KNOWN ISSUE** | Ghi nhận 1 console error trong lượt chạy khi backend chưa có route `/api/v1/admin/**` hoặc dữ liệu API tương ứng; 0 uncaught `pageerror`. |
+| **Runtime** | Flyway `V1–V7` & 30 sản phẩm (`GET /api/v1/products?page=1&pageSize=48`) | **PASS** | `HTTP 200`, `total=30`. |
+| **Bootstrap** | `POST /api/v1/admin/auth/bootstrap` với `X-Admin-Bootstrap-Token` ngoài Git | **PASS** | `HTTP 201`, tạo `ADMIN` đầu tiên không dùng mật khẩu mặc định. |
+| **Browser Auth** | `Login -> MFA Enrollment -> 8 Recovery Codes -> TOTP Verify -> /admin` | **PASS** | Điều hướng đúng `/admin/mfa/setup` -> `/admin`, hiển thị đủ quyền `ADMIN`. |
+| **Audit UI** | Trang `/admin/audit` cho `ADMIN` | **PASS** | Hiển thị bảng sự kiện thật (`MFA_VERIFICATION`, `MFA_ENROLLMENT`, `ADMIN_LOGIN`, `STAFF_BOOTSTRAP`). |
+| **Session Refresh** | Reload trang (`F5`) khôi phục phiên qua `MG_ADMIN_REFRESH` & `/auth/refresh` | **PASS** | Giữ nguyên trạng thái đăng nhập trên `/admin/audit`. |
+| **Mobile QA** | `390x844` trên `/admin` & mở/đóng `MobileDrawer` | **PASS** | Không tràn ngang, drawer mở/đóng mượt mà. |
+| **Logout** | Bấm `Đăng xuất` -> thu hồi cookie & chuyển `/admin/login` | **PASS** | Hoàn tất `POST /api/v1/admin/auth/logout`. |
+| **Invalid TOTP** | Nhập sai TOTP (`000000`) | **PASS** *(API 401)* | Backend trả `401 INVALID_MFA_CODE`; UI hiển thị lỗi tiếng Việt *(lưu ý script QA chọn nhầm `<next-route-announcer role="alert">` khi assert text)*. |
+| **Recovery Code** | Đăng nhập lại bằng mã khôi phục một lần | **PASS** | Vào `/admin` thành công; dùng lại mã đó bị từ chối `401 INVALID_MFA_CODE`. |
+| **Security API** | TOTP replay, Pre-auth token vào `/auth/session`, Rate limit 5 lần sai, `CUSTOMER` JWT vào Admin API | **PASS** | Replay `401`, Pre-auth `403 MFA_REQUIRED`, Rate limit `429`, Customer `403 ADMIN_ACCESS_DENIED`. |
+| **4-Role RBAC** | `ADMIN`, `OPERATIONS`, `WAREHOUSE`, `CUSTOMER_SERVICE` trên `/auth/permissions` & `/audit-events` | **PASS** | Mỗi vai trò nhận đúng permissions từ backend; 3 vai trò non-admin gọi `/audit-events` bị `403`. |
+| **Browser RBAC** | `WAREHOUSE` đăng nhập trên trình duyệt | **PASS** | Sidebar ẩn `Nhật ký kiểm toán` và `Nhân viên & Phân quyền`. |
+| **Hygiene & Errors** | `localStorage` rỗng `[]`, 0 `pageerror`, 0 console error ngoài 401 test âm | **PASS** | Không lưu token/secret/PII trong `localStorage`. |
+| **Storefront** | `/`, `/catalog`, `/cart` regression | **PASS** | Hoạt động bình thường, không bị ảnh hưởng bởi Admin CSS. |
 
 ---
 
 ## 2. Ảnh chụp màn hình đã kiểm tra (`docs/admin-portal/screenshots/`)
 
-*(Đã loại bỏ hoàn toàn QR secret hoặc recovery code thực)*:
-- `admin-login-desktop.png` (`1440x900`)
-- `admin-login-mobile.png` (`390x844`)
-- `admin-mfa-verify-desktop.png` (`1440x900`)
-- `admin-mfa-recovery-desktop.png` (`1440x900`)
-- `admin-forbidden-desktop.png` (`1440x900`)
-- `storefront-home-regression.png` (`1440x900`)
-
----
-
-## 3. Handoff gửi Codex
-
-- **Yêu cầu backend để mở khóa `BLOCKED`:** Triển khai `/api/v1/admin/auth/login`, `/api/v1/admin/auth/mfa/setup`, `/api/v1/admin/auth/mfa/setup/verify`, `/api/v1/admin/auth/mfa/verify`, `/api/v1/admin/auth/mfa/recovery`, `/api/v1/admin/auth/me`, `/api/v1/admin/auth/logout`, và `/api/v1/admin/dashboard` theo `API_CONTRACT_AND_ACCEPTANCE.md` + `admin-api.ts`.
-- Sau khi Codex hoàn tất backend, sẽ chạy lại toàn bộ các test case `BLOCKED` trên runtime tích hợp.
+- `admin-dashboard-desktop.png` (`1440x900`)
+- `admin-dashboard-mobile.png` (`390x844`)
+- `admin-audit-desktop.png` (`1440x900`)
+- `admin-rbac-warehouse-desktop.png` (`1440x900`)
+- *(Không chụp màn hình chứa QR/secret MFA hay recovery codes thực).*

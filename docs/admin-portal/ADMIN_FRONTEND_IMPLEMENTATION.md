@@ -1,41 +1,26 @@
-# Báo Cáo Triển Khai Admin Frontend (`MG-017B`)
+# Báo Cáo Triển Khai Admin Frontend (`MG-017B` / `MG-017C`)
 
-**Nhánh:** `feature/mg-017b-admin-frontend` (tách biệt hoàn toàn khỏi worktree `stabilization/mg-016a` của Codex)  
-**Trạng thái tích hợp:** Frontend Design System, Auth UI, MFA UI, RBAC Navigation, Dashboard Foundation và Typed API Client đã hoàn thiện và build sạch; **đang chờ Codex triển khai `/api/v1/admin/**` ở backend** để tích hợp runtime end-to-end.
-
----
-
-## 1. Kiến trúc & Tách biệt Storefront
-
-- **CSS Isolation:** Toàn bộ style Admin đặt tại `frontend/src/app/admin/admin.css` dưới namespace `.mg-admin-root`, hoàn toàn không ảnh hưởng CSS của Storefront (`globals.css`, `commerce.css`).
-- **Admin Layout:** `frontend/src/app/admin/layout.tsx` bọc `.mg-admin-root` + `ToastProvider`, gắn `robots: { index: false, follow: false }`.
+**Nhánh Frontend:** `feature/mg-017b-admin-frontend`  
+**Nhánh Backend đối chiếu:** `feature/mg-017b-admin-foundation` (`f130421784aca56ab5b15edd51448aa6a855bd8d`, PR #10)  
+**Trạng thái:** Đã đồng bộ hoàn toàn với `ADMIN_FOUNDATION_API_CONTRACT.md` và xác minh tích hợp runtime trên QA database `mocgia_qa_017c` (Flyway `V1–V7` + `30` sản phẩm).
 
 ---
 
-## 2. Danh sách Routes đã triển khai
+## 1. Đồng bộ Contract (`MG-017C`)
 
-| Route | Tệp nguồn | Mô tả |
-| --- | --- | --- |
-| `/admin/login` | `frontend/src/app/admin/login/page.tsx` | Đăng nhập nội bộ, validation tiếng Việt, hiện/ẩn mật khẩu, điều hướng MFA setup/verify, chặn `403`. |
-| `/admin/mfa/setup` | `frontend/src/app/admin/mfa/setup/page.tsx` | Khởi tạo TOTP (`otpauthUri`), hướng dẫn Authenticator, nhập mã 6 số, hiển thị recovery codes 1 lần. |
-| `/admin/mfa/verify` | `frontend/src/app/admin/mfa/verify/page.tsx` | Thử thách mã TOTP 6 số, xử lý hết hạn/rate-limit, liên kết recovery code. |
-| `/admin/mfa/recovery` | `frontend/src/app/admin/mfa/recovery/page.tsx` | Xác thực bằng mã khôi phục dùng một lần. |
-| `/admin` | `frontend/src/app/admin/page.tsx` | Dashboard Foundation: tách bạch **Doanh số đặt hàng**, **Tiền thực thu** và **Dữ liệu mô phỏng**; hiển thị `Chưa triển khai` khi thiếu API MG-019 (không dùng số giả). |
-| `/admin/forbidden` | `frontend/src/app/admin/forbidden/page.tsx` | Trang báo lỗi `403` tiếng Việt khi thiếu quyền hoặc tài khoản `CUSTOMER` truy cập. |
-| `/admin/modules/[slug]` | `frontend/src/app/admin/modules/[slug]/page.tsx` | Trang chờ có kiểm tra RBAC cho các phân hệ `MG-018..MG-023` (tránh lỗi 404 khi bấm menu). |
-
----
-
-## 3. Admin Design System (`frontend/src/components/admin/`)
-
-Đã xây dựng đầy đủ 17+ component tái sử dụng cho `MG-018..MG-023`:
-`AdminShell`, `AdminSidebar`, `AdminHeader`, `MobileDrawer`, `Breadcrumb`, `PageHeader`, `StatusBadge`, `DataTable`, `Pagination`, `FilterBar`, `SearchInput`, `ConfirmDialog`, `FormField`, `LoadingState`, `EmptyState`, `ErrorState`, `ToastProvider`, `PermissionGuard`.
+| Thành phần | Thay đổi đồng bộ với `f1304217` |
+| --- | --- |
+| **Login & Pre-Auth** | `POST /api/v1/admin/auth/login` xử lý `MFA_ENROLLMENT_REQUIRED` / `MFA_REQUIRED` và lưu `preAuthToken` chỉ trong bộ nhớ RAM (không lưu `localStorage`). |
+| **MFA Enrollment** | `POST /api/v1/admin/auth/mfa/enroll` truyền `Authorization: Bearer <preAuthToken>`, hiển thị `otpauthUri`, `secret` một lần và `8` `recoveryCodes` một lần tại `/admin/mfa/setup`. |
+| **MFA Verification & Recovery** | `POST /api/v1/admin/auth/mfa/verify` truyền `Authorization: Bearer <preAuthToken>` với `{ code }` hoặc `{ recoveryCode }`; nhận `accessToken` + HttpOnly `MG_ADMIN_REFRESH`. |
+| **Session, Refresh & Permissions** | Tự động khôi phục phiên khi reload trang qua `POST /api/v1/admin/auth/refresh`, sau đó gọi `GET /api/v1/admin/auth/session` và `GET /api/v1/admin/auth/permissions`. |
+| **CSRF & Cookies** | Tự động lấy `XSRF-TOKEN` qua `GET /api/v1/auth/csrf` và gửi `X-XSRF-TOKEN` + `credentials: "include"` cho mọi request `POST`. |
+| **Audit Events (`/admin/audit`)** | Tích hợp `GET /api/v1/admin/audit-events?limit=50` chỉ dành cho `ADMIN`. |
+| **Dashboard (`/admin`)** | Không gọi endpoint chưa tồn tại; hiển thị quyền thực tế từ `/auth/permissions` và nhãn `Chưa triển khai` cho chỉ số `MG-019`. |
 
 ---
 
-## 4. Typed API Client & Bảo mật (`frontend/src/lib/admin-api.ts`)
+## 2. Danh sách Routes & Components
 
-- Giao tiếp `/api/v1/admin/**` với `credentials: "include"` và CSRF header `X-XSRF-TOKEN` cho mutating requests.
-- **Không lưu TOTP secret, recovery code, access token hay PII vào `localStorage`.**
-- Xử lý đầy đủ mã lỗi `400`, `401`, `403`, `409`, `422`, `429` bằng thông báo tiếng Việt.
-- `PermissionGuard` chỉ phục vụ ẩn/hiện UX, không thay thế phân quyền backend.
+- Routes: `/admin/login`, `/admin/mfa/setup`, `/admin/mfa/verify`, `/admin/mfa/recovery`, `/admin`, `/admin/audit`, `/admin/forbidden`, `/admin/modules/[slug]`.
+- Components (`frontend/src/components/admin/`): `AdminShell`, `AdminSidebar` (lọc theo `permissions` & `roles` thực tế từ backend), `AdminHeader`, `MobileDrawer`, `Breadcrumb`, `PageHeader`, `StatusBadge`, `DataTable`, `Pagination`, `FilterBar`, `SearchInput`, `ConfirmDialog`, `FormField`, `LoadingState`, `EmptyState`, `ErrorState`, `ToastProvider`, `PermissionGuard`.

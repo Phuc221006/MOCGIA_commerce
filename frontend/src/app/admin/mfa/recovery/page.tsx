@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { FormField } from "@/components/admin/FormField";
 import { useToast } from "@/components/admin/ToastProvider";
-import { adminApi, AdminApiError, getChallengeToken } from "@/lib/admin-api";
+import { adminApi, AdminApiError, getPreAuthToken } from "@/lib/admin-api";
 
 export default function AdminMfaRecoveryPage() {
   const router = useRouter();
@@ -22,15 +22,14 @@ export default function AdminMfaRecoveryPage() {
       setError("Vui lòng nhập mã khôi phục.");
       return;
     }
-    const token = getChallengeToken();
-    if (!token) {
+    if (!getPreAuthToken()) {
       setError("Phiên xác thực đã hết hạn. Vui lòng đăng nhập lại.");
       return;
     }
     setBusy(true);
     try {
-      const res = await adminApi.mfaRecoveryVerify(token, clean);
-      if (!res.user.mfaVerified) {
+      const res = await adminApi.mfaVerifyRecovery(clean);
+      if (res.status !== "AUTHENTICATED") {
         setError("Xác thực khôi phục chưa hoàn tất.");
         return;
       }

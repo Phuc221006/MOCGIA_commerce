@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { FormField } from "@/components/admin/FormField";
 import { useToast } from "@/components/admin/ToastProvider";
-import { adminApi, AdminApiError, getChallengeToken } from "@/lib/admin-api";
+import { adminApi, AdminApiError, getPreAuthToken } from "@/lib/admin-api";
 
 export default function AdminMfaVerifyPage() {
   const router = useRouter();
@@ -22,15 +22,14 @@ export default function AdminMfaVerifyPage() {
       setError("Vui lòng nhập đủ 6 chữ số từ ứng dụng Authenticator.");
       return;
     }
-    const token = getChallengeToken();
-    if (!token) {
+    if (!getPreAuthToken()) {
       setError("Phiên xác thực MFA không tồn tại hoặc đã hết hạn. Vui lòng đăng nhập lại.");
       return;
     }
     setBusy(true);
     try {
-      const res = await adminApi.mfaChallengeVerify(token, clean);
-      if (!res.user.mfaVerified) {
+      const res = await adminApi.mfaVerifyCode(clean);
+      if (res.status !== "AUTHENTICATED") {
         setError("Xác thực MFA chưa hoàn tất.");
         return;
       }

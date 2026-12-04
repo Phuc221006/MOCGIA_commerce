@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import { adminApi, AdminApiError, type AdminUser } from "@/lib/admin-api";
+import { adminApi, AdminApiError, type AdminSessionContext } from "@/lib/admin-api";
 import { AdminHeader } from "./AdminHeader";
 import { AdminSidebar } from "./AdminSidebar";
 import type { Crumb } from "./Breadcrumb";
@@ -16,11 +16,11 @@ export function AdminShell({
   children,
 }: {
   crumbs: Crumb[];
-  children: (user: AdminUser) => React.ReactNode;
+  children: (session: AdminSessionContext) => React.ReactNode;
 }) {
   const router = useRouter();
   const { push } = useToast();
-  const [user, setUser] = useState<AdminUser | null>(null);
+  const [session, setSession] = useState<AdminSessionContext | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -32,10 +32,6 @@ export function AdminShell({
         return;
       }
       if (err.status === 403) {
-        if (err.code === "MFA_SETUP_REQUIRED") {
-          router.replace("/admin/mfa/setup");
-          return;
-        }
         if (err.code === "MFA_REQUIRED") {
           router.replace("/admin/mfa/verify");
           return;
@@ -53,16 +49,8 @@ export function AdminShell({
     setLoading(true);
     setError(null);
     try {
-      const me = await adminApi.getSession();
-      if (!me.mfaEnabled) {
-        router.replace("/admin/mfa/setup");
-        return;
-      }
-      if (!me.mfaVerified) {
-        router.replace("/admin/mfa/verify");
-        return;
-      }
-      setUser(me);
+      const ctx = await adminApi.restoreContext();
+      setSession(ctx);
     } catch (err) {
       handleSessionError(err);
     } finally {
@@ -73,18 +61,9 @@ export function AdminShell({
   useEffect(() => {
     let active = true;
     adminApi
-      .getSession()
-      .then((me) => {
-        if (!active) return;
-        if (!me.mfaEnabled) {
-          router.replace("/admin/mfa/setup");
-          return;
-        }
-        if (!me.mfaVerified) {
-          router.replace("/admin/mfa/verify");
-          return;
-        }
-        setUser(me);
+      .restoreContext()
+      .then((ctx) => {
+        if (active) setSession(ctx);
       })
       .catch((err) => {
         if (active) handleSessionError(err);
@@ -114,7 +93,7 @@ export function AdminShell({
     );
   }
 
-  if (error || !user) {
+  if (error || !session) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6">
         <div className="w-full max-w-lg space-y-4">
@@ -143,20 +122,20 @@ export function AdminShell({
         Đến nội dung chính
       </a>
       <aside className="hidden w-60 shrink-0 border-r border-[#e5e2dc] bg-white lg:block">
-        <AdminSidebar user={user} />
+        <AdminSidebar session={session} />
       </aside>
       <MobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)}>
-        <AdminSidebar user={user} onNavigate={() => setDrawerOpen(false)} />
+        <AdminSidebar session={session} onNavigate={() => setDrawerOpen(false)} />
       </MobileDrawer>
       <div className="flex min-w-0 flex-1 flex-col">
         <AdminHeader
-          user={user}
+          user={session.user}
           crumbs={crumbs}
           onOpenMobileMenu={() => setDrawerOpen(true)}
           onLogout={() => void handleLogout()}
         />
         <main id="admin-main" className="mx-auto w-full max-w-7xl flex-1 p-4 lg:p-6">
-          {children(user)}
+          {children(session)}
         </main>
       </div>
     </div>

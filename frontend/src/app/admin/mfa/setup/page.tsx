@@ -6,28 +6,28 @@ import React, { useEffect, useState } from "react";
 import { FormField } from "@/components/admin/FormField";
 import { LoadingState } from "@/components/admin/LoadingState";
 import { useToast } from "@/components/admin/ToastProvider";
-import { adminApi, AdminApiError, getChallengeToken, type MfaSetupPayload } from "@/lib/admin-api";
+import { adminApi, AdminApiError, getPreAuthToken, type MfaEnrollmentResponse } from "@/lib/admin-api";
 
 export default function AdminMfaSetupPage() {
   const router = useRouter();
   const { push } = useToast();
-  const [setup, setSetup] = useState<MfaSetupPayload | null>(null);
-  const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
+  const [enroll, setEnroll] = useState<MfaEnrollmentResponse | null>(null);
   const [code, setCode] = useState("");
-  const [loading, setLoading] = useState(() => Boolean(getChallengeToken()));
+  const [savedCodes, setSavedCodes] = useState(false);
+  const [loading, setLoading] = useState(() => Boolean(getPreAuthToken()));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(() =>
-    getChallengeToken() ? null : "Không tìm thấy phiên thiết lập MFA. Vui lòng đăng nhập lại."
+    getPreAuthToken() ? null : "Không tìm thấy phiên thiết lập MFA. Vui lòng đăng nhập lại."
   );
 
   useEffect(() => {
-    const token = getChallengeToken();
+    const token = getPreAuthToken();
     if (!token) return;
     let active = true;
     adminApi
-      .mfaSetupInit(token)
+      .mfaEnroll()
       .then((res) => {
-        if (active) setSetup(res);
+        if (active) setEnroll(res);
       })
       .catch((err) => {
         if (active) setError(err instanceof AdminApiError ? err.message : "Không thể khởi tạo thiết lập MFA.");
@@ -48,16 +48,15 @@ export default function AdminMfaSetupPage() {
       setError("Vui lòng nhập đủ 6 chữ số từ ứng dụng Authenticator.");
       return;
     }
-    const token = getChallengeToken();
-    if (!token) {
-      setError("Phiên thiết lập MFA đã hết hạn. Vui lòng đăng nhập lại.");
+    if (!savedCodes) {
+      setError("Vui lòng xác nhận đã lưu mã khôi phục trước khi kích hoạt.");
       return;
     }
     setBusy(true);
     try {
-      const res = await adminApi.mfaSetupVerify(token, clean);
-      setRecoveryCodes(res.recoveryCodes);
-      push("Kích hoạt MFA thành công. Hãy lưu mã khôi phục ngay.", "success");
+      await adminApi.mfaVerifyCode(clean);
+      push("Kích hoạt MFA và đăng nhập quản trị thành công.", "success");
+      router.push("/admin");
     } catch (err) {
       setError(err instanceof AdminApiError ? err.message : "Xác minh mã MFA thất bại.");
     } finally {
@@ -87,42 +86,38 @@ export default function AdminMfaSetupPage() {
           </div>
         ) : null}
 
-        {recoveryCodes ? (
-          <div className="mt-5 space-y-4">
-            <div className="rounded-md border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
-              <b>Quan trọng:</b> Các mã khôi phục dưới đây chỉ hiển thị <b>một lần duy nhất</b> và không được lưu trên trình duyệt. Hãy lưu ở nơi an toàn trước khi tiếp tục.
-            </div>
-            <div className="grid grid-cols-2 gap-2 rounded-md border border-[#e5e2dc] bg-[#fafaf9] p-3 font-mono text-xs">
-              {recoveryCodes.map((rc) => (
-                <div key={rc} className="rounded bg-white px-2.5 py-1.5 text-center border border-[#e5e2dc]">
-                  {rc}
-                </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => router.push("/admin")}
-              className="w-full rounded-md bg-[#7c4d2b] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#633c20]"
-            >
-              Tôi đã lưu mã khôi phục — Vào Cổng Quản trị
-            </button>
-          </div>
-        ) : setup ? (
+        {enroll ? (
           <div className="mt-4 space-y-4">
             <ol className="list-decimal space-y-1.5 pl-5 text-xs text-[#52525b]">
               <li>Mở ứng dụng Google Authenticator, Microsoft Authenticator hoặc 1Password.</li>
-              <li>Quét mã QR hoặc nhập thông số tài khoản bên dưới.</li>
-              <li>Nhập mã 6 chữ số hiển thị trên ứng dụng để hoàn tất kích hoạt.</li>
+              <li>Thêm tài khoản bằng URI hoặc khóa bí mật một lần dưới đây.</li>
+              <li>Lưu lại 8 mã khôi phục (chỉ hiển thị một lần duy nhất trước khi kích hoạt).</li>
+              <li>Nhập mã 6 chữ số từ ứng dụng để hoàn tất kích hoạt MFA.</li>
             </ol>
 
-            <div className="rounded-lg border border-[#e5e2dc] bg-[#fafaf9] p-4 text-center">
-              <div className="text-xs font-semibold text-[#18181b]">{setup.issuer} — {setup.accountName}</div>
-              <p className="mt-2 break-all rounded bg-white p-2 font-mono text-[11px] text-[#52525b] border border-[#e5e2dc]">
-                {setup.otpauthUri}
+            <div className="rounded-lg border border-[#e5e2dc] bg-[#fafaf9] p-4">
+              <div className="text-xs font-semibold text-[#18181b]">Thông tin thiết lập TOTP</div>
+              <p className="mt-2 break-all rounded border border-[#e5e2dc] bg-white p-2 font-mono text-[11px] text-[#52525b]">
+                {enroll.otpauthUri}
               </p>
-              {setup.secretMasked ? (
-                <p className="mt-2 text-xs text-[#71717a]">Khóa bí mật: <code>{setup.secretMasked}</code></p>
-              ) : null}
+              <p className="mt-2 text-xs text-[#71717a]">
+                Khóa bí mật: <code className="font-mono font-semibold text-[#18181b]">{enroll.secret}</code>
+              </p>
+            </div>
+
+            <div className="rounded-md border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+              <b>Mã khôi phục một lần ({enroll.recoveryCodes.length} mã):</b> Các mã này không thể xem lại sau khi kích hoạt và không lưu trên trình duyệt.
+              <div className="mt-2 grid grid-cols-2 gap-1.5 font-mono">
+                {enroll.recoveryCodes.map((rc) => (
+                  <div key={rc} className="rounded border border-amber-200 bg-white px-2 py-1 text-center text-[#18181b]">
+                    {rc}
+                  </div>
+                ))}
+              </div>
+              <label className="mt-3 flex items-center gap-2 font-medium">
+                <input type="checkbox" checked={savedCodes} onChange={(e) => setSavedCodes(e.target.checked)} />
+                Tôi đã lưu lại bộ mã khôi phục ở nơi an toàn.
+              </label>
             </div>
 
             <form onSubmit={(e) => void handleVerify(e)} noValidate>

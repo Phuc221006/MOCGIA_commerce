@@ -3,19 +3,26 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
-import type { AdminUser } from "@/lib/admin-api";
+import type { AdminSessionContext } from "@/lib/admin-api";
 import { ADMIN_NAV_ITEMS } from "./types";
 
 export function AdminSidebar({
-  user,
+  session,
   onNavigate,
 }: {
-  user: AdminUser | null;
+  session: AdminSessionContext | null;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
-  const visibleItems = user
-    ? ADMIN_NAV_ITEMS.filter((item) => item.roles.some((r) => user.roles.includes(r)))
+  const visibleItems = session
+    ? ADMIN_NAV_ITEMS.filter((item) => {
+        const hasRole = item.roles.some((r) => session.roles.includes(r));
+        if (!hasRole) return false;
+        if (item.requiredPermission && !session.roles.includes("ADMIN")) {
+          return session.permissions.includes(item.requiredPermission) || session.roles.some((r) => item.roles.includes(r));
+        }
+        return true;
+      })
     : [];
 
   const groups = Array.from(new Set(visibleItems.map((i) => i.group)));
