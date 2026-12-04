@@ -62,3 +62,7 @@ The integration tests prove customer isolation, password-only staff isolation, e
 ## STATUS
 
 Backend foundation implementation complete and ready for Antigravity frontend/QA handoff. No main merge or production deployment performed. Browser E2E and admin frontend validation remain explicitly pending with Antigravity.
+
+## MG-017C RUNTIME UPDATE
+
+The isolated runtime verification is recorded in `coordination/reports/MG-017C_FINAL.md`. Backend security smoke passed and the runtime is available at `http://127.0.0.1:8081` with external credentials. Admin browser integration remains blocked until the frontend switches from the legacy MFA paths to the committed Admin Foundation API contract.
