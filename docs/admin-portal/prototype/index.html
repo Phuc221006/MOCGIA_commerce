@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mộc Gia Commerce — Admin Portal Prototype (MG-017A)</title>
+  <style>
+    :root {
+      --bg: #f8f7f5;
+      --surface: #ffffff;
+      --border: #e5e2dc;
+      --text: #18181b;
+      --muted: #71717a;
+      --accent: #7c4d2b;
+      --accent-soft: #f5ede6;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar { width: 250px; background: #ffffff; border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; transition: transform .2s ease; }
+    .brand { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: .02em; color: var(--accent); }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .nav { padding: 12px 10px; flex: 1; overflow-y: auto; }
+    .nav-group { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; padding: 10px 10px 4px; letter-spacing: .04em; }
+    .nav-item { display: flex; align-items: center; gap: 8px; width: 100%; border: none; background: transparent; text-align: left; padding: 8px 10px; border-radius: 6px; cursor: pointer; color: var(--text); font-size: 13.5px; margin-bottom: 2px; }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .nav-item.locked { opacity: 0.45; cursor: not-allowed; }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .header { height: 56px; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; gap: 12px; }
+    .header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .menu-btn { display: none; border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+    .breadcrumb { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .breadcrumb b { color: var(--text); font-weight: 600; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .role-select { border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font-size: 12.5px; background: #fff; font-weight: 600; color: var(--accent); }
+    .content { padding: 20px; max-width: 1360px; width: 100%; margin: 0 auto; }
+    .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .page-title { margin: 0; font-size: 20px; font-weight: 700; }
+    .page-desc { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .btn { border: 1px solid var(--border); background: #fff; padding: 7px 13px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .kpi-note { font-size: 11.5px; color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 10px; text-align: left; vertical-align: middle; }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; background: #fafaf9; white-space: nowrap; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+    .b-green { background: var(--green-bg); color: var(--green); }
+    .b-amber { background: var(--amber-bg); color: var(--amber); }
+    .b-red { background: var(--red-bg); color: var(--red); }
+    .b-blue { background: var(--blue-bg); color: var(--blue); }
+    .b-gray { background: #f4f4f5; color: #52525b; }
+    .alert { border: 1px solid var(--border); border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 6px; font-size: 12.5px; margin-bottom: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 13px; font-family: inherit; }
+    .login-box { max-width: 400px; margin: 40px auto; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 28px; }
+    .bars { display: flex; align-items: flex-end; gap: 14px; height: 150px; padding: 12px 8px 0; border-bottom: 1px solid var(--border); }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .bar-pair { display: flex; align-items: flex-end; gap: 4px; height: 120px; }
+    .bar-gmv { width: 16px; background: #d6c3b3; border-radius: 3px 3px 0 0; }
+    .bar-paid { width: 16px; background: var(--accent); border-radius: 3px 3px 0 0; }
+    .bar-lbl { font-size: 11px; color: var(--muted); }
+    @media (max-width: 1023px) {
+      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; z-index: 50; display: none; box-shadow: 4px 0 16px rgba(0,0,0,0.12); }
+      .sidebar.open { display: flex; }
+      .menu-btn { display: inline-block; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .form-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div>
+        <div class="brand-title">MỘC GIA ADMIN</div>
+        <div class="brand-sub">Cổng quản trị nội bộ (MG-017A)</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+
+  <div class="main">
+    <header class="header">
+      <div class="header-left">
+        <button class="menu-btn" onclick="toggleSidebar()">☰ Menu</button>
+        <div class="breadcrumb" id="breadcrumb">Admin / <b>Dashboard tổng quan</b></div>
+      </div>
+      <div class="header-right">
+        <label style="font-size:12px;color:var(--muted);">Vai trò thử nghiệm:</label>
+        <select class="role-select" id="roleSelect" onchange="changeRole(this.value)">
+          <option value="ADMIN">ADMIN (Quản trị viên)</option>
+          <option value="OPERATIONS">OPERATIONS (Vận hành)</option>
+          <option value="WAREHOUSE">WAREHOUSE (Kho)</option>
+          <option value="CUSTOMER_SERVICE">CUSTOMER_SERVICE (CSKH)</option>
+        </select>
+      </div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<script>
+const SCREENS = [
+  { id: "login", group: "Xác thực", label: "1. Admin Login", roles: ["ADMIN","OPERATIONS","WAREHOUSE","CUSTOMER_SERVICE"] },
+  { id: "dashboard", group: "Tổng quan", label: "2. Dashboard tổng quan", roles: ["ADMIN","OPERATIONS","WAREHOUSE","CUSTOMER_SERVICE"] },
+  { id: "products", group: "Danh mục & Giá", label: "3. Danh sách sản phẩm", roles: ["ADMIN","OPERATIONS","WAREHOUSE","CUSTOMER_SERVICE"] },
+  { id: "product_edit", group: "Danh mục & Giá", label: "4. Thêm / Sửa sản phẩm", roles: ["ADMIN","OPERATIONS"] },
+  { id: "skus", group: "Danh mục & Giá", label: "5. Quản lý SKU & Biến thể", roles: ["ADMIN","OPERATIONS","WAREHOUSE","CUSTOMER_SERVICE"] },
+  { id: "media", group: "Danh mục & Giá", label: "6. Quản lý hình ảnh", roles: ["ADMIN","OPERATIONS"] },
+  { id: "categories", group: "Danh mục & Giá", label: "7. Quản lý danh mục", roles: ["ADMIN","OPERATIONS","WAREHOUSE"] },
+  { id: "pricing", group: "Danh mục & Giá", label: "8. Quản lý giá bán", roles: ["ADMIN","OPERATIONS"] },
+  { id: "inventory", group: "Kho & Đơn hàng", label: "9. Quản lý tồn kho", roles: ["ADMIN","OPERATIONS","WAREHOUSE","CUSTOMER_SERVICE"] },
+  { id: "orders", group: "Kho & Đơn hàng", label: "10. Đơn hàng (DS & Chi tiết)", roles: ["ADMIN","OPERATIONS","WAREHOUSE","CUSTOMER_SERVICE"] },
+  { id: "customers", group: "Khách hàng & Nhân sự", label: "11. Quản lý khách hàng", roles: ["ADMIN","CUSTOMER_SERVICE"] },
+  { id: "staff", group: "Khách hàng & Nhân sự", label: "12. Nhân viên & Phân quyền", roles: ["ADMIN"] },
+];
+
+let state = { screen: "dashboard", role: "ADMIN" };
+
+function toggleSidebar() { document.getElementById("sidebar").classList.toggle("open"); }
+function changeRole(r) {
+  state.role = r;
+  const cur = SCREENS.find(s => s.id === state.screen);
+  if (!cur.roles.includes(r)) state.screen = "dashboard";
+  render();
+}
+function go(id) {
+  const s = SCREENS.find(x => x.id === id);
+  if (!s.roles.includes(state.role)) return;
+  state.screen = id;
+  document.getElementById("sidebar").classList.remove("open");
+  render();
+}
+
+function renderNav() {
+  const nav = document.getElementById("nav");
+  let lastGroup = "";
+  let html = "";
+  for (const s of SCREENS) {
+    if (s.group !== lastGroup) {
+      html += `<div class="nav-group">${s.group}</div>`;
+      lastGroup = s.group;
+    }
+    const allowed = s.roles.includes(state.role);
+    const cls = `nav-item ${state.screen === s.id ? "active" : ""} ${allowed ? "" : "locked"}`;
+    html += `<button class="${cls}" onclick="go('${s.id}')" title="${allowed ? s.label : 'Không có quyền ở vai trò ' + state.role}">${s.label}${allowed ? "" : " 🔒"}</button>`;
+  }
+  nav.innerHTML = html;
+}
+
+function renderContent() {
+  const s = SCREENS.find(x => x.id === state.screen);
+  document.getElementById("breadcrumb").innerHTML = `Admin / ${s.group} / <b>${s.label.replace(/^\d+\.\s*/, "")}</b>`;
+  const el = document.getElementById("content");
+  const canOps = state.role === "OPERATIONS";
+  const canWh = state.role === "WAREHOUSE";
+  const canAdmin = state.role === "ADMIN";
+  const canCskh = state.role === "CUSTOMER_SERVICE";
+
+  const views = {
+    login: `
+      <div class="login-box">
+        <h2 style="margin:0 0 6px;color:var(--accent);">Đăng nhập Quản trị Mộc Gia</h2>
+        <p class="page-desc" style="margin-bottom:16px;">Chỉ dành cho nhân sự nội bộ (ADMIN, OPERATIONS, WAREHOUSE, CUSTOMER_SERVICE).</p>
+        <div class="field" style="margin-bottom:12px;"><label>Email nội bộ</label><input value="admin@mocgia.vn"/></div>
+        <div class="field" style="margin-bottom:12px;"><label>Mật khẩu</label><input type="password" value="••••••••••••"/></div>
+        <div class="field" style="margin-bottom:16px;"><label>Mã xác thực MFA (6 số — PO-DEC-ADM-01)</label><input placeholder="123456"/></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="go('dashboard')">Đăng nhập hệ thống</button>
+      </div>`,
+
+    dashboard: `
+      <div class="page-head">
+        <div><h1 class="page-title">Dashboard tổng quan</h1><p class="page-desc">Phân tách rõ Doanh số đặt hàng (Ordered GMV) và Tiền thực thu (Captured Revenue).</p></div>
+        <select class="btn"><option>7 ngày gần nhất</option><option>30 ngày gần nhất</option></select>
+      </div>
+      <div class="grid-4">
+        <div class="card"><div class="kpi-label">Doanh số đặt hàng (Ordered GMV)</div><div class="kpi-val">284.500.000 ₫</div><div class="kpi-note">Gồm 12 đơn COD chưa thu tiền + 8 đơn đã thu</div></div>
+        <div class="card"><div class="kpi-label">Tiền thực thu (Captured Revenue)</div><div class="kpi-val" style="color:var(--green);">142.800.000 ₫</div><div class="kpi-note">Chỉ tính đơn có payment_status = PAID (50.2%)</div></div>
+        <div class="card"><div class="kpi-label">Đơn chờ xử lý / Giữ tồn 15 phút</div><div class="kpi-val">9 đơn</div><div class="kpi-note">6 đơn CONFIRMED · 3 đơn PENDING_PAYMENT</div></div>
+        <div class="card"><div class="kpi-label">Cảnh báo tồn kho thấp</div><div class="kpi-val" style="color:var(--amber);">4 SKU</div><div class="kpi-note">ATP &le; 3 sản phẩm tại kho HCM-01</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <b>So sánh Doanh số đặt hàng vs Tiền thực thu</b>
+            <span style="font-size:11.5px;color:var(--muted);">■ Nhạt: Đặt hàng · ■ Đậm: Thực thu</span>
+          </div>
+          <div class="bars">
+            ${[["T2",65,40],["T3",80,52],["T4",55,35],["T5",95,60],["T6",110,72],["T7",85,58],["CN",100,64]].map(([d,g,p])=>`
+              <div class="bar-col"><div class="bar-pair"><div class="bar-gmv" style="height:${g}px"></div><div class="bar-paid" style="height:${p}px"></div></div><div class="bar-lbl">${d}</div></div>
+            `).join("")}
+          </div>
+        </div>
+        <div class="card">
+          <b>Cảnh báo vận hành</b>
+          <div class="table-wrap" style="margin-top:8px;">
+            <table><thead><tr><th>SKU</th><th>Sản phẩm</th><th>ATP</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+              <tr><td>MG-SOFA-01-NAU</td><td>Sofa Gỗ Sồi An Nhiên</td><td><b>2</b></td><td><span class="badge b-amber">Sắp hết</span></td></tr>
+              <tr><td>MG-BAN-04-WAL</td><td>Bàn Ăn Óc Chó 6 Ghế</td><td><b>1</b></td><td><span class="badge b-red">Tồn thấp</span></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>`,
+
+    products: `
+      <div class="page-head">
+        <div><h1 class="page-title">Danh sách sản phẩm</h1><p class="page-desc">Bảo toàn lịch sử đơn hàng: chỉ cho phép Lưu trữ (ARCHIVED), không xóa cứng sản phẩm.</p></div>
+        ${canOps ? `<button class="btn btn-primary" onclick="go('product_edit')">+ Thêm sản phẩm</button>` : `<span class="badge b-gray">Chế độ chỉ xem (${state.role})</span>`}
+      </div>
+      <div class="card table-wrap">
+        <table><thead><tr><th>Sản phẩm</th><th>Danh mục</th><th>Số SKU</th><th>Khoảng giá</th><th>Tổng ATP</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
+        <tbody>
+          <tr><td><b>Sofa Gỗ Sồi An Nhiên</b><br><span class="kpi-note">sofa-go-soi-an-nhien</span></td><td>Phòng khách / Sofa</td><td>3</td><td>18.500.000 – 22.000.000 ₫</td><td>14</td><td><span class="badge b-green">PUBLISHED</span></td><td><button class="btn btn-sm" onclick="go('product_edit')">Sửa</button> <button class="btn btn-sm" onclick="go('skus')">SKU</button> ${canOps ? `<button class="btn btn-sm">Lưu trữ</button>` : ""}</td></tr>
+          <tr><td><b>Bàn Ăn Óc Chó 6 Ghế</b><br><span class="kpi-note">ban-an-oc-cho-6-ghe</span></td><td>Phòng ăn / Bàn ăn</td><td>2</td><td>24.000.000 ₫</td><td>1</td><td><span class="badge b-green">PUBLISHED</span></td><td><button class="btn btn-sm" onclick="go('product_edit')">Sửa</button> <button class="btn btn-sm" onclick="go('skus')">SKU</button> ${canOps ? `<button class="btn btn-sm">Lưu trữ</button>` : ""}</td></tr>
+          <tr><td><b>Kệ Tivi Gỗ Teak (Mẫu mới)</b><br><span class="kpi-note">ke-tivi-go-teak</span></td><td>Phòng khách / Kệ</td><td>1</td><td>9.800.000 ₫</td><td>0</td><td><span class="badge b-gray">DRAFT</span></td><td><button class="btn btn-sm" onclick="go('product_edit')">Sửa</button></td></tr>
+        </tbody></table>
+      </div>`,
+
+    product_edit: `
+      <div class="page-head">
+        <div><h1 class="page-title">Thêm / Chỉnh sửa sản phẩm</h1><p class="page-desc">Quản lý vòng đời DRAFT / PUBLISHED / ARCHIVED.</p></div>
+        <div><button class="btn" onclick="go('products')">Quay lại</button> <button class="btn btn-primary">Lưu &amp; Xuất bản</button></div>
+      </div>
+      <div class="card form-grid">
+        <div class="field"><label>Tên sản phẩm *</label><input value="Sofa Gỗ Sồi An Nhiên"/></div>
+        <div class="field"><label>Slug đường dẫn *</label><input value="sofa-go-soi-an-nhien"/></div>
+        <div class="field"><label>Danh mục *</label><select><option>Phòng khách / Sofa</option><option>Phòng ăn / Bàn ăn</option></select></div>
+        <div class="field"><label>Trạng thái vòng đời</label><select><option>PUBLISHED</option><option>DRAFT</option><option>ARCHIVED (Ngừng bán)</option></select></div>
+        <div class="field" style="grid-column:1/-1;"><label>Mô tả chi tiết</label><textarea rows="3">Khung gỗ sồi tự nhiên nhập khẩu, đệm vải bố cao cấp thoáng khí.</textarea></div>
+      </div>`,
+
+    skus: `
+      <div class="page-head">
+        <div><h1 class="page-title">Quản lý SKU &amp; Biến thể</h1><p class="page-desc">SKU là đơn vị bán hàng duy nhất; không fallback sang SKU khác khi hết hàng.</p></div>
+        ${canOps ? `<button class="btn btn-primary">+ Thêm SKU</button>` : ""}
+      </div>
+      <div class="card table-wrap">
+        <table><thead><tr><th>Mã SKU</th><th>Sản phẩm</th><th>Thuộc tính biến thể</th><th>Giá hiệu lực</th><th>ATP</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td><b>MG-SOFA-01-NAU</b></td><td>Sofa Gỗ Sồi An Nhiên</td><td>Màu: Nâu sồi · Kích thước: 220cm</td><td>18.500.000 ₫</td><td>2</td><td><span class="badge b-green">ACTIVE</span></td></tr>
+          <tr><td><b>MG-SOFA-01-KEM</b></td><td>Sofa Gỗ Sồi An Nhiên</td><td>Màu: Vải kem · Kích thước: 240cm</td><td>22.000.000 ₫</td><td>12</td><td><span class="badge b-green">ACTIVE</span></td></tr>
+        </tbody></table>
+      </div>`,
+
+    media: `
+      <div class="page-head">
+        <div><h1 class="page-title">Quản lý hình ảnh sản phẩm</h1><p class="page-desc">Chuẩn tỷ lệ 4:5 WebP, sắp xếp thứ tự và chọn ảnh đại diện (Primary).</p></div>
+        <button class="btn btn-primary">+ Tải ảnh mới</button>
+      </div>
+      <div class="grid-4">
+        <div class="card"><div style="height:120px;background:#efeae4;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:600;">Ảnh 1 (4:5 WebP)</div><p class="kpi-note" style="margin-top:8px;"><span class="badge b-green">Ảnh đại diện</span> Thứ tự: 1</p></div>
+        <div class="card"><div style="height:120px;background:#efeae4;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--muted);">Ảnh 2 (4:5 WebP)</div><p class="kpi-note" style="margin-top:8px;">Thứ tự: 2 · Góc nghiêng</p></div>
+      </div>`,
+
+    categories: `
+      <div class="page-head">
+        <div><h1 class="page-title">Quản lý danh mục</h1><p class="page-desc">Cấu trúc danh mục cha/con, không xóa danh mục đang có sản phẩm.</p></div>
+        ${canOps ? `<button class="btn btn-primary">+ Thêm danh mục</button>` : ""}
+      </div>
+      <div class="card table-wrap">
+        <table><thead><tr><th>Tên danh mục</th><th>Slug</th><th>Danh mục cha</th><th>Số sản phẩm</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td><b>Phòng khách</b></td><td>phong-khach</td><td>—</td><td>14</td><td><span class="badge b-green">ACTIVE</span></td></tr>
+          <tr><td>└ Sofa gỗ</td><td>sofa-go</td><td>Phòng khách</td><td>6</td><td><span class="badge b-green">ACTIVE</span></td></tr>
+          <tr><td><b>Phòng ăn</b></td><td>phong-an</td><td>—</td><td>10</td><td><span class="badge b-green">ACTIVE</span></td></tr>
+        </tbody></table>
+      </div>`,
+
+    pricing: `
+      <div class="page-head">
+        <div><h1 class="page-title">Quản lý giá bán (sku_price)</h1><p class="page-desc">Đơn vị VND số nguyên; chặn chồng lấn khung thời gian hiệu lực trên cùng SKU.</p></div>
+        ${canOps ? `<button class="btn btn-primary">+ Thiết lập giá mới</button>` : ""}
+      </div>
+      <div class="card table-wrap">
+        <table><thead><tr><th>Mã SKU</th><th>Giá gốc (VND)</th><th>Giá KM (VND)</th><th>Hiệu lực từ</th><th>Hiệu lực đến</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td>MG-SOFA-01-NAU</td><td>19.900.000 ₫</td><td>18.500.000 ₫</td><td>01/12/2026</td><td>31/12/2026</td><td><span class="badge b-green">ACTIVE</span></td></tr>
+          <tr><td>MG-BAN-04-WAL</td><td>24.000.000 ₫</td><td>—</td><td>01/11/2026</td><td>Không giới hạn</td><td><span class="badge b-green">ACTIVE</span></td></tr>
+        </tbody></table>
+      </div>`,
+
+    inventory: `
+      <div class="page-head">
+        <div><h1 class="page-title">Quản lý tồn kho đa kho</h1><p class="page-desc">Công thức bất biến: <b>ATP = on_hand - reserved - blocked &ge; 0</b>. Điều chỉnh lớn cần ADMIN duyệt (Maker-Checker).</p></div>
+        ${canWh ? `<button class="btn btn-primary">+ Đề xuất điều chỉnh kho</button>` : ""}
+      </div>
+      <div class="card table-wrap">
+        <table><thead><tr><th>Mã SKU</th><th>Kho</th><th>Tồn thực (on_hand)</th><th>Đang giữ (reserved)</th><th>Đang khóa (blocked)</th><th>Khả dụng (ATP)</th><th>Duyệt</th></tr></thead>
+        <tbody>
+          <tr><td>MG-SOFA-01-NAU</td><td>HCM-01</td><td>5</td><td>2</td><td>1</td><td><b>2</b></td><td>—</td></tr>
+          <tr><td>MG-SOFA-01-KEM</td><td>HCM-01</td><td>15</td><td>3</td><td>0</td><td><b>12</b></td><td>—</td></tr>
+          <tr><td>MG-BAN-04-WAL</td><td>HCM-01</td><td>3</td><td>2</td><td>0</td><td><b>1</b></td><td><span class="badge b-amber">Chờ ADMIN duyệt (+25)</span> ${canAdmin ? `<button class="btn btn-sm btn-primary">Duyệt</button>` : ""}</td></tr>
+        </tbody></table>
+      </div>`,
+
+    orders: `
+      <div class="page-head">
+        <div><h1 class="page-title">Danh sách &amp; Chi tiết đơn hàng</h1><p class="page-desc">Mô hình 6 trạng thái độc lập; trạng thái thanh toán được khóa chỉ đọc chống sửa tay tùy tiện.</p></div>
+      </div>
+      <div class="alert">🔒 <b>Bảo vệ thanh toán:</b> Trường <code>payment_status</code> ở chế độ <b>CHỈ ĐỌC</b> trên giao diện Admin. Chỉ thay đổi qua sự kiện cổng thanh toán hoặc đối soát thu tiền COD gắn giao hàng (<code>PO-DEC-ADM-03</code>).</div>
+      <div class="grid-2">
+        <div class="card table-wrap">
+          <b>Danh sách đơn hàng (commerce_order)</b>
+          <table style="margin-top:8px;"><thead><tr><th>Mã đơn</th><th>Khách</th><th>Tổng tiền</th><th>Đơn hàng</th><th>Thanh toán</th></tr></thead>
+          <tbody>
+            <tr><td><b>MG-8F2A19C0</b></td><td>Nguyễn Minh</td><td>18.550.000 ₫</td><td><span class="badge b-green">CONFIRMED</span></td><td><span class="badge b-amber">UNPAID (COD)</span></td></tr>
+            <tr><td><b>MG-4B91D20E</b></td><td>Trần Lan</td><td>22.050.000 ₫</td><td><span class="badge b-green">CONFIRMED</span></td><td><span class="badge b-green">PAID (SIM)</span></td></tr>
+          </tbody></table>
+        </div>
+        <div class="card">
+          <b>Chi tiết đơn #MG-8F2A19C0 — 6 trạng thái độc lập</b>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+            <span class="badge b-green">Order: CONFIRMED</span>
+            <span class="badge b-amber">Payment: UNPAID 🔒</span>
+            <span class="badge b-blue">Fulfillment: UNFULFILLED</span>
+            <span class="badge b-gray">Install: NOT_REQUIRED</span>
+            <span class="badge b-gray">Return: NONE</span>
+            <span class="badge b-gray">Refund: NONE</span>
+          </div>
+          <p class="kpi-note">Giao tới: 120 Nguyễn Thị Minh Khai, P. Võ Thị Sáu, TP.HCM · Phí giao: 50.000 ₫</p>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+            ${canWh ? `<button class="btn btn-primary btn-sm">Cập nhật giao vận (Kho)</button>` : ""}
+            ${(canCskh || canAdmin) ? `<button class="btn btn-sm">Thêm ghi chú / Hold (CSKH)</button>` : ""}
+          </div>
+        </div>
+      </div>`,
+
+    customers: `
+      <div class="page-head">
+        <div><h1 class="page-title">Quản lý khách hàng</h1><p class="page-desc">Bảo vệ PII: che bớt dữ liệu trên danh sách; xem chi tiết ghi Audit Log.</p></div>
+      </div>
+      <div class="card table-wrap">
+        <table><thead><tr><th>Họ tên</th><th>Email (Che PII)</th><th>SĐT</th><th>Xác minh</th><th>Số đơn</th><th>Hành động</th></tr></thead>
+        <tbody>
+          <tr><td><b>Nguyễn Văn Minh</b></td><td>minh***@gmail.com</td><td>090***4521</td><td><span class="badge b-green">Đã xác minh</span></td><td>3</td><td><button class="btn btn-sm">Xem chi tiết (Ghi log)</button></td></tr>
+          <tr><td><b>Trần Thị Lan</b></td><td>lan***@yahoo.com</td><td>091***8832</td><td><span class="badge b-green">Đã xác minh</span></td><td>1</td><td><button class="btn btn-sm">Xem chi tiết (Ghi log)</button></td></tr>
+        </tbody></table>
+      </div>`,
+
+    staff: `
+      <div class="page-head">
+        <div><h1 class="page-title">Quản lý nhân viên &amp; Phân quyền RBAC</h1><p class="page-desc">Chỉ ADMIN được truy cập. Không cho phép tự hạ quyền ADMIN cuối cùng.</p></div>
+        <button class="btn btn-primary">+ Thêm nhân viên</button>
+      </div>
+      <div class="card table-wrap">
+        <table><thead><tr><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>MFA</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td><b>Phạm Quản Trị</b></td><td>admin@mocgia.vn</td><td><span class="badge b-blue">ADMIN</span></td><td><span class="badge b-green">Bật</span></td><td><span class="badge b-green">ACTIVE</span></td></tr>
+          <tr><td><b>Lê Vận Hành</b></td><td>ops@mocgia.vn</td><td><span class="badge b-gray">OPERATIONS</span></td><td><span class="badge b-green">Bật</span></td><td><span class="badge b-green">ACTIVE</span></td></tr>
+          <tr><td><b>Nguyễn Kho Vận</b></td><td>warehouse@mocgia.vn</td><td><span class="badge b-gray">WAREHOUSE</span></td><td><span class="badge b-amber">Chưa bật</span></td><td><span class="badge b-green">ACTIVE</span></td></tr>
+          <tr><td><b>Trần Hỗ Trợ</b></td><td>cskh@mocgia.vn</td><td><span class="badge b-gray">CUSTOMER_SERVICE</span></td><td><span class="badge b-green">Bật</span></td><td><span class="badge b-green">ACTIVE</span></td></tr>
+        </tbody></table>
+      </div>`,
+  };
+
+  el.innerHTML = views[state.screen] || views.dashboard;
+}
+
+function render() {
+  renderNav();
+  renderContent();
+}
+render();
+</script>
+</body>
+</html>
