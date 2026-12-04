@@ -1119,8 +1119,8 @@
 | `UC-09.1` | FR-IDN-07, 11, AD-01 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `app_user, role (V1 seed)` | `PLANNED` | — / — | PLANNED |
 | `UC-09.2` | AD-09..10, FR-OPS-13 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
 | `UC-09.3` | FR-OPS-14, AD-10 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `security_audit_event + PLANNED` | `PLANNED` | — / — | PLANNED |
-| `UC-09.4` | FR-CAT-01..12, AD-02 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `product, sku, category` | `PLANNED` | — / — | PLANNED |
-| `UC-09.5` | FR-CAT-08, AD-03 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `sku_price` | `PLANNED` | — / — | PLANNED |
+| `UC-09.4` | FR-CAT-01..12, AD-02 | `/admin/products`, `/admin/products/new`, `/admin/products/[id]`, `/admin/categories` *(Frontend UI on `feature/mg-018-product-frontend`; Backend integration PLANNED)* | `PLANNED (Chưa triển khai)` | `product, sku, category` | `frontend/src/app/admin/products/**`, `frontend/src/app/admin/categories/page.tsx` *(Backend PLANNED)* | — / — | `npm run lint`, `npm run build`, Playwright UI/responsive QA *(E2E BLOCKED awaiting MG-018 backend)* |
+| `UC-09.5` | FR-CAT-08, AD-03 | `/admin/products/[id]` (Tab Giá bán) *(Frontend UI on `feature/mg-018-product-frontend`; Backend integration PLANNED)* | `PLANNED (Chưa triển khai)` | `sku_price` | `frontend/src/components/admin/products/ProductPriceTab.tsx` *(Backend PLANNED)* | — / — | `npm run lint`, `npm run build`, Playwright UI/responsive QA *(E2E BLOCKED awaiting MG-018 backend)* |
 | `UC-09.6` | FR-OPS-01..09, FR-CAR-05 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
 | `UC-10.1` | FR-FUL-01..05 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `warehouse, inventory_balance + ledger (PLANNED)` | `PLANNED` | — / — | PLANNED |
 | `UC-10.2` | FR-FUL-06..09 | `PLANNED (Chưa triển khai)` | `PLANNED (Chưa triển khai)` | `PLANNED` | `PLANNED` | — / — | PLANNED |
