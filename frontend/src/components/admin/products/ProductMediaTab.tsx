@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { EmptyState } from "@/components/admin/EmptyState";
-import { FormField } from "@/components/admin/FormField";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { useToast } from "@/components/admin/ToastProvider";
 import { adminProductApi, formatCatalogError, type AdminMedia, type AdminSku } from "@/lib/admin-product-api";
@@ -22,11 +21,9 @@ export function ProductMediaTab({
   onReload: () => void;
 }) {
   const { push } = useToast();
-  const [url, setUrl] = useState("");
   const [alt, setAlt] = useState("");
-  const [width, setWidth] = useState("1200");
-  const [height, setHeight] = useState("1500");
   const [skuId, setSkuId] = useState("");
+  const [progress, setProgress] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -35,47 +32,31 @@ export function ProductMediaTab({
 
   const sorted = [...media].sort((a, b) => a.displayOrder - b.displayOrder);
 
-  const handleAddMedia = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
     setError(null);
-    if (!url.trim()) {
-      setError("Vui lòng nhập URL hình ảnh HTTPS từ hệ thống lưu trữ.");
-      return;
+    const file = files[0];
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    if (file.type.startsWith("image/") && file.type !== "image/svg+xml") {
+      setPreviewUrl(URL.createObjectURL(file));
+    } else {
+      setPreviewUrl(null);
     }
+
     setBusy(true);
+    setProgress(0);
     try {
-      await adminProductApi.addMedia(productId, {
-        url: url.trim(),
-        alt: alt.trim(),
-        width: Math.max(1, Number(width) || 1200),
-        height: Math.max(1, Number(height) || 1500),
-        displayOrder: sorted.length,
-        skuId: skuId || null,
-      });
-      setUrl("");
+      await adminProductApi.uploadMedia(productId, file, alt.trim() || file.name, skuId || null, setProgress);
       setAlt("");
       setSkuId("");
-      push("Đã thêm hình ảnh sản phẩm.", "success");
+      push("Đã tải lên hình ảnh thành công.", "success");
       onReload();
     } catch (err) {
-      setError(formatCatalogError(err, "Không thể thêm hình ảnh."));
+      setError(formatCatalogError(err, "Tải ảnh thất bại."));
     } finally {
       setBusy(false);
+      setProgress(null);
     }
-  };
-
-  const handleLocalPreview = (files: FileList | null) => {
-    if (!files || files.length === 0) return;
-    const file = files[0];
-    if (!file.type.startsWith("image/") || file.type === "image/svg+xml") {
-      setError("Chỉ hỗ trợ xem trước tệp ảnh raster (WebP/PNG/JPG), không hỗ trợ SVG/HTML.");
-      return;
-    }
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setPreviewUrl(URL.createObjectURL(file));
-    setError(
-      "Backend hiện tại tiếp nhận ảnh qua URL HTTPS đã quản lý (POST /products/{id}/media); chưa bật endpoint multipart upload trực tiếp."
-    );
   };
 
   const setCover = async (item: AdminMedia) => {
@@ -94,10 +75,15 @@ export function ProductMediaTab({
   const moveItem = async (index: number, delta: -1 | 1) => {
     const target = index + delta;
     if (target < 0 || target >= sorted.length) return;
-    const item = sorted[index];
+    const next = [...sorted];
+    const [moved] = next.splice(index, 1);
+    next.splice(target, 0, moved);
     setBusy(true);
     try {
-      await adminProductApi.reorderMedia(item.id, target);
+      await adminProductApi.reorderMediaList(
+        productId,
+        next.map((m) => m.id)
+      );
       push("Đã cập nhật thứ tự ảnh.", "success");
       onReload();
     } catch (err) {
@@ -127,89 +113,66 @@ export function ProductMediaTab({
   return (
     <div className="space-y-5">
       {canEdit ? (
-        <form onSubmit={handleAddMedia} className="space-y-4 rounded-lg border border-[#e5e2dc] bg-white p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-[#18181b]">Thêm hình ảnh sản phẩm (Managed HTTPS)</h3>
-            <span className="text-xs text-[#71717a]">Không chấp nhận HTTP thường, SVG hoặc HTML</span>
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            void handleFiles(e.dataTransfer.files);
+          }}
+          className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
+            dragging ? "border-[#7c4d2b] bg-[#f5ede6]" : "border-[#d6d3cd] bg-white"
+          }`}
+        >
+          <p className="text-sm font-medium text-[#18181b]">Kéo thả hình ảnh (JPG/PNG/WebP, tối đa 10 MiB) vào đây hoặc chọn tệp</p>
+          <div className="mx-auto mt-3 grid max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
+            <input
+              id="media-alt"
+              value={alt}
+              onChange={(e) => setAlt(e.target.value)}
+              placeholder="Alt text mô tả ảnh (SEO/Accessibility)"
+              className="rounded-md border border-[#e5e2dc] px-3 py-1.5 text-xs"
+            />
+            <select id="media-sku" value={skuId} onChange={(e) => setSkuId(e.target.value)} className="rounded-md border border-[#e5e2dc] px-3 py-1.5 text-xs">
+              <option value="">Ảnh chung toàn sản phẩm</option>
+              {skus.map((s) => (
+                <option key={s.id} value={s.id}>
+                  Riêng cho SKU: {s.skuCode}
+                </option>
+              ))}
+            </select>
           </div>
-
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragging(false);
-              handleLocalPreview(e.dataTransfer.files);
-            }}
-            className={`rounded-lg border-2 border-dashed p-4 text-center transition-colors ${
-              dragging ? "border-[#7c4d2b] bg-[#f5ede6]" : "border-[#d6d3cd] bg-[#faf8f5]"
-            }`}
-          >
-            <p className="text-xs font-medium text-[#18181b]">Kéo thả ảnh (WebP/PNG/JPG) để xem trước cục bộ, hoặc chọn tệp</p>
-            <label className="mt-2 inline-block cursor-pointer rounded-md border border-[#e5e2dc] bg-white px-3 py-1.5 text-xs font-semibold text-[#18181b] hover:bg-stone-50">
-              Chọn tệp xem trước
-              <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => handleLocalPreview(e.target.files)} />
-            </label>
-            {previewUrl ? (
-              <div className="mt-3 flex justify-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={previewUrl} alt="Preview" className="h-24 w-20 rounded border border-[#e5e2dc] object-cover" />
-              </div>
-            ) : null}
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <FormField id="media-url" label="URL ảnh HTTPS" required>
-              <input
-                id="media-url"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://cdn.mocgia.vn/products/ban-an-soi-01.webp"
-                className="w-full rounded-md border border-[#e5e2dc] px-3 py-2 text-sm"
-              />
-            </FormField>
-            <FormField id="media-alt" label="Alt text (SEO / Accessibility)">
-              <input
-                id="media-alt"
-                value={alt}
-                onChange={(e) => setAlt(e.target.value)}
-                placeholder="Bàn ăn gỗ sồi Mộc Gia góc chính diện"
-                className="w-full rounded-md border border-[#e5e2dc] px-3 py-2 text-sm"
-              />
-            </FormField>
-            <FormField id="media-width" label="Chiều rộng (px)">
-              <input id="media-width" type="number" value={width} onChange={(e) => setWidth(e.target.value)} className="w-full rounded-md border border-[#e5e2dc] px-3 py-2 text-sm" />
-            </FormField>
-            <FormField id="media-height" label="Chiều cao (px)">
-              <input id="media-height" type="number" value={height} onChange={(e) => setHeight(e.target.value)} className="w-full rounded-md border border-[#e5e2dc] px-3 py-2 text-sm" />
-            </FormField>
-            <FormField id="media-sku" label="Gắn theo SKU (tùy chọn)">
-              <select id="media-sku" value={skuId} onChange={(e) => setSkuId(e.target.value)} className="w-full rounded-md border border-[#e5e2dc] bg-white px-3 py-2 text-sm">
-                <option value="">Ảnh chung toàn sản phẩm</option>
-                {skus.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    Riêng cho SKU: {s.skuCode}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-          </div>
-
-          {error ? <p role="alert" className="rounded bg-red-50 p-2.5 text-xs font-medium text-red-700">{error}</p> : null}
-
-          <div className="flex justify-end">
-            <button
-              type="submit"
+          <label className="mt-3 inline-block cursor-pointer rounded-md bg-[#7c4d2b] px-4 py-2 text-xs font-semibold text-white hover:bg-[#633c20]">
+            Chọn tệp ảnh
+            <input
+              id="media-file-input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
               disabled={busy}
-              className="rounded-md bg-[#7c4d2b] px-4 py-2 text-sm font-semibold text-white hover:bg-[#633c20] disabled:opacity-60"
-            >
-              {busy ? "Đang lưu..." : "Thêm hình ảnh"}
-            </button>
-          </div>
-        </form>
+              className="hidden"
+              onChange={(e) => void handleFiles(e.target.files)}
+            />
+          </label>
+          {previewUrl ? (
+            <div className="mt-3 flex justify-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={previewUrl} alt="Xem trước ảnh tải lên" className="h-24 w-20 rounded border border-[#e5e2dc] object-cover" />
+            </div>
+          ) : null}
+          {progress !== null ? (
+            <div className="mx-auto mt-3 max-w-xs">
+              <div className="h-2 overflow-hidden rounded-full bg-stone-200">
+                <div className="h-full bg-[#7c4d2b]" style={{ width: `${progress}%` }} />
+              </div>
+              <div className="mt-1 text-xs text-[#71717a]">Đang tải lên {progress}%</div>
+            </div>
+          ) : null}
+          {error ? <p role="alert" className="mt-2 text-xs font-medium text-red-700">{error}</p> : null}
+        </div>
       ) : null}
 
       {sorted.length === 0 ? (

@@ -21,6 +21,7 @@ import {
   type AdminPriceEntry,
   type AdminProductDetail,
   type AdminSku,
+  type PublishReadinessResponse,
 } from "@/lib/admin-product-api";
 
 type TabKey = "general" | "skus" | "media" | "pricing" | "publish";
@@ -37,32 +38,43 @@ function ProductEditContent({ session }: { session: AdminSessionContext }) {
   const [skus, setSkus] = useState<AdminSku[]>([]);
   const [media, setMedia] = useState<AdminMedia[]>([]);
   const [prices, setPrices] = useState<AdminPriceEntry[]>([]);
+  const [readiness, setReadiness] = useState<PublishReadinessResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const canEdit = session.permissions.includes("admin:catalog:write") || session.roles.includes("OPERATIONS");
+  const canEditPricing = session.permissions.includes("admin:pricing:write") || session.roles.includes("OPERATIONS");
+  const canReadPricing =
+    session.permissions.includes("admin:pricing:read") ||
+    session.roles.includes("ADMIN") ||
+    session.roles.includes("OPERATIONS") ||
+    session.roles.includes("CUSTOMER_SERVICE");
 
   const load = useCallback(async () => {
     if (!id) return;
     setLoading(true);
     setError(null);
     try {
-      const [p, cats, skuList, mediaList] = await Promise.all([
+      const [p, cats, skuList, mediaList, readyRes] = await Promise.all([
         adminProductApi.getProduct(id),
         adminProductApi.listCategories("", true),
         adminProductApi.listSkus(id),
         adminProductApi.listMedia(id),
+        adminProductApi.getPublishReadiness(id),
       ]);
-      const priceList = await adminProductApi.listProductPrices(skuList);
+      const priceList = canReadPricing ? await adminProductApi.listProductPrices(skuList) : [];
       setProduct(p);
       setCategories(cats);
       setSkus(skuList);
       setMedia(mediaList);
+      setReadiness(readyRes);
       setPrices(priceList);
     } catch (err) {
       setError(formatCatalogError(err, "Không thể tải chi tiết sản phẩm."));
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, canReadPricing]);
 
   useEffect(() => {
     let active = true;
@@ -74,7 +86,6 @@ function ProductEditContent({ session }: { session: AdminSessionContext }) {
     };
   }, [load]);
 
-  const canEdit = session.roles.includes("ADMIN") || session.roles.includes("OPERATIONS");
   const tabs: { key: TabKey; label: string }[] = [
     { key: "general", label: "Thông tin chung" },
     { key: "skus", label: `SKU & Biến thể (${skus.length})` },
@@ -126,14 +137,12 @@ function ProductEditContent({ session }: { session: AdminSessionContext }) {
       ) : tab === "media" ? (
         <ProductMediaTab productId={product.id} media={media} skus={skus} canEdit={canEdit} onReload={() => void load()} />
       ) : tab === "pricing" ? (
-        <ProductPriceTab skus={skus} prices={prices} canEdit={canEdit} onReload={() => void load()} />
+        <ProductPriceTab skus={skus} prices={prices} canEdit={canEditPricing} onReload={() => void load()} />
       ) : (
         <ProductPublishTab
-          product={product}
-          categories={categories}
-          skus={skus}
-          media={media}
-          prices={prices}
+          productId={product.id}
+          status={product.status}
+          readiness={readiness}
           canPublish={canEdit}
           onJumpTab={setTab}
           onReload={() => void load()}
