@@ -74,7 +74,12 @@ public class AuthSecurity {
                             "/api/v1/auth/forgot-password","/api/v1/auth/reset-password",
                             "/api/v1/products/**","/api/v1/cart/**","/api/v1/checkout/**","/api/v1/orders/**","/api/v1/demo/payments/**","/v3/api-docs/**","/swagger-ui/**","/swagger-ui.html","/error").permitAll()
                     .requestMatchers("/api/v1/auth/me").authenticated()
-                    .requestMatchers("/api/v1/account/**").authenticated().anyRequest().denyAll())
+                    .requestMatchers("/api/v1/account/**").authenticated()
+                    .requestMatchers("/api/v1/admin/auth/login","/api/v1/admin/auth/bootstrap",
+                            "/api/v1/admin/auth/refresh","/api/v1/admin/auth/logout").permitAll()
+                    .requestMatchers("/api/v1/admin/auth/mfa/**","/api/v1/admin/auth/session","/api/v1/admin/auth/permissions",
+                            "/api/v1/admin/audit-events","/api/v1/admin/staff").authenticated()
+                    .anyRequest().denyAll())
             .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)))
             .exceptionHandling(e -> e.authenticationEntryPoint((request,response,error) -> {
                 response.setStatus(401); response.setContentType("application/json");
