@@ -94,13 +94,13 @@ public class CheckoutService {
     private boolean validText(String value,int max){return value!=null&&!value.isBlank()&&value.length()<=max;}
     private List<Item> items(UUID cart) {
         Instant now=clock.instant();Map<UUID,BigDecimal> current=prices.currentPrices("storefront",now);Map<UUID,Long> stock=inventory.availableToPromise();
-        List<Item> items=jdbc.query("select ci.sku_id,ci.quantity,s.sku_code,s.status,s.fulfillment_type,s.max_per_order,p.name,p.is_demo,p.status product_status,p.published_at,c.status category_status,"
+        List<Item> items=jdbc.query("select ci.sku_id,ci.quantity,s.sku_code,s.status,s.fulfillment_type,s.max_per_order,p.name,p.status product_status,p.published_at,c.status category_status,"
             +"(select m.url from product_media m where m.product_id=p.id and (m.sku_id=s.id or m.sku_id is null) order by (m.sku_id is not null) desc,m.display_order,m.id limit 1) image,"
             +"(select string_agg(a.label||': '||v.label,' · ' order by a.display_order,a.code) from sku_option_value o join product_attribute a on a.id=o.attribute_id join product_attribute_value v on v.id=o.value_id where o.sku_id=s.id) variant "
             +"from cart_item ci join sku s on s.id=ci.sku_id join product p on p.id=s.product_id join category c on c.id=p.category_id where ci.cart_id=? order by ci.sku_id for share of s,p,c",(rs,n)->{
                 UUID sku=rs.getObject("sku_id",UUID.class);int quantity=rs.getInt("quantity");Integer maximum=rs.getObject("max_per_order",Integer.class);BigDecimal price=current.get(sku);Timestamp published=rs.getTimestamp("published_at");
-                if(!rs.getBoolean("is_demo")||!rs.getString("status").equals("ACTIVE")||!rs.getString("product_status").equals("PUBLISHED")||!rs.getString("category_status").equals("ACTIVE")||published==null||published.toInstant().isAfter(now)||!rs.getString("fulfillment_type").equals("stock")||quantity<1||quantity>Math.min(10,maximum==null?10:maximum)||price==null||stock.getOrDefault(sku,0L)<quantity)
-                    throw conflict("CHECKOUT_UNAVAILABLE","Sản phẩm, giá hoặc số lượng không còn khả dụng cho demo.");
+                if(!rs.getString("status").equals("ACTIVE")||!rs.getString("product_status").equals("PUBLISHED")||!rs.getString("category_status").equals("ACTIVE")||published==null||published.toInstant().isAfter(now)||!rs.getString("fulfillment_type").equals("stock")||quantity<1||quantity>Math.min(10,maximum==null?10:maximum)||price==null||stock.getOrDefault(sku,0L)<quantity)
+                    throw conflict("CHECKOUT_UNAVAILABLE","Sản phẩm, giá hoặc số lượng không còn khả dụng.");
                 return new Item(sku,rs.getString("sku_code"),rs.getString("name"),rs.getString("variant"),rs.getString("image"),quantity,OrderService.money(price),OrderService.money(price.multiply(BigDecimal.valueOf(quantity))));
             },cart);
         if(items.isEmpty())throw conflict("CART_EMPTY","Giỏ hàng không có sản phẩm.");return items;
