@@ -1,0 +1,42 @@
+@startuml
+title ACT-04: Quy trình Checkout & Tạo đơn hàng Idempotent
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 170
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #EF6C00
+}
+
+|Khách hàng|
+start
+:Nhấn "Tiến hành đặt hàng" từ /cart -> mở /checkout;
+:Nhập thông tin người nhận & địa chỉ (hoặc chọn địa chỉ đã lưu);
+|Hệ thống Backend|
+:POST /api/v1/checkout/quote;
+:Kiểm tra mọi dòng giỏ hàng sẵn kho (fulfillment='stock', ATP >= qty);
+:Tính subtotal + phí giao demo (50.000 VND) = total;
+:Ký quoteToken HMAC (hiệu lực 5 phút);
+|Khách hàng|
+:Kiểm tra tóm tắt đơn, chọn phương thức (COD / SIMULATOR);
+:Tick đồng ý điều khoản & nhấn "Đặt hàng";
+|Hệ thống Backend|
+:Kiểm tra Idempotency-Key & chữ ký quoteToken;
+if (Trùng Idempotency-Key + cùng payload?) then (Có)
+  :Trả 200 OK đơn hàng cũ (Replay);
+  stop
+else (Đơn mới)
+  :Khóa dòng inventory_balance (FOR UPDATE) & giữ tồn 15 phút;
+  if (Đủ ATP cho mọi SKU?) then (Không)
+    :Rollback transaction & trả 409 STOCK_UNAVAILABLE;
+    stop
+  else (Có)
+    :Lưu commerce_order, order_item (snapshot), order_event & xóa cart_item;
+    stop
+  endif
+endif
+@enduml

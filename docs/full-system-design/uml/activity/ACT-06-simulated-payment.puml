@@ -1,0 +1,37 @@
+@startuml
+title ACT-06: Quy trình Thanh toán qua Cổng Mô phỏng (SIMULATOR)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 170
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #EF6C00
+}
+
+|Khách hàng|
+start
+:Chọn phương thức SIMULATOR tại /checkout & đặt hàng;
+|Hệ thống Backend|
+:Tạo đơn (PENDING_PAYMENT / PENDING) + payment_attempt (PENDING);
+:Giữ tồn kho inventory_reservation (ACTIVE, TTL 15 phút);
+:Sinh simulationToken (HMAC);
+|Khách hàng / Simulator UI|
+:Mở giao diện mô phỏng & chọn kết quả (SUCCEEDED);
+|Hệ thống Backend|
+:POST /api/v1/demo/payments/{attemptId}/events;
+:Kiểm tra quyền sở hữu, simulationToken & số tiền/tiền tệ;
+if (providerEventId đã xử lý?) then (Có)
+  :Trả về trạng thái hiện tại (Idempotent);
+  stop
+else (Sự kiện mới)
+  :Ghi payment_event (append-only);
+  :Chuyển payment_attempt -> SUCCEEDED;
+  :Consume tồn kho (on_hand-, reserved-, reservation=CONSUMED);
+  :Cập nhật order_status=CONFIRMED, payment_status=PAID;
+  stop
+endif
+@enduml

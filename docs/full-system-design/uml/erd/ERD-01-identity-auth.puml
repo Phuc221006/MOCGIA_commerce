@@ -1,0 +1,108 @@
+@startuml
+title ERD-01: Module Định danh & Xác thực (V1__auth_foundation.sql)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam linetype ortho
+skinparam roundcorner 6
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  HeaderBackgroundColor #ECEFF1
+}
+
+entity "app_user" {
+  * id : uuid <<PK>>
+  --
+  * email : varchar(254)
+  * email_normalized : varchar(254) <<UNIQUE>>
+  * password_hash : varchar(255)
+  * email_verified : boolean
+  * status : varchar(16)
+  * session_version : bigint
+  * full_name : varchar(120)
+  phone : varchar(30)
+  birth_date : date
+  * failed_login_attempts : integer
+  locked_until : timestamptz
+  * version : bigint
+}
+
+entity "role" {
+  * code : varchar(32) <<PK>>
+}
+
+entity "user_role" {
+  * user_id : uuid <<PK, FK>>
+  * role_code : varchar(32) <<PK, FK>>
+}
+
+entity "refresh_token" {
+  * id : uuid <<PK>>
+  --
+  * user_id : uuid <<FK>>
+  * family_id : uuid
+  parent_id : uuid <<FK>>
+  replaced_by_id : uuid <<FK>>
+  * token_hash : char(64) <<UNIQUE>>
+  * expires_at : timestamptz
+  revoked_at : timestamptz
+  rotated_at : timestamptz
+}
+
+entity "email_verification_token" {
+  * id : uuid <<PK>>
+  --
+  * user_id : uuid <<FK>>
+  * token_hash : char(64) <<UNIQUE>>
+  * expires_at : timestamptz
+  consumed_at : timestamptz
+  revoked_at : timestamptz
+}
+
+entity "password_reset_token" {
+  * id : uuid <<PK>>
+  --
+  * user_id : uuid <<FK>>
+  * token_hash : char(64) <<UNIQUE>>
+  * expires_at : timestamptz
+  consumed_at : timestamptz
+  revoked_at : timestamptz
+}
+
+entity "address" {
+  * id : uuid <<PK>>
+  --
+  * user_id : uuid <<FK>>
+  label : varchar(60)
+  * recipient_name : varchar(120)
+  * phone : varchar(30)
+  * line1 : varchar(250)
+  ward : varchar(120)
+  * district : varchar(120)
+  * province : varchar(120)
+  * is_default : boolean
+}
+
+entity "security_audit_event" {
+  * id : uuid <<PK>>
+  --
+  user_id : uuid <<FK>>
+  * event_type : varchar(64)
+  * outcome : varchar(16)
+  * correlation_id : varchar(128)
+  ip_hash : char(64)
+  * details : jsonb
+  * created_at : timestamptz
+}
+
+app_user ||--o{ user_role
+role ||--o{ user_role
+app_user ||--o{ refresh_token
+app_user ||--o{ email_verification_token
+app_user ||--o{ password_reset_token
+app_user ||--o{ address
+app_user |o--o{ security_audit_event
+@enduml

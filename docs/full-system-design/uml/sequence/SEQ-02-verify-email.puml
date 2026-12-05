@@ -1,0 +1,50 @@
+@startuml
+title SEQ-02: Xác minh Email tài khoản (FR-IDN-01)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam sequenceMessageAlign center
+skinparam roundcorner 6
+skinparam participant {
+  BackgroundColor #F8F9FA
+  BorderColor #455A64
+}
+skinparam actor {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam database {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+
+actor "Khách vãng lai" as Guest
+participant "AuthForm\n(/verify-email)" as FE
+participant "AuthController" as Ctrl
+participant "AuthService" as Svc
+participant "AuthStore" as Repo
+database "PostgreSQL" as DB
+
+Guest -> FE : Mở link / nhập token xác minh
+FE -> Ctrl : POST /api/v1/auth/verify-email (TokenRequest)
+Ctrl -> Ctrl : Kiểm tra rate limit VERIFY_EMAIL (10/phút)
+Ctrl -> Svc : verify(token, correlationId)
+Svc -> Svc : Băm token SHA-256
+Svc -> DB : SELECT email_verification_token WHERE token_hash = ? FOR UPDATE
+alt Token hợp lệ, chưa hết hạn, chưa consumed
+  Svc -> DB : UPDATE email_verification_token SET consumed_at = now()
+  Svc -> DB : UPDATE app_user SET email_verified = true
+  Svc -> Repo : audit(userId, "EMAIL_VERIFY", "SUCCESS", correlationId)
+  Repo -> DB : INSERT security_audit_event
+  Svc --> Ctrl : void
+  Ctrl --> FE : 200 OK (Envelope<Message>)
+  FE --> Guest : Xác minh thành công, mời đăng nhập
+else Token không hợp lệ / hết hạn / đã dùng
+  Svc -> Repo : audit(null, "EMAIL_VERIFY", "FAILURE", correlationId)
+  Svc --> Ctrl : 400 INVALID_TOKEN
+  Ctrl --> FE : 400 Bad Request
+  FE --> Guest : Thông báo token không hợp lệ hoặc hết hạn
+end
+@enduml

@@ -1,0 +1,72 @@
+@startuml
+title UC-07: Sơ đồ Use Case Checkout và Đặt hàng
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 180
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam roundcorner 8
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  FontColor #1A1A1A
+  ArrowColor #455A64
+}
+skinparam usecase<<impl>> {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+skinparam usecase<<demo>> {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam usecase<<partial>> {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+}
+skinparam usecase<<planned>> {
+  BackgroundColor #F3E5F5
+  BorderColor #7B1FA2
+  BorderStyle dashed
+}
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng đã đăng nhập" as Customer
+Guest <|-- Customer
+actor "Bộ lập lịch hệ thống" as Scheduler
+
+rectangle "Phân hệ Checkout & Đặt hàng (Demo 01/12)" {
+  usecase "G01: Nhập địa chỉ giao hàng & nhận báo giá Checkout" as G01 <<demo>>
+  usecase "G02: Chọn địa chỉ đã lưu từ sổ địa chỉ" as G02 <<impl>>
+  usecase "G03: Chọn phương thức thanh toán & xác nhận điều khoản" as G03 <<demo>>
+  usecase "G04: Đặt hàng idempotent & giữ tồn kho 15 phút" as G04 <<demo>>
+  usecase "G05: Giải phóng giữ tồn cho đơn quá hạn thanh toán" as G05 <<impl>>
+  usecase "G06: Nhập thông tin thang máy, tầng, lối vào & xuất VAT" as G06 <<planned>>
+  usecase "G07: Yêu cầu báo giá giao lắp thủ công (ngoài vùng chuẩn)" as G07 <<planned>>
+}
+
+Guest --> G01
+Guest --> G03
+Guest --> G04
+Guest --> G06
+Guest --> G07
+Customer --> G02
+Scheduler --> G05
+
+G01 <.. G02 : <<extend>>
+G04 ..> G01 : <<include>>
+G04 ..> G03 : <<include>>
+
+legend right
+  |= Màu sắc / Kiểu viền |= Trạng thái triển khai |
+  | <#E8F5E9> Xanh lá | Đã triển khai (IMPLEMENTED) |
+  | <#FFF8E1> Vàng cam | Đã triển khai — Chỉ Demo (DEMO ONLY) |
+  | <#E3F2FD> Xanh dương | Triển khai một phần (PARTIAL) |
+  | <#F3E5F5> Tím (nét đứt) | Dự kiến theo SRS (PLANNED) |
+endlegend
+
+@enduml

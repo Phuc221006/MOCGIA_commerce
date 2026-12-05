@@ -1,0 +1,50 @@
+@startuml
+title SEQ-09: Tính báo giá Checkout từ Server (FR-CHK-04, FR-CHK-05)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam sequenceMessageAlign center
+skinparam roundcorner 6
+skinparam participant {
+  BackgroundColor #F8F9FA
+  BorderColor #455A64
+}
+skinparam actor {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam database {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+
+actor "Khách hàng" as User
+participant "CheckoutPage\n(/checkout)" as FE
+participant "CheckoutController" as Ctrl
+participant "CheckoutService" as Svc
+participant "CartRepository" as CartRepo
+participant "PricingService" as Price
+participant "InventoryService" as Inv
+participant "CheckoutTokens" as Tokens
+database "PostgreSQL" as DB
+
+User -> FE : Nhập địa chỉ giao hàng hoặc chọn địa chỉ đã lưu
+FE -> Ctrl : POST /api/v1/checkout/quote (QuoteInput)
+Ctrl -> Ctrl : Rate limit CHECKOUT (60/phút)
+Ctrl -> Svc : quote(customerId, guestToken, input)
+Svc -> CartRepo : Đọc giỏ ACTIVE hiện tại & lines(cartId)
+CartRepo -> DB : SELECT cart, cart_item
+Svc -> Price : currentPrices("storefront", now)
+Svc -> Inv : availableToPromise()
+Svc -> Svc : Kiểm tra SKU ACTIVE/PUBLISHED, fulfillment='stock', ATP >= qty
+opt Đã đăng nhập & có savedAddressId
+  Svc -> DB : SELECT address WHERE id = ? AND user_id = ?
+end
+Svc -> Svc : Tính subtotal + shippingFee (50.000 VND demo) = total
+Svc -> Tokens : Ký quoteToken HMAC (hiệu lực 5 phút, gắn cartFingerprint & total)
+Svc --> Ctrl : CheckoutDtos.Quote
+Ctrl --> FE : 200 OK (items, subtotal, shippingFee, total, quoteToken, expiresAt)
+FE --> User : Hiển thị tóm tắt đơn hàng & phương thức thanh toán
+@enduml

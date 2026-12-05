@@ -1,0 +1,50 @@
+@startuml
+title SEQ-14: Xem lịch sử & Tra cứu chi tiết đơn hàng (FR-ORD-01)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam sequenceMessageAlign center
+skinparam roundcorner 6
+skinparam participant {
+  BackgroundColor #F8F9FA
+  BorderColor #455A64
+}
+skinparam actor {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam database {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+
+actor "Khách hàng /\nKhách vãng lai" as User
+participant "OrderHistory /\nGuestLookup /\nOrderDetail" as FE
+participant "OrderController" as Ctrl
+participant "OrderService" as Svc
+database "PostgreSQL" as DB
+
+alt Khách hàng đã đăng nhập xem lịch sử (/orders)
+  User -> FE : Truy cập /orders
+  FE -> Ctrl : GET /api/v1/orders?page=0&size=10 (Bearer JWT)
+  Ctrl -> Svc : history(customerId, page, size)
+  Svc -> DB : SELECT commerce_order WHERE customer_id = ? ORDER BY created_at DESC
+  Svc --> Ctrl : OrderDtos.History
+  Ctrl --> FE : 200 OK
+else Xem chi tiết 1 đơn (/orders/{orderNumber} hoặc /orders/lookup)
+  User -> FE : Chọn đơn hoặc nhập mã đơn + Guest Token
+  FE -> Ctrl : GET /api/v1/orders/{orderNumber} (JWT hoặc X-Guest-Order-Token)
+  Ctrl -> Svc : get(orderNumber, customerId, guestToken)
+  Svc -> Svc : authorized() — kiểm tra khớp customer_id hoặc hash(X-Guest-Order-Token)
+  alt Hợp lệ
+    Svc -> DB : SELECT commerce_order, order_item, payment_attempt, order_event
+    Svc --> Ctrl : OrderDtos.Order (6 trạng thái độc lập + timeline)
+    Ctrl --> FE : 200 OK
+  else Không đúng chủ sở hữu / Token sai
+    Svc --> Ctrl : 404 ORDER_NOT_FOUND
+    Ctrl --> FE : 404 Not Found
+  end
+end
+@enduml

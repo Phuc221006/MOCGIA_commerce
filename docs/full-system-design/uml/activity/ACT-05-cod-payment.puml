@@ -1,0 +1,28 @@
+@startuml
+title ACT-05: Quy trình Thanh toán COD (Demo 01/12)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 170
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #EF6C00
+}
+
+|Khách hàng|
+start
+:Chọn phương thức thanh toán COD tại /checkout;
+:Xác nhận đặt hàng;
+|Hệ thống Backend|
+:Tạo đơn commerce_order (order_status=CONFIRMED, payment_status=UNPAID);
+:Tạo inventory_reservation (ACTIVE) & trừ giữ tồn ngay (consume);
+:Cập nhật on_hand -= qty, reserved -= qty, reservation = CONSUMED;
+:Ghi order_event (ORDER_CREATED);
+|Khách hàng|
+:Chuyển tới trang xác nhận /orders/{orderNumber};
+:Thanh toán tiền mặt khi nhận hàng (ngoài hệ thống);
+stop
+@enduml

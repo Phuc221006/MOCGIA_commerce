@@ -1,0 +1,63 @@
+@startuml
+title UC-11: Sơ đồ Use Case Kho, Vận chuyển và Lắp đặt Dự kiến (SRS v1.0)
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 180
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam roundcorner 8
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  FontColor #1A1A1A
+  ArrowColor #455A64
+}
+skinparam usecase<<impl>> {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+skinparam usecase<<demo>> {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam usecase<<partial>> {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+}
+skinparam usecase<<planned>> {
+  BackgroundColor #F3E5F5
+  BorderColor #7B1FA2
+  BorderStyle dashed
+}
+
+actor "Nhân viên kho" as Warehouse
+actor "Đơn vị vận chuyển\n(Dự kiến)" as Carrier
+
+rectangle "Phân hệ Kho vận & Giao lắp (PLANNED)" {
+  usecase "J07: Quản lý tồn kho đa kho & sổ cái bất biến (Ledger)" as J07 <<planned>>
+  usecase "J08: Nhập, điều chỉnh, chuyển kho & kiểm kê (Maker-Checker)" as J08 <<planned>>
+  usecase "J09: Phân bổ đơn hàng, lấy hàng (Pick/Scan) & đóng gói" as J09 <<planned>>
+  usecase "J10: Tạo vận đơn & đồng bộ trạng thái vận chuyển" as J10 <<planned>>
+  usecase "J11: Lập lịch đội giao nhận, lắp đặt & nghiệm thu" as J11 <<planned>>
+}
+
+Warehouse --> J07
+Warehouse --> J08
+Warehouse --> J09
+Warehouse --> J10
+Warehouse --> J11
+J10 --> Carrier
+
+legend right
+  |= Màu sắc / Kiểu viền |= Trạng thái triển khai |
+  | <#E8F5E9> Xanh lá | Đã triển khai (IMPLEMENTED) |
+  | <#FFF8E1> Vàng cam | Đã triển khai — Chỉ Demo (DEMO ONLY) |
+  | <#E3F2FD> Xanh dương | Triển khai một phần (PARTIAL) |
+  | <#F3E5F5> Tím (nét đứt) | Dự kiến theo SRS (PLANNED) |
+endlegend
+
+@enduml

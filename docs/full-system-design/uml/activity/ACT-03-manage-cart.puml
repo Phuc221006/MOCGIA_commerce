@@ -1,0 +1,40 @@
+@startuml
+title ACT-03: Quy trình Quản lý Giỏ hàng (Không giữ tồn kho)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 170
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #EF6C00
+}
+
+|Khách hàng|
+start
+:Chọn số lượng & nhấn "Thêm vào giỏ" hoặc mở /cart;
+|Hệ thống Backend|
+:Kiểm tra CSRF, Rate Limit (60/phút) & schema JSON;
+:Kiểm tra SKU ACTIVE, Product PUBLISHED & giá hiệu lực;
+if (Đủ điều kiện thêm/cập nhật?) then (Không)
+  :Trả lỗi 400/404 (QUANTITY_UNAVAILABLE, SKU_UNAVAILABLE...);
+  stop
+else (Có)
+  :Cộng dồn hoặc cập nhật cart_item (không sửa inventory_balance);
+  :Tính lại toàn bộ giá & ATP mới nhất từ server;
+  if (Giá đổi so với last_seen_unit_price?) then (Có)
+    :Gắn cảnh báo PRICE_UPDATED;
+  endif
+  :Gia hạn TTL giỏ hàng (14 ngày Guest / 30 ngày Customer);
+endif
+|Khách hàng|
+:Xem giỏ hàng, chỉnh số lượng / xóa dòng;
+if (canCheckout == true?) then (Có)
+  :Sẵn sàng chuyển sang Checkout;
+else (Không)
+  :Khóa nút Checkout & yêu cầu xử lý dòng lỗi;
+endif
+stop
+@enduml

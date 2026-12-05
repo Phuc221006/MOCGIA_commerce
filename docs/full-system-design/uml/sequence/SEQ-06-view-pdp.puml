@@ -1,0 +1,53 @@
+@startuml
+title SEQ-06: Xem chi tiết sản phẩm và giải mã SKU (FR-PDP-01..03)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam sequenceMessageAlign center
+skinparam roundcorner 6
+skinparam participant {
+  BackgroundColor #F8F9FA
+  BorderColor #455A64
+}
+skinparam actor {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam database {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+
+actor "Khách hàng" as User
+participant "ProductDetailPage\n(/products/[slug])" as FE
+participant "CatalogController" as Ctrl
+participant "CatalogService" as Svc
+participant "CatalogRepository" as Repo
+participant "PricingService" as Price
+participant "InventoryService" as Inv
+database "PostgreSQL" as DB
+
+User -> FE : Mở /products/{slug}?sku={skuId}
+FE -> Ctrl : GET /api/v1/products/{slug}?sku={skuId}
+Ctrl -> Svc : detail(slug, params)
+Svc -> Repo : products(), categories(), skus(), options(), media()
+Repo -> DB : SELECT product (PUBLISHED) & các bảng liên quan
+alt Tìm thấy sản phẩm công khai
+  Svc -> Price : currentPrices("storefront", now)
+  Svc -> Inv : availableToPromise()
+  Svc -> Svc : Giải mã chính xác skuId (không fallback sang SKU khác)
+  alt SKU hợp lệ & ACTIVE
+    Svc -> Inv : availability(fulfillment, atp, leadMin, leadMax, now)
+    Svc --> Ctrl : Envelope<Detail> (SKU, giá, nhãn tồn định tính, ảnh)
+  else SKU không tồn tại / ngừng bán
+    Svc --> Ctrl : Envelope<Detail> (selectionNotice = "SKU_UNAVAILABLE")
+  end
+  Ctrl --> FE : 200 OK
+  FE --> User : Hiển thị thư viện ảnh, biến thể, giá & tình trạng kho
+else Slug không tồn tại / DRAFT / ARCHIVED
+  Svc --> Ctrl : 404 PRODUCT_NOT_FOUND
+  Ctrl --> FE : 404 Not Found
+end
+@enduml

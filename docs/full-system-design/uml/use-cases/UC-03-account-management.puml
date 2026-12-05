@@ -1,0 +1,70 @@
+@startuml
+title UC-03: Sơ đồ Use Case Quản lý Tài khoản Khách hàng
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 180
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam roundcorner 8
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  FontColor #1A1A1A
+  ArrowColor #455A64
+}
+skinparam usecase<<impl>> {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+skinparam usecase<<demo>> {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam usecase<<partial>> {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+}
+skinparam usecase<<planned>> {
+  BackgroundColor #F3E5F5
+  BorderColor #7B1FA2
+  BorderStyle dashed
+}
+
+actor "Khách hàng đã đăng nhập" as Customer
+
+rectangle "Phân hệ Tài khoản Khách hàng" {
+  usecase "C01: Xem tổng quan tài khoản (/account)" as C01 <<impl>>
+  usecase "C02: Xem & cập nhật hồ sơ cá nhân" as C02 <<impl>>
+  usecase "C03: Xem danh sách sổ địa chỉ" as C03 <<impl>>
+  usecase "C04: Thêm địa chỉ giao hàng mới" as C04 <<impl>>
+  usecase "C05: Chỉnh sửa / đặt địa chỉ mặc định" as C05 <<impl>>
+  usecase "C06: Xóa địa chỉ giao hàng" as C06 <<impl>>
+  usecase "C07: Quản lý tùy chọn bảo mật & rút consent" as C07 <<planned>>
+  usecase "C08: Yêu cầu xuất dữ liệu cá nhân / đóng tài khoản" as C08 <<planned>>
+}
+
+Customer --> C01
+Customer --> C02
+Customer --> C03
+Customer --> C04
+Customer --> C05
+Customer --> C06
+Customer --> C07
+Customer --> C08
+C04 ..> C03 : <<extend>>
+C05 ..> C03 : <<extend>>
+C06 ..> C03 : <<extend>>
+
+legend right
+  |= Màu sắc / Kiểu viền |= Trạng thái triển khai |
+  | <#E8F5E9> Xanh lá | Đã triển khai (IMPLEMENTED) |
+  | <#FFF8E1> Vàng cam | Đã triển khai — Chỉ Demo (DEMO ONLY) |
+  | <#E3F2FD> Xanh dương | Triển khai một phần (PARTIAL) |
+  | <#F3E5F5> Tím (nét đứt) | Dự kiến theo SRS (PLANNED) |
+endlegend
+
+@enduml

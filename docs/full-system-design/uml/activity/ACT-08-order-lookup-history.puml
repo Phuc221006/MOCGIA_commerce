@@ -1,0 +1,36 @@
+@startuml
+title ACT-08: Quy trình Xem lịch sử & Tra cứu Đơn hàng
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 170
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #EF6C00
+}
+
+|Người dùng|
+start
+if (Đã đăng nhập?) then (Có)
+  :Mở /orders -> GET /api/v1/orders;
+  |Hệ thống Backend|
+  :Trả danh sách đơn phân trang theo customer_id;
+  |Người dùng|
+  :Chọn 1 đơn hàng để xem chi tiết;
+else (Khách vãng lai)
+  :Mở /orders/lookup;
+  :Nhập mã đơn hàng (orderNumber) & Guest Order Token;
+endif
+|Hệ thống Backend|
+:GET /api/v1/orders/{orderNumber};
+:Kiểm tra khớp customer_id hoặc hash(X-Guest-Order-Token);
+if (Hợp lệ?) then (Có)
+  :Trả chi tiết đơn (6 trạng thái độc lập, items, timeline order_event);
+else (Không)
+  :Trả 404 ORDER_NOT_FOUND (chống IDOR);
+endif
+stop
+@enduml

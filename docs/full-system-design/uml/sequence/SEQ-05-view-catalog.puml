@@ -1,0 +1,46 @@
+@startuml
+title SEQ-05: Xem danh mục, tìm kiếm và lọc sản phẩm (FR-SRH-01..07)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam sequenceMessageAlign center
+skinparam roundcorner 6
+skinparam participant {
+  BackgroundColor #F8F9FA
+  BorderColor #455A64
+}
+skinparam actor {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam database {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+
+actor "Khách hàng" as User
+participant "CatalogPage\n(/catalog)" as FE
+participant "CatalogController" as Ctrl
+participant "CatalogService" as Svc
+participant "CatalogRepository" as Repo
+participant "PricingService" as Price
+participant "InventoryService" as Inv
+database "PostgreSQL" as DB
+
+User -> FE : Mở /catalog kèm query (q, category, room, style, price, page)
+FE -> Ctrl : GET /api/v1/products?...
+Ctrl -> Svc : list(queryParams)
+Svc -> Svc : CatalogQuery.parse(queryParams) — validate tham số & khoảng giá
+Svc -> Repo : categories(), products(), skus(), options(), media()
+Repo -> DB : SELECT category, product (PUBLISHED), sku (ACTIVE), sku_option_value, product_media
+Svc -> Price : currentPrices("storefront", now)
+Price -> DB : SELECT sku_price WHERE effective_from <= now < effective_to
+Svc -> Inv : availableToPromise()
+Inv -> DB : SELECT inventory_balance (on_hand - reserved - blocked)
+Svc -> Svc : Lọc cùng SKU (same-SKU conjunction), tính facet counts, sắp xếp & phân trang
+Svc --> Ctrl : Envelope<Listing>
+Ctrl --> FE : 200 OK (Cache-Control: no-store)
+FE --> User : Hiển thị danh sách sản phẩm, bộ lọc & phân trang
+@enduml

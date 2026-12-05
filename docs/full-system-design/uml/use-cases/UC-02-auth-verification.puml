@@ -1,0 +1,76 @@
+@startuml
+title UC-02: Sơ đồ Use Case Đăng ký, Đăng nhập và Xác thực
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 180
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam roundcorner 8
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  FontColor #1A1A1A
+  ArrowColor #455A64
+}
+skinparam usecase<<impl>> {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+skinparam usecase<<demo>> {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam usecase<<partial>> {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+}
+skinparam usecase<<planned>> {
+  BackgroundColor #F3E5F5
+  BorderColor #7B1FA2
+  BorderStyle dashed
+}
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng đã đăng nhập" as Customer
+Guest <|-- Customer
+actor "Hệ thống Email/SMS\n(Dự kiến)" as EmailSys
+
+rectangle "Phân hệ Xác thực & Định danh (MG-014)" {
+  usecase "B01: Đăng ký tài khoản bằng Email" as B01 <<partial>>
+  usecase "B02: Xác minh Email bằng token" as B02 <<impl>>
+  usecase "B03: Đăng nhập hệ thống (JWT + Refresh Cookie)" as B03 <<impl>>
+  usecase "B04: Làm mới phiên đăng nhập (Refresh Rotation)" as B04 <<impl>>
+  usecase "B05: Đăng xuất phiên hiện tại" as B05 <<impl>>
+  usecase "B06: Yêu cầu quên mật khẩu" as B06 <<partial>>
+  usecase "B07: Đặt lại mật khẩu bằng token" as B07 <<impl>>
+  usecase "B08: Hợp nhất giỏ hàng khách sau đăng nhập" as B08 <<impl>>
+  usecase "B09: Đăng xuất toàn bộ thiết bị & quản lý phiên" as B09 <<planned>>
+  usecase "B10: Xác thực MFA cho tài khoản nội bộ" as B10 <<planned>>
+}
+
+Guest --> B01
+Guest --> B02
+Guest --> B03
+Guest --> B06
+Guest --> B07
+Customer --> B04
+Customer --> B05
+Customer --> B09
+
+B01 ..> EmailSys
+B06 ..> EmailSys
+B03 <.. B08 : <<extend>>
+
+legend right
+  |= Màu sắc / Kiểu viền |= Trạng thái triển khai |
+  | <#E8F5E9> Xanh lá | Đã triển khai (IMPLEMENTED) |
+  | <#FFF8E1> Vàng cam | Đã triển khai — Chỉ Demo (DEMO ONLY) |
+  | <#E3F2FD> Xanh dương | Triển khai một phần (PARTIAL) |
+  | <#F3E5F5> Tím (nét đứt) | Dự kiến theo SRS (PLANNED) |
+endlegend
+
+@enduml

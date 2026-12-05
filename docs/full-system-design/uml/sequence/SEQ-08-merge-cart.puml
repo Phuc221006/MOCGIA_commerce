@@ -1,0 +1,50 @@
+@startuml
+title SEQ-08: Hợp nhất giỏ hàng khách vãng lai sau đăng nhập (FR-CAR-03)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam sequenceMessageAlign center
+skinparam roundcorner 6
+skinparam participant {
+  BackgroundColor #F8F9FA
+  BorderColor #455A64
+}
+skinparam actor {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam database {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+
+actor "Khách hàng\nđã đăng nhập" as Customer
+participant "AuthForm /\nCartClient" as FE
+participant "CartController" as Ctrl
+participant "CartService" as Svc
+participant "CartRepository" as Repo
+database "PostgreSQL" as DB
+
+Customer -> FE : Hoàn tất đăng nhập khi trình duyệt còn cookie MG_CART
+FE -> Ctrl : POST /api/v1/cart/merge (Bearer JWT + Cookie MG_CART + X-XSRF-TOKEN)
+Ctrl -> Svc : merge(customerId, guestToken)
+alt customerId == null
+  Svc --> Ctrl : 401 UNAUTHENTICATED
+  Ctrl --> FE : 401 Unauthorized
+else Đã xác thực JWT
+  Svc -> Repo : lockCustomer(customerId) & guest(hash(guestToken))
+  Repo -> DB : SELECT cart FOR UPDATE
+  alt Giỏ Guest ACTIVE & chưa MERGED
+    Svc -> Repo : Cộng dồn từng SKU vào giỏ Customer (kẹp <= min(10, max_per_order))
+    Repo -> DB : INSERT/UPDATE cart_item
+    Svc -> Repo : merged(guestCartId, customerCartId)
+    Repo -> DB : UPDATE cart SET status='MERGED', merged_into_cart_id=?
+  end
+  Svc -> Svc : Tính lại giá & trạng thái giỏ Customer
+  Svc --> Ctrl : Result(Cart, clearGuestToken=true)
+  Ctrl --> FE : 200 OK + xóa cookie MG_CART
+  FE --> Customer : Đồng bộ giỏ hàng tài khoản
+end
+@enduml

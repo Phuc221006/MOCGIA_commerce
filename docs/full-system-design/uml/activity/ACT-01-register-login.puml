@@ -1,0 +1,52 @@
+@startuml
+title ACT-01: Quy trình Đăng ký, Xác minh Email & Đăng nhập
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 170
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #EF6C00
+}
+
+|Khách vãng lai|
+start
+:Truy cập /register;
+:Nhập họ tên, email, mật khẩu;
+|Hệ thống Backend|
+:Kiểm tra hợp lệ & độ dài mật khẩu (12..72 byte);
+if (Email đã tồn tại?) then (Có)
+  :Ghi audit FAILURE & trả 409;
+  |Khách vãng lai|
+  :Hiển thị lỗi email đã sử dụng;
+  stop
+else (Chưa)
+  :Băm BCrypt (cost 12) & lưu app_user (email_verified=false);
+  :Tạo email_verification_token (SHA-256);
+endif
+|Khách vãng lai|
+:Mở /verify-email & gửi token;
+|Hệ thống Backend|
+if (Token hợp lệ & còn hạn?) then (Không)
+  :Trả 400 INVALID_TOKEN;
+  stop
+else (Có)
+  :Đánh dấu email_verified = true;
+endif
+|Khách vãng lai|
+:Đăng nhập tại /login;
+|Hệ thống Backend|
+if (Đúng mật khẩu & không bị khóa?) then (Không)
+  :Tăng failed_login_attempts & ghi audit;
+  stop
+else (Có)
+  :Cấp JWT Access Token + cookie MG_REFRESH (HttpOnly);
+  if (Có cookie MG_CART?) then (Có)
+    :Gọi POST /api/v1/cart/merge hợp nhất giỏ hàng;
+  endif
+  stop
+endif
+@enduml

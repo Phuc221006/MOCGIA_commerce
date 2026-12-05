@@ -1,0 +1,68 @@
+@startuml
+title UC-04: Sơ đồ Use Case Danh mục, Tìm kiếm và Bộ lọc
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 180
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam roundcorner 8
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  FontColor #1A1A1A
+  ArrowColor #455A64
+}
+skinparam usecase<<impl>> {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+skinparam usecase<<demo>> {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam usecase<<partial>> {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+}
+skinparam usecase<<planned>> {
+  BackgroundColor #F3E5F5
+  BorderColor #7B1FA2
+  BorderStyle dashed
+}
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng đã đăng nhập" as Customer
+Guest <|-- Customer
+
+rectangle "Phân hệ Danh mục & Tìm kiếm (Catalog / PLP)" {
+  usecase "D01: Xem danh sách sản phẩm phân trang" as D01 <<impl>>
+  usecase "D02: Tìm kiếm sản phẩm theo từ khóa tiếng Việt" as D02 <<impl>>
+  usecase "D03: Lọc đa chiều theo danh mục, phòng, phong cách, chất liệu, màu, giá" as D03 <<impl>>
+  usecase "D04: Sắp xếp danh sách sản phẩm" as D04 <<impl>>
+  usecase "D05: Xem gợi ý tự động (Autocomplete) & sửa lỗi chính tả" as D05 <<planned>>
+  usecase "D06: Lưu sản phẩm vào danh sách yêu thích (Wishlist)" as D06 <<planned>>
+}
+
+Guest --> D01
+Guest --> D02
+Guest --> D03
+Guest --> D04
+Guest --> D05
+Customer --> D06
+D02 ..> D01 : <<extend>>
+D03 ..> D01 : <<extend>>
+D04 ..> D01 : <<extend>>
+
+legend right
+  |= Màu sắc / Kiểu viền |= Trạng thái triển khai |
+  | <#E8F5E9> Xanh lá | Đã triển khai (IMPLEMENTED) |
+  | <#FFF8E1> Vàng cam | Đã triển khai — Chỉ Demo (DEMO ONLY) |
+  | <#E3F2FD> Xanh dương | Triển khai một phần (PARTIAL) |
+  | <#F3E5F5> Tím (nét đứt) | Dự kiến theo SRS (PLANNED) |
+endlegend
+
+@enduml

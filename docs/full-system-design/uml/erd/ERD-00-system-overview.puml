@@ -1,0 +1,70 @@
+@startuml
+title ERD-00: Sơ đồ Thực thể Liên kết Tổng quan (V1 - V6 Thực tế)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam linetype ortho
+skinparam roundcorner 6
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  HeaderBackgroundColor #ECEFF1
+}
+
+entity "app_user" as app_user
+entity "role" as role
+entity "user_role" as user_role
+entity "refresh_token" as refresh_token
+entity "address" as address
+entity "security_audit_event" as audit
+
+entity "category" as category
+entity "product" as product
+entity "sku" as sku
+entity "sku_price" as sku_price
+entity "product_media" as media
+entity "warehouse" as warehouse
+entity "inventory_balance" as inv_bal
+
+entity "cart" as cart
+entity "cart_item" as cart_item
+
+entity "commerce_order" as c_order
+entity "order_item" as o_item
+entity "payment_attempt" as p_att
+entity "payment_event" as p_evt
+entity "inventory_reservation" as inv_res
+entity "order_event" as o_evt
+
+app_user ||--o{ user_role
+role ||--o{ user_role
+app_user ||--o{ refresh_token
+app_user ||--o{ address
+app_user ||--o{ audit
+
+category ||--o{ category : "parent_id"
+category ||--o{ product
+product ||--o{ sku
+product ||--o{ media
+sku ||--o{ media : "sku_id (nullable)"
+sku ||--o{ sku_price
+sku ||--o{ inv_bal
+warehouse ||--o{ inv_bal
+
+app_user ||--o{ cart : "customer_id"
+cart ||--o{ cart_item
+sku ||--o{ cart_item
+
+app_user ||--o{ c_order : "customer_id"
+cart |o--o{ c_order : "cart_id"
+c_order ||--o{ o_item
+sku ||--o{ o_item
+c_order ||--o{ p_att
+p_att ||--o{ p_evt
+c_order ||--o{ inv_res
+o_item ||--o{ inv_res
+inv_bal ||--o{ inv_res
+c_order ||--o{ o_evt
+@enduml

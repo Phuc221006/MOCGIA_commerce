@@ -1,0 +1,65 @@
+@startuml
+title UC-12: Sơ đồ Use Case Đổi trả, Bảo hành, Khuyến mãi & Đánh giá Dự kiến
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 180
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam roundcorner 8
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  FontColor #1A1A1A
+  ArrowColor #455A64
+}
+skinparam usecase<<impl>> {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+skinparam usecase<<demo>> {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam usecase<<partial>> {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+}
+skinparam usecase<<planned>> {
+  BackgroundColor #F3E5F5
+  BorderColor #7B1FA2
+  BorderStyle dashed
+}
+
+actor "Khách hàng đã đăng nhập" as Customer
+actor "Nhân viên CSKH" as CSKH
+actor "Nhân viên vận hành" as Ops
+actor "Quản trị viên" as Admin
+
+rectangle "Phân hệ Hậu mãi, Khuyến mãi & Tương tác (PLANNED)" {
+  usecase "J12: Gửi yêu cầu đổi trả, sửa chữa & bảo hành" as J12 <<planned>>
+  usecase "J13: Thẩm định đổi trả, hoàn tiền (Maker-Checker)" as J13 <<planned>>
+  usecase "J14: Viết đánh giá sản phẩm đã mua" as J14 <<planned>>
+  usecase "J15: Kiểm duyệt đánh giá & phản hồi thương hiệu" as J15 <<planned>>
+  usecase "J16: Tạo chương trình khuyến mãi & phát hành Voucher" as J16 <<planned>>
+}
+
+Customer --> J12
+Customer --> J14
+CSKH --> J13
+Admin --> J13
+Ops --> J15
+Ops --> J16
+
+legend right
+  |= Màu sắc / Kiểu viền |= Trạng thái triển khai |
+  | <#E8F5E9> Xanh lá | Đã triển khai (IMPLEMENTED) |
+  | <#FFF8E1> Vàng cam | Đã triển khai — Chỉ Demo (DEMO ONLY) |
+  | <#E3F2FD> Xanh dương | Triển khai một phần (PARTIAL) |
+  | <#F3E5F5> Tím (nét đứt) | Dự kiến theo SRS (PLANNED) |
+endlegend
+
+@enduml

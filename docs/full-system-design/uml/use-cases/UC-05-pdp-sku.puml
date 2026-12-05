@@ -1,0 +1,67 @@
+@startuml
+title UC-05: Sơ đồ Use Case Chi tiết Sản phẩm và SKU
+left to right direction
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam dpi 180
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam roundcorner 8
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  FontColor #1A1A1A
+  ArrowColor #455A64
+}
+skinparam usecase<<impl>> {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+skinparam usecase<<demo>> {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam usecase<<partial>> {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+}
+skinparam usecase<<planned>> {
+  BackgroundColor #F3E5F5
+  BorderColor #7B1FA2
+  BorderStyle dashed
+}
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng đã đăng nhập" as Customer
+Guest <|-- Customer
+
+rectangle "Phân hệ Chi tiết Sản phẩm (PDP)" {
+  usecase "E01: Xem chi tiết sản phẩm, thông số & thư viện ảnh" as E01 <<impl>>
+  usecase "E02: Chọn biến thể thuộc tính & giải mã chính xác SKU" as E02 <<impl>>
+  usecase "E03: Kiểm tra trạng thái tồn kho định tính & giá hiệu lực" as E03 <<impl>>
+  usecase "E04: Chia sẻ liên kết giữ lựa chọn SKU (?sku=)" as E04 <<impl>>
+  usecase "E05: Ước tính phí & lịch giao lắp theo khu vực trên PDP" as E05 <<planned>>
+  usecase "E06: Xem đánh giá & xếp hạng sao sản phẩm" as E06 <<planned>>
+}
+
+Guest --> E01
+Guest --> E02
+Guest --> E03
+Guest --> E04
+Guest --> E05
+Guest --> E06
+E01 ..> E02 : <<include>>
+E02 ..> E03 : <<include>>
+
+legend right
+  |= Màu sắc / Kiểu viền |= Trạng thái triển khai |
+  | <#E8F5E9> Xanh lá | Đã triển khai (IMPLEMENTED) |
+  | <#FFF8E1> Vàng cam | Đã triển khai — Chỉ Demo (DEMO ONLY) |
+  | <#E3F2FD> Xanh dương | Triển khai một phần (PARTIAL) |
+  | <#F3E5F5> Tím (nét đứt) | Dự kiến theo SRS (PLANNED) |
+endlegend
+
+@enduml

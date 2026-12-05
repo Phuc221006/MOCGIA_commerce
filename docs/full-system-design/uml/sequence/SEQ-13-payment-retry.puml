@@ -1,0 +1,48 @@
+@startuml
+title SEQ-13: Thử thanh toán lại cho đơn chưa hoàn tất (FR-PAY-02)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam sequenceMessageAlign center
+skinparam roundcorner 6
+skinparam participant {
+  BackgroundColor #F8F9FA
+  BorderColor #455A64
+}
+skinparam actor {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam database {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+
+actor "Khách hàng" as User
+participant "OrderDetail\n(/orders/[orderNumber])" as FE
+participant "PaymentController" as Ctrl
+participant "PaymentService" as Svc
+participant "OrderService" as Ord
+participant "InventoryService" as Inv
+database "PostgreSQL" as DB
+
+User -> FE : Nhấn "Thanh toán lại" trên đơn hàng FAILED / CANCELLED
+FE -> Ctrl : POST /api/v1/orders/{number}/payments (Idempotency-Key, X-XSRF-TOKEN)
+Ctrl -> Svc : retry(orderNumber, customerId, guestToken, idempotencyKey)
+Svc -> Ord : authorized(orderNumber, customerId, guestToken)
+Ord -> DB : SELECT commerce_order (kiểm tra chủ sở hữu JWT hoặc X-Guest-Order-Token)
+Svc -> Ord : locked(orderId)
+alt Idempotency-Key đã dùng cho attempt trước trên đơn này
+  Svc --> Ctrl : Order hiện tại (200 OK — Replay)
+else Đơn chưa PAID, phương thức SIMULATOR, chưa hết hạn
+  Svc -> Inv : reserve(orderId, orderItems, expiresAt)
+  Inv -> DB : Tái giữ tồn kho (nếu trước đó đã RELEASED)
+  Svc -> DB : INSERT payment_attempt mới (status='PENDING', provider_reference mới)
+  Svc -> Ord : event(orderId, "PAYMENT_RETRY_CREATED", ...)
+  Svc --> Ctrl : OrderDtos.Order (kèm activePaymentAttempt & simulationToken mới)
+  Ctrl --> FE : 200 OK
+  FE --> User : Hiển thị phiên mô phỏng thanh toán mới
+end
+@enduml

@@ -1,0 +1,56 @@
+@startuml
+title SEQ-12: Thanh toán qua Cổng mô phỏng đã ký HMAC (FR-PAY-02..06)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam sequenceMessageAlign center
+skinparam roundcorner 6
+skinparam participant {
+  BackgroundColor #F8F9FA
+  BorderColor #455A64
+}
+skinparam actor {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam database {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+
+actor "Khách hàng /\nSimulator UI" as User
+participant "OrderDetail /\nCheckoutPage" as FE
+participant "DemoPaymentController\n(@Profile qa,demo)" as Ctrl
+participant "PaymentService" as Svc
+participant "OrderService" as Ord
+participant "InventoryService" as Inv
+database "PostgreSQL" as DB
+
+User -> FE : Chọn kết quả mô phỏng (SUCCEEDED / FAILED / CANCELLED)
+FE -> Ctrl : POST /api/v1/demo/payments/{attemptId}/events (EventInput + simulationToken)
+Ctrl -> Svc : event(attemptId, customerId, guestToken, input)
+Svc -> DB : SELECT payment_attempt FOR UPDATE
+Svc -> Ord : locked(orderId) & authorize(order, customerId, guestToken)
+Svc -> Svc : Xác thực chữ ký HMAC simulationToken & kiểm tra amount/currency khớp
+alt providerEventId đã tồn tại (cùng payloadHash)
+  Svc --> Ctrl : Order hiện tại (200 OK — Idempotent replay)
+else Sự kiện mới hợp lệ
+  Svc -> DB : INSERT payment_event
+  alt status == "SUCCEEDED" (và đơn chưa EXPIRED)
+    Svc -> Inv : consume(orderId)
+    Inv -> DB : UPDATE inventory_balance (on_hand-, reserved-) & reservation (CONSUMED)
+    Svc -> DB : UPDATE payment_attempt='SUCCEEDED', commerce_order (order_status='CONFIRMED', payment_status='PAID')
+    Svc -> Ord : event(orderId, "PAYMENT_SUCCEEDED", ...)
+  else status == "FAILED" hoặc "CANCELLED"
+    Svc -> Inv : release(orderId)
+    Inv -> DB : UPDATE inventory_balance (reserved-) & reservation (RELEASED)
+    Svc -> DB : UPDATE payment_attempt & commerce_order (payment_status=status)
+    Svc -> Ord : event(orderId, "PAYMENT_" + status, ...)
+  end
+  Svc --> Ctrl : OrderDtos.Order
+  Ctrl --> FE : 200 OK
+  FE --> User : Cập nhật trạng thái đơn & thanh toán
+end
+@enduml

@@ -1,0 +1,53 @@
+@startuml
+title SEQ-07: Thêm sản phẩm (SKU) vào giỏ hàng (FR-CAR-01..04)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam sequenceMessageAlign center
+skinparam roundcorner 6
+skinparam participant {
+  BackgroundColor #F8F9FA
+  BorderColor #455A64
+}
+skinparam actor {
+  BackgroundColor #FFF8E1
+  BorderColor #EF6C00
+}
+skinparam database {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+}
+
+actor "Khách hàng" as User
+participant "VariantSelector /\nCartPage" as FE
+participant "CartController" as Ctrl
+participant "CartService" as Svc
+participant "CartRepository" as Repo
+participant "PricingService" as Price
+participant "InventoryService" as Inv
+database "PostgreSQL" as DB
+
+User -> FE : Chọn biến thể, số lượng & nhấn "Thêm vào giỏ"
+FE -> Ctrl : POST /api/v1/cart/items (X-XSRF-TOKEN, {skuId, quantity})
+Ctrl -> Ctrl : Rate limit CART_MUTATION (60/phút) & kiểm tra JSON chặt
+Ctrl -> Svc : add(customerId, guestToken, skuId, quantity)
+Svc -> Repo : sku(skuId)
+Repo -> DB : SELECT sku + product (PUBLISHED)
+Svc -> Price : getCurrentPrice(skuId, "storefront", now)
+Svc -> Inv : availableToPromise()
+Svc -> Svc : Kiểm tra ATP >= tổng SL, không cho phép transfer, SL <= min(10, max_per_order)
+alt Hợp lệ
+  Svc -> Repo : Tìm/khóa giỏ hoặc create() mới nếu Guest chưa có
+  Repo -> DB : INSERT/UPDATE cart & cart_item (không thay đổi inventory_balance)
+  Svc -> Svc : Reprice toàn bộ giỏ hàng & gia hạn expires_at
+  Svc --> Ctrl : Result(Cart, newGuestToken)
+  Ctrl --> FE : 200 OK (+ Set-Cookie MG_CART nếu mới)
+  FE --> User : Cập nhật số lượng giỏ & hiển thị thông báo
+else Vi phạm tồn / giá / giới hạn
+  Svc --> Ctrl : 400 / 404 (QUANTITY_UNAVAILABLE, SKU_UNAVAILABLE, ...)
+  Ctrl --> FE : Lỗi cấu trúc
+  FE --> User : Hiển thị lý do cụ thể
+end
+@enduml

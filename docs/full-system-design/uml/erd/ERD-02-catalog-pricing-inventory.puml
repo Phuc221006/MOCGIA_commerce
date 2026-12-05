@@ -1,0 +1,120 @@
+@startuml
+title ERD-02: Module Catalog, Giá & Tồn kho (V2__catalog_foundation.sql)
+
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam dpi 170
+skinparam linetype ortho
+skinparam roundcorner 6
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  HeaderBackgroundColor #ECEFF1
+}
+
+entity "category" {
+  * id : uuid <<PK>>
+  --
+  parent_id : uuid <<FK>>
+  * code : varchar(64) <<UNIQUE>>
+  * slug : varchar(120) <<UNIQUE>>
+  * name : varchar(200)
+}
+
+entity "product" {
+  * id : uuid <<PK>>
+  --
+  * category_id : uuid <<FK>>
+  * slug : varchar(140) <<UNIQUE>>
+  * name : varchar(200)
+  * room_ids : text[]
+  * style_ids : text[]
+  * status : varchar(16)
+  * display_rank : integer
+  * is_demo : boolean
+}
+
+entity "product_attribute" {
+  * id : uuid <<PK>>
+  --
+  * code : varchar(64) <<UNIQUE>>
+  * name : varchar(120)
+}
+
+entity "product_attribute_value" {
+  * id : uuid <<PK>>
+  --
+  * attribute_id : uuid <<FK>>
+  * code : varchar(64)
+  * label : varchar(120)
+}
+
+entity "sku" {
+  * id : uuid <<PK>>
+  --
+  * product_id : uuid <<FK>>
+  * sku_code : varchar(64) <<UNIQUE>>
+  * status : varchar(16)
+  * fulfillment_type : varchar(24)
+  * max_per_order : integer
+  * option_signature : text
+}
+
+entity "sku_option_value" {
+  * sku_id : uuid <<PK, FK>>
+  * attribute_id : uuid <<PK, FK>>
+  --
+  * product_id : uuid <<FK>>
+  * value_id : uuid <<FK>>
+}
+
+entity "product_media" {
+  * id : uuid <<PK>>
+  --
+  * product_id : uuid <<FK>>
+  sku_id : uuid <<FK>>
+  * url : text
+  * role : varchar(16)
+  * display_order : integer
+}
+
+entity "sku_price" {
+  * id : uuid <<PK>>
+  --
+  * sku_id : uuid <<FK>>
+  * channel : varchar(32)
+  * currency : char(3)
+  * amount : numeric(19,0)
+  * effective_from : timestamptz
+  effective_to : timestamptz
+}
+
+entity "warehouse" {
+  * id : uuid <<PK>>
+  --
+  * code : varchar(64) <<UNIQUE>>
+  * name : varchar(120)
+}
+
+entity "inventory_balance" {
+  * sku_id : uuid <<PK, FK>>
+  * warehouse_id : uuid <<PK, FK>>
+  --
+  * on_hand : integer
+  * reserved : integer
+  * blocked : integer
+}
+
+category |o--o{ category
+category ||--o{ product
+product ||--o{ sku
+product ||--o{ product_media
+sku |o--o{ product_media
+product_attribute ||--o{ product_attribute_value
+sku ||--o{ sku_option_value
+product_attribute_value ||--o{ sku_option_value
+sku ||--o{ sku_price
+sku ||--o{ inventory_balance
+warehouse ||--o{ inventory_balance
+@enduml
