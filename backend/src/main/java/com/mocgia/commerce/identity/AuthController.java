@@ -101,7 +101,7 @@ public class AuthController {
         try { limits.check(event+":"+request.getRemoteAddr(),count); }
         catch(ApiException denied) { store.audit(null,event,"DENIED",correlation(request)); throw denied; }
     }
-    static String correlation(HttpServletRequest request) {
+    public static String correlation(HttpServletRequest request) {
         Object value=request.getAttribute(CorrelationIdFilter.ATTRIBUTE);
         return value instanceof String id?id:UUID.randomUUID().toString();
     }

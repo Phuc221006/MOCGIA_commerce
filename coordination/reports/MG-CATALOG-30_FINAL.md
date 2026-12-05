@@ -29,3 +29,15 @@ Base: `demo/1201-checkout` at `9d2bee6`
 ## Remaining review
 
 Antigravity owns the final independent visual QA pass on this 30-product runtime. No main merge or production deployment was performed.
+
+## MG-016A stabilization evidence
+
+- Baseline `origin/main` was `733ee81`. PR #7 merge commit `3d36638` is reachable from `origin/demo/1201-checkout`, not from `origin/main`; the missing catalog was therefore a branch-target divergence, not a missing source commit.
+- `stabilization/mg-016a` integrates `origin/demo/1201-checkout` with `--no-ff`. V1–V6 migration files and existing business source were not edited; V6 is unchanged.
+- Static cross-check: V6 contributes 23 new product values to the seven V3 products for 30 published products; local product covers = 30; media manifest entries = 30; catalog plan products = 30; missing local media = 0; duplicate manifest slugs = 0.
+- Clean test database migration reached Flyway V6 and reported 30 published products, 35 SKUs/prices/balances and 31 distinct cover URLs (the extra draft/legacy rows are expected from V3/V6 coexistence).
+- Frontend `npm run lint` passed and `npm run build` passed with 20 routes. Headless browser smoke returned HTTP 200 for `/catalog`, `/login`, `/cart`, `/checkout` and `/orders`; Catalog API `pageSize=48` returned 30 items and 30 total.
+- Backend full suite was executed with no skipped tests on a new isolated database. Result: **88 tests, 0 skipped, 1 failure, 14 errors**. Flyway V1–V6 applied successfully. Failures are existing checkout/inventory test behavior (for example the concurrency test expected `on_hand=10` but observed `5` after reservation cleanup); no backend business source file changed in this catalog integration.
+- `npm ci` could not complete in the stabilization worktree because the package registry/install process stalled; the verification used the already-installed dependency tree from the catalog worktree and the same lockfile. No dependency files were changed.
+
+MG-016A is ready for review as an integration PR, but not a claim of full regression PASS until the pre-existing checkout/inventory test failures are separately triaged.

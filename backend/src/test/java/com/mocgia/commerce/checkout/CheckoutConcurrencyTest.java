@@ -44,7 +44,7 @@ class CheckoutConcurrencyTest {
         for(int i=0;i<2;i++) {
             String guest=carts.get(null,null).newGuestToken();carts.add(null,guest,SKU,(int)available);guests.add(guest);
             Quote quote=checkout.quote(null,guest,new QuoteInput("Khách Race","0901234567","race@example.test",new Address("12 Đường Demo","Phường Demo","Hồ Chí Minh"),null));
-            inputs.add(new CreateInput(quote.quoteId(),"COD",true));
+            inputs.add(new CreateInput(quote.quoteId(),"SIMULATOR",true));
         }
         ExecutorService executor=Executors.newFixedThreadPool(2);CountDownLatch ready=new CountDownLatch(2),start=new CountDownLatch(1);
         Queue<Created> created=new ConcurrentLinkedQueue<>();List<Future<Object>> futures=new ArrayList<>();
@@ -64,5 +64,31 @@ class CheckoutConcurrencyTest {
             for(Created result:created)new TransactionTemplate(transactions).executeWithoutResult(status->later.expireLocked(orders.authorized(result.order().orderNumber(),null,result.order().guestAccessToken())));
         }
         assertThat(jdbc.queryForList("select on_hand,reserved,blocked from inventory_balance where sku_id=? order by warehouse_id",SKU)).isEqualTo(before);
+    }
+
+    @Test @Timeout(45) void twoOwnersCompetingForLastAvailableStockWithCodCannotOversell() throws Exception {
+        long available=inventory.availableToPromise().get(SKU);assertThat(available).isBetween(1L,10L);
+        var before=jdbc.queryForList("select warehouse_id,on_hand,reserved,blocked from inventory_balance where sku_id=? order by warehouse_id",SKU);
+        List<String> guests=new ArrayList<>();List<CreateInput> inputs=new ArrayList<>();List<String> keys=List.of(UUID.randomUUID().toString(),UUID.randomUUID().toString());
+        Queue<Created> created=new ConcurrentLinkedQueue<>();
+        try {
+            for(int i=0;i<2;i++) {
+                String guest=carts.get(null,null).newGuestToken();carts.add(null,guest,SKU,(int)available);guests.add(guest);
+                Quote quote=checkout.quote(null,guest,new QuoteInput("Khách COD Race","0901234567","cod-race@example.test",new Address("12 Đường Demo","Phường Demo","Hồ Chí Minh"),null));
+                inputs.add(new CreateInput(quote.quoteId(),"COD",true));
+            }
+            ExecutorService executor=Executors.newFixedThreadPool(2);CountDownLatch ready=new CountDownLatch(2),start=new CountDownLatch(1);List<Future<Object>> futures=new ArrayList<>();
+            try {
+                for(int i=0;i<2;i++){final int owner=i;futures.add(executor.submit(()->{ready.countDown();if(!start.await(5,TimeUnit.SECONDS))throw new IllegalStateException("COD race did not start");try{Created result=checkout.create(null,guests.get(owner),keys.get(owner),inputs.get(owner));created.add(result);return result;}catch(ApiException failure){return failure;}}));}
+                assertThat(ready.await(5,TimeUnit.SECONDS)).isTrue();start.countDown();List<Object> results=new ArrayList<>();for(Future<Object> future:futures)results.add(future.get(20,TimeUnit.SECONDS));
+                assertThat(results.stream().filter(Created.class::isInstance).count()).isEqualTo(1);assertThat(results.stream().filter(ApiException.class::isInstance).count()).isEqualTo(1);
+                assertThat(created.peek().order().paymentMethod()).isEqualTo("COD");assertThat(created.peek().order().orderStatus()).isEqualTo("CONFIRMED");assertThat(created.peek().order().paymentStatus()).isEqualTo("UNPAID");
+                assertThat(jdbc.queryForObject("select min(available_to_promise) from inventory_balance",Long.class)).isGreaterThanOrEqualTo(0);
+                assertThat(jdbc.queryForObject("select sum(on_hand) from inventory_balance where sku_id=?",Long.class,SKU)).isEqualTo(((Number)before.get(0).get("on_hand")).longValue()-available);
+                assertThat(jdbc.queryForObject("select sum(reserved) from inventory_balance where sku_id=?",Long.class,SKU)).isEqualTo(((Number)before.get(0).get("reserved")).longValue());
+            } finally {start.countDown();executor.shutdownNow();assertThat(executor.awaitTermination(10,TimeUnit.SECONDS)).isTrue();}
+        } finally {
+            for(var row:before)jdbc.update("update inventory_balance set on_hand=?,reserved=?,blocked=?,version=version+1 where sku_id=? and warehouse_id=?",row.get("on_hand"),row.get("reserved"),row.get("blocked"),SKU,row.get("warehouse_id"));
+        }
     }
 }

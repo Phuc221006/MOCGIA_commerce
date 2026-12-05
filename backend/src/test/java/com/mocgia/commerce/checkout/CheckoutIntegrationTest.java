@@ -53,7 +53,9 @@ class CheckoutIntegrationTest {
         Order order=checkout.create(null,guest,"cod-checkout-1",new CreateInput(quote.quoteId(),"COD",true)).order();
         assertThat(order.orderStatus()).isEqualTo("CONFIRMED");assertThat(order.paymentStatus()).isEqualTo("UNPAID");assertThat(order.fulfillmentStatus()).isEqualTo("UNFULFILLED");assertThat(order.paymentAttempt()).isNull();
         assertThat(order.guestAccessToken()).hasSize(43);assertThat(order.shipping().address().line1()).isEqualTo("12 Đường Mộc");assertThat(order.items().get(0).unitPrice()).isEqualTo("18900000");
-        assertThat(carts.get(null,guest).cart().items()).isEmpty();assertThat(jdbc.queryForObject("select sum(reserved) from inventory_balance where sku_id=?",Long.class,SKU)).isEqualTo(reservedBefore+1);
+        assertThat(carts.get(null,guest).cart().items()).isEmpty();
+        assertThat(jdbc.queryForObject("select sum(reserved) from inventory_balance where sku_id=?",Long.class,SKU)).isEqualTo(reservedBefore);
+        assertThat(jdbc.queryForObject("select sum(on_hand) from inventory_balance where sku_id=?",Long.class,SKU)).isEqualTo(onHandBefore-1);
         assertThat(jdbc.queryForObject("select count(*) from order_event where event_type='ORDER_CREATED' and order_id=(select id from commerce_order where order_number=?)",Long.class,order.orderNumber())).isEqualTo(1);
     }
     @Test void checkoutReplayReturnsSameOrderAndCapabilityButChangedPayloadConflicts() {
