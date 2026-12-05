@@ -1,32 +1,50 @@
-# MG-018 Admin Product API Contract
+# MG-018B Admin Product API Contract
 
-Status: backend implementation contract. All endpoints require a fully authenticated staff JWT (`admin_mfa=true`) and use server-side permissions. No V8 migration is required; the API reuses the V2 catalog tables and V7 admin security.
+Status: implementation contract for MG-018B. All endpoints require a fully authenticated staff JWT with `admin_mfa=true`; authorization is enforced server-side.
 
 ## Permissions
 
-- `admin:catalog:read`: ADMIN and OPERATIONS; read-only catalog views for WAREHOUSE and CUSTOMER_SERVICE are deferred.
-- `admin:catalog:write`: ADMIN and OPERATIONS.
-- `admin:pricing:write`: ADMIN and OPERATIONS.
+- `admin:catalog:read`: ADMIN, OPERATIONS and WAREHOUSE.
+- `admin:catalog:write`: OPERATIONS only.
+- `admin:pricing:read`: ADMIN, OPERATIONS and CUSTOMER_SERVICE.
+- `admin:pricing:write`: OPERATIONS only.
+
+These identifiers follow `ACTOR_PERMISSION_MATRIX.md`. ADMIN is not granted catalog or pricing write access by this contract.
+
+## Response and pagination
+
+Successful responses use the existing `Envelope` wrapper. DTO fields are camelCase. Product list pagination is zero-based: `page >= 0`, `1 <= pageSize <= 100`; the response contains `items`, `page`, `pageSize`, `total`, `totalItems`, `totalPages`, and `counts`. Search accepts `q` or compatibility alias `search`; status accepts `DRAFT`, `PUBLISHED`, or `ARCHIVED`.
 
 ## Categories
 
-`GET /api/v1/admin/categories?search=&includeArchived=false`, `GET /api/v1/admin/categories/{id}`,
-`POST /api/v1/admin/categories`, `PUT /api/v1/admin/categories/{id}`, `POST /api/v1/admin/categories/{id}/reorder`, and `POST /api/v1/admin/categories/{id}/archive`.
+`GET /api/v1/admin/categories?q=&search=&includeArchived=false`, `GET /api/v1/admin/categories/{id}`, `POST /api/v1/admin/categories`, `PUT /api/v1/admin/categories/{id}`, `POST /api/v1/admin/categories/{id}/reorder`, and `POST /api/v1/admin/categories/{id}/archive`.
 
-Category requests use `{code, slug, name, parentId, displayOrder}`. Code and slug are unique; parent cycles and archiving a category referenced by a published product are rejected.
+Requests use `{code, slug, name, parentId, displayOrder}`. Code and slug are unique; parent cycles and archiving a category referenced by a published product are rejected.
 
 ## Products and SKUs
 
-`GET /api/v1/admin/products?page=0&pageSize=20&search=&status=` and `GET /api/v1/admin/products/{id}` provide management views. `POST /api/v1/admin/products` creates DRAFT; `PUT /api/v1/admin/products/{id}` requires `version`; `POST /{id}/publish` and `POST /{id}/archive` transition lifecycle state. Generic PATCH is not exposed.
+`GET /api/v1/admin/products?page=0&pageSize=20&q=&status=` and `GET /api/v1/admin/products/{id}` provide management views. `POST /api/v1/admin/products` creates DRAFT; `PUT /api/v1/admin/products/{id}` requires `version`; `POST /api/v1/admin/products/{id}/publish` and `/archive` transition lifecycle state. Generic PATCH is not exposed.
 
-SKU endpoints are `GET /products/{id}/skus`, `POST /products/{id}/skus`, `PUT /skus/{id}` (identity fields immutable), `POST /skus/{id}/activate`, and `POST /skus/{id}/discontinue`. The database validates SKU code, variant uniqueness, dimensions and immutable identity.
+SKU endpoints are `GET /api/v1/admin/products/{id}/skus`, `POST /api/v1/admin/products/{id}/skus`, `PUT /api/v1/admin/skus/{id}`, `POST /api/v1/admin/skus/{id}/activate`, and `POST /api/v1/admin/skus/{id}/discontinue`. SKU identity is immutable; database constraints validate uniqueness and dimensions.
 
-## Media and pricing
+`GET /api/v1/admin/attributes` returns attribute definitions with nested `{id, code, label, required, values[]}`. Product detail includes `requiredAttributeIds`.
 
-Media endpoints are `GET /products/{id}/media`, `POST /products/{id}/media`, `POST /media/{id}/cover`, `POST /media/{id}/reorder`, and `DELETE /media/{id}`. The MVP accepts an already-managed HTTPS asset URL plus dimensions and alt text; it does not fetch arbitrary URLs or accept file/SVG/HTML uploads.
+## Media
 
-Pricing endpoints are `GET /skus/{id}/prices`, `POST /skus/{id}/prices`. A new interval never overwrites history; PostgreSQL exclusion and history triggers reject overlap or mutation.
+`GET /api/v1/admin/products/{id}/media`, multipart `POST /api/v1/admin/products/{id}/media` (`file`, `alt`, optional `skuId`), `PUT /api/v1/admin/products/{id}/media/reorder` (`{orderedIds}`), `PUT /api/v1/admin/media/{id}`, `POST /api/v1/admin/media/{id}/cover`, `POST /api/v1/admin/media/{id}/reorder`, and `DELETE /api/v1/admin/media/{id}`.
 
-Stable errors include `MFA_REQUIRED`, `INSUFFICIENT_PERMISSION`, `VERSION_CONFLICT`, `PUBLISH_NOT_READY`, `CATEGORY_CYCLE`, `CATEGORY_IN_USE`, `SKU_IDENTITY_IMMUTABLE`, `INVALID_MEDIA_URL`, and `PRICE_OVERLAP`.
+Upload accepts JPG/JPEG, PNG and WebP only. The backend validates declared MIME, magic bytes, dimensions and a 10 MiB limit, generates a UUID filename, stores outside Git, and serves `/api/v1/admin/media/assets/{filename}`. SVG/HTML, path traversal and arbitrary remote URL fetching are rejected. Existing HTTPS-managed media remains supported.
 
-Every mutation writes an append-only audit event with actor, action, resource, correlation ID and filtered metadata.
+## Pricing
+
+Canonical endpoints are `GET /api/v1/admin/skus/{id}/prices` and `POST /api/v1/admin/skus/{id}/prices`. A new interval never overwrites history; currency is VND and PostgreSQL constraints reject overlap or mutation. The frontend must not use the legacy `/pricing` path.
+
+## Errors and audit
+
+Stable errors include `MFA_REQUIRED`, `INSUFFICIENT_PERMISSION`, `VERSION_CONFLICT`, `PUBLISH_NOT_READY`, `CATEGORY_CYCLE`, `CATEGORY_IN_USE`, `CATEGORY_DUPLICATE`, `INVALID_CATEGORY`, `SKU_INVALID_OR_DUPLICATE`, `SKU_IDENTITY_IMMUTABLE`, `MEDIA_TYPE_INVALID`, `MEDIA_SIZE_INVALID`, `MEDIA_CONTENT_INVALID`, `MEDIA_PATH_INVALID`, `MEDIA_STORAGE_ERROR`, `PRICE_OVERLAP`, and `INVALID_REQUEST`.
+
+Every mutation writes an append-only audit event with actor, action, resource, timestamp, correlation ID and filtered metadata. Secrets, tokens and raw sensitive PII are not written.
+
+## Frontend handoff
+
+Antigravity must align `admin-product-api.ts` to PUT for update/reorder operations, use `q` or supported `search`, use `/skus/{id}/prices`, consume camelCase envelopes, and use the multipart media contract above. Backend source and contract are handed off with the MG-018B commit SHA.
