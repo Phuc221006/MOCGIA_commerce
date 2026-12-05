@@ -26,3 +26,5 @@ springdoc:
     path: /swagger-ui.html
 auth:
   dev-token-exposure: false
+admin:
+  media-public-base-url: ${ADMIN_MEDIA_PUBLIC_BASE_URL:http://127.0.0.1:8081/api/v1/admin/media/assets}
