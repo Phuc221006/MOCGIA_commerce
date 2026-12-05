@@ -9,3 +9,15 @@ Updated 2026-11-30. This file introduces **no new product or architecture approv
 - Existing approved milestone decisions are recorded only in `docs/coordination/DECISIONS.md` (including scoped MG-013 stack authorization and DEC-039 guest checkout). Open policy decisions remain open.
 
 No new decision is recorded here without the authorized decision maker's approval.
+
+## MG-017B Product Owner decisions — 2026-12-04
+
+The Product Owner explicitly approved the following bounded Admin Foundation policies:
+
+- `PO-DEC-ADM-01`: TOTP MFA is mandatory for all staff accounts.
+- `PO-DEC-ADM-02`: Inventory adjustments over 20 units or 50,000,000 VND require Maker-Checker; the requester cannot approve their own request.
+- `PO-DEC-ADM-03`: COD is marked `PAID` only after separate reconciliation confirms actual receipt; `DELIVERED` does not imply `PAID`.
+- `PO-DEC-ADM-04`: Apply least privilege, PII masking and audit logging for sensitive personal-data access.
+- `PO-DEC-ADM-05`: Product/SKU hard delete is prohibited; use `ARCHIVE` or disable selling.
+
+Status: APPROVED FOR MG-017B FOUNDATION SCOPE ONLY. SRS v1.0 remains pending approval. Maker-Checker execution, PII workflows, COD reconciliation and Product Management CRUD remain deferred unless separately implemented and reviewed.

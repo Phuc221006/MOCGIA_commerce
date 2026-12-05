@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getGuestToken, getOrder, isJustCreatedGuestOrder, money, retryPayment, simulatePayment, type Order } from "@/lib/checkout";
+import ProductThumb from "@/components/catalog/ProductThumb";
+import { fallbackProductImageSrc, resolveProductImageSrc } from "@/lib/product-media";
 
 const orderLabels: Record<string, string> = {
   PENDING_PAYMENT: "Chờ thanh toán",
@@ -226,12 +228,24 @@ export default function OrderDetail({ orderNumber }: { orderNumber: string }) {
               <h2>Sản phẩm đã đặt (Snapshot)</h2>
               <ul>
                 {order.items.map((item) => (
-                  <li key={item.skuId}>
-                    {item.productName} {item.variant && `— ${item.variant}`} × {item.quantity}
-                    <br />
-                    <span className="checkout-muted">SKU {item.skuCode} · {money(item.unitPrice, order.currency)}/sp</span>
-                    <br />
-                    <strong>{money(item.subtotal, order.currency)}</strong>
+                  <li key={item.skuId} className="checkout-item-row">
+                    <div className="checkout-item-photo">
+                      <ProductThumb
+                        src={resolveProductImageSrc(item.imageUrl, undefined, item.productName)}
+                        fallbackSrc={fallbackProductImageSrc(undefined, item.productName)}
+                        alt={item.productName}
+                        width={800}
+                        height={1000}
+                        fallbackText="Ảnh"
+                      />
+                    </div>
+                    <div>
+                      {item.productName} {item.variant && `— ${item.variant}`} × {item.quantity}
+                      <br />
+                      <span className="checkout-muted">SKU {item.skuCode} · {money(item.unitPrice, order.currency)}/sp</span>
+                      <br />
+                      <strong>{money(item.subtotal, order.currency)}</strong>
+                    </div>
                   </li>
                 ))}
               </ul>

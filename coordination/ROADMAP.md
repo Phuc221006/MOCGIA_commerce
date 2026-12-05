@@ -1,11 +1,12 @@
 # Recovery and delivery roadmap
 
-Updated 2026-11-30. This sequence records gates, not dates or sign-offs. SRS v1.0 remains pending approval (`docs/SRS/SRS_Thuong_mai_dien_tu_Noi_that_Moc_Gia_v1.0.docx`).
+Updated 2026-12-03 after MG-016A. This sequence records gates, not dates or sign-offs. SRS v1.0 remains pending approval.
 
-1. **RECOVERY-001:** preserve current 18 modified and 39 untracked files, audit secrets/history, remove unsafe configuration defaults, run build/tests, document observed state, and open a recovery PR against `main` only while GitHub is private. Evidence: `coordination/reports/RECOVERY-001.md`.
-2. **Review recovery PR:** Antigravity reviews architecture/security/QA, and the Product Owner resolves any material business or UI decisions. No automatic merge. Evidence: Coordination Hub task and PR review.
-3. **Close safety and verification gaps:** resolve production demo seeding, rotate any real exposed credential, run production-profile migration tests and current browser QA. Evidence: `coordination/BACKLOG.md` P0/P1 and linked test results.
-4. **Re-baseline SRS and contracts:** close the SRS gap review, approve applicable ADR/API/ERD decisions, then select the next vertical slice. Evidence: `docs/coordination/DECISIONS.md`, `docs/api`, `docs/data`.
-5. **Next business slice after approval:** checkout, immutable order snapshot, expiring reservation and verified payment webhook, followed by fulfillment and after-sales with independent statuses. Source: SRS FR-CHK/ORD/PAY/FUL/AFT and invariants in `AGENTS.md`.
+1. **Baseline stabilization:** integrate only verified catalog-30 changes, preserve applied migrations/data, and record clean DB, frontend and browser evidence.
+2. **SRS and contract gate:** complete SRS gap review and approve applicable ADR/API/ERD decisions before new business scope.
+3. **Safety and verification:** keep production/default Flyway schema-only, resolve remaining provider/credential policies and maintain current browser QA evidence.
+4. **Admin Foundation:** implement backend MFA/RBAC/audit foundation on forward V7, then hand off the frozen contract to Antigravity for frontend and independent QA.
+5. **Product Management planning:** approve product/SKU/media/price lifecycle and API/permission contracts; do not change V1–V7 applied migrations.
+6. **Next vertical slice after approval:** checkout, immutable order snapshot, expiring reservation and verified payment webhook, followed by fulfillment and after-sales with independent statuses.
 
-This follows the repository phase gates: SRS gap review → ADR/API/ERD → design/scaffolding → vertical slice → QA → release (`AGENTS.md`). No production deployment is authorized here.
+No production deployment or main merge is authorized by this roadmap.
