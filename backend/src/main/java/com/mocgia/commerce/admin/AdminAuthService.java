@@ -157,6 +157,33 @@ public class AdminAuthService {
         return staff(id);
     }
 
+    /** Local/demo-only caller used by the interactive provisioning CLI; never exposed as HTTP. */
+    public List<AdminDtos.Staff> provisionQaStaff(List<QaStaff> inputs, String correlation) {
+        if (inputs == null || inputs.size() != 2) throw new IllegalArgumentException("Exactly two QA staff accounts are required.");
+        Set<String> allowed = Set.of("owner@mocgia.local", "operations@mocgia.local");
+        Set<String> emails = new HashSet<>();
+        for (QaStaff input : inputs) {
+            String email = input.email().strip().toLowerCase(Locale.ROOT);
+            if (!allowed.contains(email) || !emails.add(email)) throw new IllegalArgumentException("Only the approved QA staff emails may be provisioned.");
+            if (!Set.of("ADMIN", "OPERATIONS").contains(input.role())) throw new IllegalArgumentException("Only ADMIN and OPERATIONS may be provisioned.");
+            tokens.validatePassword(input.password());
+            if (!jdbc.queryForList("select id from app_user where email_normalized=?", email).isEmpty())
+                throw new IllegalStateException("Refusing to modify an existing account: " + email);
+        }
+        List<AdminDtos.Staff> created = new ArrayList<>();
+        for (QaStaff input : inputs) {
+            UUID id = UUID.randomUUID();
+            jdbc.update("insert into app_user(id,email,password_hash,full_name,email_verified) values (?,?,?,?,true)",
+                    id, input.email().strip(), encoder.encode(input.password()), input.fullName().strip());
+            jdbc.update("insert into user_role(user_id,role_code) values (?,?)", id, input.role());
+            audit(id, "STAFF_PROVISIONED", "SUCCESS", correlation, "{\"role\":\"" + input.role() + "\",\"mfa\":\"not_enrolled\"}");
+            created.add(staff(id));
+        }
+        return created;
+    }
+
+    public record QaStaff(String email, String fullName, String role, String password) {}
+
     @Transactional(readOnly = true)
     public List<AdminDtos.Staff> staff(Jwt jwtToken) { authorization.requireFull(jwtToken, "ADMIN"); return jdbc.query("select u.id,u.email,u.full_name,u.status,exists(select 1 from staff_mfa m where m.user_id=u.id and m.enabled) mfa_enabled from app_user u join user_role r on r.user_id=u.id where r.role_code in ('ADMIN','OPERATIONS','WAREHOUSE','CUSTOMER_SERVICE') order by u.email", (rs,n) -> staff(rs.getObject("id",UUID.class))); }
 
