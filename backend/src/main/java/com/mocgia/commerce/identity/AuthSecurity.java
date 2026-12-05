@@ -61,7 +61,7 @@ public class AuthSecurity {
         var roles = new JwtGrantedAuthoritiesConverter(); roles.setAuthoritiesClaimName("roles"); roles.setAuthorityPrefix("ROLE_");
         converter.setJwtGrantedAuthoritiesConverter(roles);
         var cors = new CorsConfiguration(); cors.setAllowedOrigins(Arrays.asList(origins.split(",")));
-        cors.setAllowedMethods(List.of("GET","POST","PATCH","DELETE","OPTIONS"));
+        cors.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization","Content-Type","X-XSRF-TOKEN","Idempotency-Key","X-Guest-Order-Token")); cors.setAllowCredentials(true);
         var source = new UrlBasedCorsConfigurationSource(); source.registerCorsConfiguration("/**",cors);
         http.cors(c -> c.configurationSource(source))
@@ -78,7 +78,9 @@ public class AuthSecurity {
                     .requestMatchers("/api/v1/admin/auth/login","/api/v1/admin/auth/bootstrap",
                             "/api/v1/admin/auth/refresh","/api/v1/admin/auth/logout").permitAll()
                     .requestMatchers("/api/v1/admin/auth/mfa/**","/api/v1/admin/auth/session","/api/v1/admin/auth/permissions",
-                            "/api/v1/admin/audit-events","/api/v1/admin/staff").authenticated()
+                            "/api/v1/admin/audit-events","/api/v1/admin/staff",
+                            "/api/v1/admin/categories/**","/api/v1/admin/products/**","/api/v1/admin/skus/**",
+                            "/api/v1/admin/media/**","/api/v1/admin/attributes").authenticated()
                     .anyRequest().denyAll())
             .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)))
             .exceptionHandling(e -> e.authenticationEntryPoint((request,response,error) -> {
