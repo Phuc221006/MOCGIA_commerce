@@ -119,10 +119,10 @@ public class AdminAuthService {
     public AdminDtos.Permissions permissions(Jwt jwtToken) {
         authorization.requireFull(jwtToken);
         Set<String> roles = authorization.roles(jwtToken); List<String> permissions = new ArrayList<>();
-        if (roles.contains("ADMIN")) permissions.addAll(List.of("admin:staff:manage", "admin:audit:read", "admin:inventory:approve", "admin:catalog:read", "admin:catalog:write", "admin:pricing:write"));
+        if (roles.contains("ADMIN")) permissions.addAll(List.of("admin:staff:manage", "admin:audit:read", "admin:inventory:approve", "admin:catalog:read", "admin:pricing:read"));
         if (roles.contains("OPERATIONS")) permissions.addAll(List.of("admin:catalog:read", "admin:catalog:write", "admin:pricing:write"));
         if (roles.contains("WAREHOUSE")) permissions.addAll(List.of("admin:inventory:write", "admin:orders:fulfillment"));
-        if (roles.contains("CUSTOMER_SERVICE")) permissions.addAll(List.of("admin:orders:read", "admin:customers:read"));
+        if (roles.contains("CUSTOMER_SERVICE")) permissions.addAll(List.of("admin:orders:read", "admin:customers:read", "admin:pricing:read"));
         return new AdminDtos.Permissions(roles.stream().sorted().toList(), permissions.stream().distinct().sorted().toList());
     }
 

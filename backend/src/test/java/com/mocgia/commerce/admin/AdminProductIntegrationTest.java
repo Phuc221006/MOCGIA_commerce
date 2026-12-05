@@ -1,0 +1,121 @@
+package com.mocgia.commerce.admin;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.charset.StandardCharsets;
+import java.net.URI;
+import java.util.*;
+import java.util.concurrent.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.test.context.*;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.mock.web.MockMultipartFile;
+
+@SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("local") @Transactional
+@EnabledIfEnvironmentVariable(named="MG_TEST_DB_URL",matches=".+")
+class AdminProductIntegrationTest {
+    @Autowired MockMvc mvc; @Autowired ObjectMapper json; @Autowired JdbcTemplate jdbc; @Autowired AdminProductService service;
+    UUID actor,category,product,sku;
+
+    @DynamicPropertySource static void database(DynamicPropertyRegistry r){
+        r.add("spring.datasource.url",()->System.getenv("MG_TEST_DB_URL")); r.add("spring.datasource.username",()->System.getenv("MG_TEST_DB_USERNAME")); r.add("spring.datasource.password",()->System.getenv("MG_TEST_DB_PASSWORD"));
+        r.add("spring.flyway.locations",()->"classpath:db/migration/schema,classpath:db/migration/demo"); r.add("auth.jwt-secret",()->System.getenv("MG_TEST_JWT_SECRET"));
+    }
+
+    @BeforeEach void fixture(){ actor=UUID.randomUUID(); category=UUID.randomUUID(); jdbc.update("insert into app_user(id,email,password_hash,email_verified,full_name) values(?,?,?,true,?)",actor,"mg018b-"+actor+"@example.com","$2a$10$7EqJtq98hPqEX7fNZaFWoO5G5hVj3J7L3DqY8H2yQW2Q0xYx8jQ7u","MG-018B Test"); jdbc.update("insert into user_role(user_id,role_code) values(?,?)",actor,"OPERATIONS"); }
+    @Test void productLifecycleUploadConflictReadinessAndAudit() throws Exception {
+        var req=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("OPERATIONS")).claim("admin_mfa",true).claim("admin_pre_auth",false));
+        JsonNode cat=body(mvc.perform(post("/api/v1/admin/categories").with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"MG018B_"+actor.toString().substring(0,8).toUpperCase()+"\",\"slug\":\"mg018b-"+actor.toString().substring(0,8)+"\",\"name\":\"MG018B\",\"displayOrder\":1}" )).andExpect(status().isCreated()).andReturn()); category=UUID.fromString(cat.path("data").path("id").asText());
+        JsonNode p=body(mvc.perform(post("/api/v1/admin/products").with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"slug\":\"mg018b-"+actor.toString().substring(0,8)+"\",\"name\":\"Test product\",\"categoryId\":\""+category+"\"}" )).andExpect(status().isCreated()).andReturn()); product=UUID.fromString(p.path("data").path("id").asText()); long version=p.path("data").path("version").asLong();
+        assertThat(body(mvc.perform(get("/api/v1/admin/products?page=0&pageSize=2&search=Test").with(req)).andExpect(status().isOk()).andReturn()).path("data").path("items").isArray()).isTrue();
+        mvc.perform(put("/api/v1/admin/products/"+product).with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"slug\":\"mg018b-"+actor.toString().substring(0,8)+"\",\"name\":\"updated\",\"categoryId\":\""+category+"\",\"version\":"+version+"}" )).andExpect(status().isOk());
+        mvc.perform(put("/api/v1/admin/products/"+product).with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"slug\":\"mg018b-"+actor.toString().substring(0,8)+"\",\"name\":\"stale\",\"categoryId\":\""+category+"\",\"version\":"+version+"}" )).andExpect(status().isConflict());
+        byte[] png=Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="); JsonNode uploaded=body(mvc.perform(multipart("/api/v1/admin/products/"+product+"/media").file(new MockMultipartFile("file","x.png","image/png",png)).param("alt","test").with(req).with(csrf())).andExpect(status().isCreated()).andReturn()); String asset=uploaded.path("data").path("url").asText(); mvc.perform(get(URI.create(asset).getPath())).andExpect(status().isOk());
+        sku=UUID.randomUUID(); jdbc.update("insert into sku(id,product_id,sku_code,status,fulfillment_type,width_mm,depth_mm,height_mm,package_width_mm,package_depth_mm,package_height_mm,weight_grams) values(?,?,?,'ACTIVE','stock',1,1,1,1,1,1,1)",sku,product,"MG018B_"+actor.toString().substring(0,8).toUpperCase()); UUID warehouse=jdbc.queryForObject("select id from warehouse limit 1",UUID.class); jdbc.update("insert into inventory_balance(sku_id,warehouse_id,on_hand) values(?,?,1)",sku,warehouse); jdbc.update("insert into sku_price(id,sku_id,amount,effective_from) values(?,?,1000,now()-interval '1 minute')",UUID.randomUUID(),sku);
+        mvc.perform(get("/api/v1/admin/products/"+product+"/publish-readiness").with(req)).andExpect(status().isOk()); mvc.perform(post("/api/v1/admin/products/"+product+"/publish").with(req).with(csrf())).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("select count(*) from security_audit_event where user_id=? and event_type like 'PRODUCT_%'",Integer.class,actor)).isGreaterThan(0);
+    }
+    @Test void mediaCoverReorderAndSkuGroups() throws Exception {
+        product=UUID.randomUUID(); sku=UUID.randomUUID();
+        jdbc.update("insert into category(id,code,slug,name) values(?,?,?,?)",UUID.randomUUID(),"C"+actor.toString().substring(0,8).toUpperCase(),"c-"+actor.toString().substring(0,8),"Media test");
+        category=jdbc.queryForObject("select id from category where code=?",UUID.class,"C"+actor.toString().substring(0,8).toUpperCase());
+        jdbc.update("insert into product(id,slug,name,category_id) values(?,?,?,?)",product,"media-"+actor,"Media test",category);
+        jdbc.update("insert into sku(id,product_id,sku_code,fulfillment_type) values(?,?,?,'stock')",sku,product,"M"+actor.toString().replace("-","").substring(0,16).toUpperCase());
+        var req=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("OPERATIONS")).claim("admin_mfa",true).claim("admin_pre_auth",false));
+        byte[] png=Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=");
+        List<UUID> productIds=new ArrayList<>(), skuIds=new ArrayList<>();
+        for(int i=0;i<3;i++) productIds.add(UUID.fromString(body(mvc.perform(multipart("/api/v1/admin/products/"+product+"/media").file(new MockMultipartFile("file","x.png","image/png",png)).param("alt","product "+i).with(req).with(csrf())).andExpect(status().isCreated()).andReturn()).path("data").path("id").asText()));
+        for(int i=0;i<2;i++) skuIds.add(UUID.fromString(body(mvc.perform(multipart("/api/v1/admin/products/"+product+"/media").file(new MockMultipartFile("file","x.png","image/png",png)).param("alt","sku "+i).param("skuId",sku.toString()).with(req).with(csrf())).andExpect(status().isCreated()).andReturn()).path("data").path("id").asText()));
+        mvc.perform(post("/api/v1/admin/media/"+productIds.get(2)+"/cover").with(req).with(csrf())).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("select display_order from product_media where id=?",Integer.class,productIds.get(2))).isZero();
+        mvc.perform(post("/api/v1/admin/media/"+skuIds.get(1)+"/reorder").with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"displayOrder\":0}")).andExpect(status().isOk());
+        List<UUID> ordered=List.of(skuIds.get(0),productIds.get(1),productIds.get(0),skuIds.get(1),productIds.get(2));
+        mvc.perform(put("/api/v1/admin/products/"+product+"/media/reorder").with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("orderedIds",ordered)))).andExpect(status().isOk());
+        assertThat(jdbc.query("select id from product_media where product_id=? and sku_id is null order by display_order",(rs,n)->rs.getObject(1,UUID.class),product)).containsExactly(productIds.get(1),productIds.get(0),productIds.get(2));
+        assertThat(jdbc.query("select id from product_media where sku_id=? order by display_order",(rs,n)->rs.getObject(1,UUID.class),sku)).containsExactly(skuIds.get(0),skuIds.get(1));
+        assertThat(jdbc.queryForObject("select min(display_order) from product_media where product_id=?",Integer.class,product)).isZero();
+        mvc.perform(put("/api/v1/admin/products/"+product+"/media/reorder").with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("orderedIds",List.of(productIds.get(0),productIds.get(0)))))).andExpect(status().isBadRequest());
+        mvc.perform(put("/api/v1/admin/products/"+product+"/media/reorder").with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("orderedIds",List.of(UUID.randomUUID()))))).andExpect(status().isBadRequest());
+        assertThat(jdbc.queryForObject("select count(*) from security_audit_event where user_id=? and event_type='MEDIA_CHANGED'",Integer.class,actor)).isGreaterThanOrEqualTo(7);
+    }
+    @Test void skuActivationRejectsIncompleteDataAndKeepsDraft() throws Exception {
+        category=UUID.randomUUID(); product=UUID.randomUUID(); sku=UUID.randomUUID(); UUID attribute=UUID.randomUUID();
+        jdbc.update("insert into category(id,code,slug,name) values(?,?,?,?)",category,"C"+actor.toString().substring(0,8).toUpperCase(),"c-"+actor.toString().substring(0,8),"SKU test");
+        jdbc.update("insert into product(id,slug,name,category_id) values(?,?,?,?)",product,"sku-"+actor,"SKU test",category);
+        jdbc.update("insert into product_attribute(id,code,label) values(?,?,?)",attribute,"a"+actor.toString().substring(0,8),"Required");
+        jdbc.update("insert into product_attribute_assignment(product_id,attribute_id) values(?,?)",product,attribute);
+        jdbc.update("insert into sku(id,product_id,sku_code,fulfillment_type) values(?,?,?,'stock')",sku,product,"S"+actor.toString().replace("-","").substring(0,16).toUpperCase());
+        var req=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("OPERATIONS")).claim("admin_mfa",true).claim("admin_pre_auth",false));
+        MvcResult rejected=mvc.perform(post("/api/v1/admin/skus/"+sku+"/activate").with(req).with(csrf())).andExpect(status().isConflict()).andReturn();
+        assertThat(rejected.getResponse().getContentAsString()).contains("SKU_NOT_READY");
+        assertThat(jdbc.queryForObject("select status from sku where id=?",String.class,sku)).isEqualTo("DRAFT");
+        jdbc.update("update sku set width_mm=1,depth_mm=1,height_mm=1,package_width_mm=1,package_depth_mm=1,package_height_mm=1,weight_grams=1 where id=?",sku);
+        mvc.perform(post("/api/v1/admin/skus/"+sku+"/activate").with(req).with(csrf())).andExpect(status().isConflict());
+        UUID value=UUID.randomUUID(); jdbc.update("insert into product_attribute_value(id,attribute_id,code,label) values(?,?,?,?)",value,attribute,"v","Value");
+        jdbc.update("insert into sku_option_value(sku_id,product_id,attribute_id,value_id) values(?,?,?,?)",sku,product,attribute,value);
+        mvc.perform(post("/api/v1/admin/skus/"+sku+"/activate").with(req).with(csrf())).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("select status from sku where id=?",String.class,sku)).isEqualTo("ACTIVE");
+    }
+    @Test @Transactional(propagation=Propagation.NOT_SUPPORTED) void concurrentMediaReorderSerializesWithoutCollisions() throws Exception {
+        category=UUID.randomUUID(); product=UUID.randomUUID();
+        List<UUID> ids=List.of(UUID.randomUUID(),UUID.randomUUID(),UUID.randomUUID());
+        try {
+            jdbc.update("insert into category(id,code,slug,name) values(?,?,?,?)",category,"C"+actor.toString().substring(0,8).toUpperCase(),"c-"+actor.toString().substring(0,8),"Concurrent media");
+            jdbc.update("insert into product(id,slug,name,category_id) values(?,?,?,?)",product,"concurrent-"+actor,"Concurrent media",category);
+            for(int i=0;i<ids.size();i++) jdbc.update("insert into product_media(id,product_id,url,alt,width,height,display_order) values(?,?,?,'test',1,1,?)",ids.get(i),product,"https://example.com/"+ids.get(i)+".png",i);
+            Jwt token=Jwt.withTokenValue("test").header("alg","none").subject(actor.toString()).claim("roles",List.of("OPERATIONS")).claim("admin_mfa",true).build();
+            CountDownLatch start=new CountDownLatch(1);
+            try(ExecutorService workers=Executors.newFixedThreadPool(2)) {
+                Future<?> first=workers.submit(()->{ await(start); service.reorderMediaList(token,product,List.of(ids.get(2),ids.get(1),ids.get(0)),"concurrent-a"); });
+                Future<?> second=workers.submit(()->{ await(start); service.reorderMediaList(token,product,List.of(ids.get(1),ids.get(0),ids.get(2)),"concurrent-b"); });
+                start.countDown(); first.get(20,TimeUnit.SECONDS); second.get(20,TimeUnit.SECONDS);
+            }
+            List<UUID> result=jdbc.query("select id from product_media where product_id=? order by display_order",(rs,n)->rs.getObject(1,UUID.class),product);
+            assertThat(result).isIn(List.of(ids.get(2),ids.get(1),ids.get(0)),List.of(ids.get(1),ids.get(0),ids.get(2)));
+            assertThat(jdbc.queryForList("select display_order from product_media where product_id=? order by display_order",Integer.class,product)).containsExactly(0,1,2);
+            assertThat(jdbc.queryForObject("select count(*) from security_audit_event where user_id=? and event_type='MEDIA_CHANGED'",Integer.class,actor)).isEqualTo(2);
+        } finally {
+            if(product!=null) jdbc.update("delete from product_media where product_id=?",product);
+            if(product!=null) jdbc.update("delete from product where id=?",product);
+            if(category!=null) jdbc.update("delete from category where id=?",category);
+        }
+    }
+    private static void await(CountDownLatch latch){ try { latch.await(); } catch(InterruptedException e){ Thread.currentThread().interrupt(); throw new IllegalStateException(e); } }
+    private JsonNode body(MvcResult r)throws Exception{return json.readTree(r.getResponse().getContentAsString());}
+}
