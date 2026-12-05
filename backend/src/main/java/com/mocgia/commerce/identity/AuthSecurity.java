@@ -77,6 +77,7 @@ public class AuthSecurity {
                     .requestMatchers("/api/v1/account/**").authenticated()
                     .requestMatchers("/api/v1/admin/auth/login","/api/v1/admin/auth/bootstrap",
                             "/api/v1/admin/auth/refresh","/api/v1/admin/auth/logout").permitAll()
+                    .requestMatchers(HttpMethod.GET,"/api/v1/admin/media/assets/**").permitAll()
                     .requestMatchers("/api/v1/admin/auth/mfa/**","/api/v1/admin/auth/session","/api/v1/admin/auth/permissions",
                             "/api/v1/admin/audit-events","/api/v1/admin/staff",
                             "/api/v1/admin/categories/**","/api/v1/admin/products/**","/api/v1/admin/skus/**",
