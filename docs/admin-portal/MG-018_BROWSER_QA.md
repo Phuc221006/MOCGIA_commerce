@@ -1,61 +1,37 @@
 # MG-018 — Browser QA & Responsive Verification Report
 
-**Date:** 2026-12-04  
+**Date:** 2026-12-05 (Updated for MG-018B)  
 **Branch:** `feature/mg-018-product-frontend`  
-**Overall Status:** `BLOCKED — UI/BUILD/RESPONSIVE PASS; BACKEND API & E2E RUNTIME BLOCKED (AWAITING CODEX MG-018 BACKEND & ADMIN_PRODUCT_API_CONTRACT.md)`
+**Overall Status:** `BLOCKED — BUILD/CONTRACT ALIGNMENT/ADMIN LOGIN+MFA/STOREFRONT PASS; LIVE PRODUCT E2E BLOCKED BY AuthSecurity.java (MG-018B-DEFECT-01)`
 
 ---
 
-## 1. Build & Lint Verification
+## 1. Build & Lint Verification (Post MG-018B Alignment)
 
 | Check | Command | Result |
 | --- | --- | --- |
 | ESLint | `npm run lint` | **PASS** (0 errors, 0 warnings) |
-| Production Build | `npm run build` (`next build`, Next.js 16.4.6 Turbopack) | **PASS** (`/admin/products`, `/admin/products/new`, `/admin/products/[id]`, `/admin/categories`, Storefront & existing Admin routes all built cleanly) |
+| Production Build | `npm run build` (`next build`, Next.js 16.4.6 Turbopack) | **PASS** (all `/admin/products*`, `/admin/categories`, Storefront & Admin Foundation routes compiled) |
 
 ---
 
-## 2. Unmocked Runtime & Storefront Regression (Live Next.js Server `127.0.0.1:3006`, No Backend)
+## 2. Live Runtime Verification (Real PostgreSQL 17 + Spring Boot `local,demo` + Next.js `3006`)
 
 | Check | Result | Notes |
 | --- | --- | --- |
-| `/admin/products` without backend | **PASS (No crash)** | `pageErrors: []`; renders `AdminShell` error/guard state cleanly without unhandled exceptions |
-| Storefront `/` (`1440x900`, `390x844`) | **PASS** | HTTP `200`, `pageErrors: []`, `scrollWidth === innerWidth` (`hasOverflow: false`) |
-| Storefront `/catalog` (`1440x900`, `390x844`) | **PASS** | HTTP `200`, `pageErrors: []`, `scrollWidth === innerWidth` (`hasOverflow: false`) |
-| Storefront `/cart` (`1440x900`, `390x844`) | **PASS** | HTTP `200`, `pageErrors: []`, `scrollWidth === innerWidth` (`hasOverflow: false`) |
+| Admin Login + TOTP MFA (`/admin/login` -> `/admin/mfa/verify` -> `/admin`) | **PASS** | Verified end-to-end with live `OPERATIONS` & `ADMIN` staff accounts |
+| Storefront `/` (`1440x900`, `390x844`) | **PASS** | HTTP `200`, `pageErrors: []`, `hasOverflow: false` |
+| Storefront `/catalog` (`1440x900`, `390x844`) | **PASS** | HTTP `200`, `pageErrors: []`, `hasOverflow: false` |
+| Storefront `/cart` (`1440x900`, `390x844`) | **PASS** | HTTP `200`, `pageErrors: []`, `hasOverflow: false` |
+| `/admin/products` live API (`GET /api/v1/admin/products`) | **BLOCKED (403 ACCESS_DENIED)** | `AuthSecurity.java` lines 80–82 omit `/api/v1/admin/products/**`, `/categories/**`, `/skus/**`, `/media/**` from `.authenticated()`, hitting `.anyRequest().denyAll()` (`MG-018B-DEFECT-01`) |
 
 ---
 
-## 3. UI & Responsive Verification (Playwright Chromium with Browser Route Fixture)
-
-> **Important:** Because MG-018 backend endpoints and `ADMIN_PRODUCT_API_CONTRACT.md` do not exist yet, `/api/v1/admin/**` responses were intercepted in Playwright (`page.route`) **solely to verify UI rendering, layout, tab switching, and responsive behavior**. These checks do **not** constitute backend integration or E2E PASS.
-
-| Page / Tab | Desktop `1440x900` | Tablet `768x1024` | Mobile `390x844` | `pageErrors` | Policy Check |
-| --- | --- | --- | --- | --- | --- |
-| `/admin/products` | `scrollWidth=1440`, no overflow | `scrollWidth=768`, no overflow | `scrollWidth=390`, no overflow | `0` | No hard-delete action |
-| `/admin/products/new` | `scrollWidth=1440`, no overflow | `scrollWidth=768`, no overflow | `scrollWidth=390`, no overflow | `0` | Creates `DRAFT` |
-| `/admin/categories` | `scrollWidth=1440`, no overflow | `scrollWidth=768`, no overflow | `scrollWidth=390`, no overflow | `0` | Archive-only |
-| `/admin/products/prod-1` — Tab `Thông tin chung` | `scrollWidth=1440`, no overflow | — | — | `0` | — |
-| `/admin/products/prod-1` — Tab `SKU & Biến thể` | `scrollWidth=1440`, no overflow | — | — | `0` | No inventory adjustment |
-| `/admin/products/prod-1` — Tab `Hình ảnh` | `scrollWidth=1440`, no overflow | — | — | `0` | No base64 persistence |
-| `/admin/products/prod-1` — Tab `Giá bán` | `scrollWidth=1440`, no overflow | — | — | `0` | VND integer, no fake promo |
-| `/admin/products/prod-1` — Tab `Kiểm tra xuất bản` | `scrollWidth=1440`, no overflow | — | — | `0` | Backend-driven checklist |
-
-### Screenshots Captured (`docs/admin-portal/screenshots/mg-018/`)
-- `products-desktop-1440.png`, `products-tablet-768.png`, `products-mobile-390.png`
-- `product-new-desktop-1440.png`, `product-new-mobile-390.png`
-- `product-edit-general-1440.png`, `product-edit-sku-1440.png`, `product-edit-media-1440.png`, `product-edit-price-1440.png`, `product-edit-publish-1440.png`
-- `categories-desktop-1440.png`, `categories-mobile-390.png`
-
----
-
-## 4. Blocked Runtime Tests (Awaiting Codex MG-018 Backend)
+## 3. Blocked Runtime Tests (Awaiting `AuthSecurity.java` Fix & Multipart Storage from Codex)
 
 | Test Case | Status | Blocker |
 | --- | --- | --- |
-| Live API CRUD for Products, Categories, SKUs, Media upload, Prices | **BLOCKED** | MG-018 backend endpoints & `ADMIN_PRODUCT_API_CONTRACT.md` not yet delivered |
-| Optimistic lock `409` conflict on product update | **BLOCKED** | Requires live backend `version` check |
-| Price overlap `409` conflict (`ex_sku_price_no_overlap`) | **BLOCKED** | Requires live PostgreSQL exclusion constraint & backend endpoint |
-| Category cycle / in-use archive error handling | **BLOCKED** | Requires live backend validation & `guard_category_hierarchy` |
-| RBAC runtime enforcement (`ADMIN`/`OPERATIONS` vs `WAREHOUSE`/`CUSTOMER_SERVICE`) | **BLOCKED** | Requires live backend endpoints |
-| Storefront PDP reflecting newly published product from Admin | **BLOCKED** | Requires end-to-end DB persistence |
+| Live Product/Category/SKU/Price CRUD & Publish/Archive E2E | **BLOCKED** | `MG-018B-DEFECT-01` (`AuthSecurity.java` `403 ACCESS_DENIED`) |
+| Multipart file upload (`Drag/drop` -> server storage) | **BLOCKED** | Backend `POST /products/{id}/media` currently accepts managed HTTPS JSON URL only; multipart storage pending Codex |
+| Negative QA (`PRODUCT_DUPLICATE`, `SKU_INVALID_OR_DUPLICATE`, `PRICE_OVERLAP`, `VERSION_CONFLICT`, `CATEGORY_CYCLE`, `PUBLISH_NOT_READY`, `WAREHOUSE`/`CUSTOMER`/`pre-auth` `403`) | **BLOCKED** | `MG-018B-DEFECT-01` masks all responses with generic `403 ACCESS_DENIED` |
+| Catalog Audit Log verification | **BLOCKED** | Cannot mutate catalog entities until `AuthSecurity.java` permits routes |

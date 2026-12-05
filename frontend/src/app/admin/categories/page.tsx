@@ -14,7 +14,7 @@ import { SearchInput } from "@/components/admin/SearchInput";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { useToast } from "@/components/admin/ToastProvider";
 import { AdminApiError, type AdminSessionContext } from "@/lib/admin-api";
-import { adminProductApi, type AdminCategory } from "@/lib/admin-product-api";
+import { adminProductApi, formatCatalogError, type AdminCategory } from "@/lib/admin-product-api";
 
 export default function AdminCategoriesPage() {
   return (
@@ -111,10 +111,10 @@ function CategoriesBody({ session }: { session: AdminSessionContext }) {
       resetForm();
       void load();
     } catch (err) {
-      if (err instanceof AdminApiError && (err.code === "CATEGORY_CYCLE" || err.status === 422 || err.status === 409)) {
-        setFormError(err.message || "Không thể lưu do vòng lặp cây danh mục hoặc trùng mã/slug.");
+      if (err instanceof AdminApiError && (err.code === "CATEGORY_CYCLE" || err.code === "CATEGORY_DUPLICATE" || err.status === 409)) {
+        setFormError(formatCatalogError(err, "Không thể lưu danh mục."));
       } else {
-        setFormError(err instanceof AdminApiError ? err.message : "Không thể lưu danh mục.");
+        setFormError(formatCatalogError(err, "Không thể lưu danh mục."));
       }
     } finally {
       setBusy(false);
@@ -130,7 +130,7 @@ function CategoriesBody({ session }: { session: AdminSessionContext }) {
       setArchiveTarget(null);
       void load();
     } catch (err) {
-      push(err instanceof AdminApiError ? err.message : "Không thể lưu trữ danh mục (có thể đang được sử dụng).", "error");
+      push(formatCatalogError(err, "Không thể lưu trữ danh mục (có thể đang được sử dụng)."), "error");
     } finally {
       setBusy(false);
     }

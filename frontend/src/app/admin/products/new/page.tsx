@@ -7,25 +7,19 @@ import { ErrorState } from "@/components/admin/ErrorState";
 import { LoadingState } from "@/components/admin/LoadingState";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { ProductGeneralTab } from "@/components/admin/products/ProductGeneralTab";
-import { AdminApiError } from "@/lib/admin-api";
-import { adminProductApi, type AdminAttributeOption, type AdminCategory } from "@/lib/admin-product-api";
+import { adminProductApi, formatCatalogError, type AdminCategory } from "@/lib/admin-product-api";
 
 export default function AdminProductCreatePage() {
   const router = useRouter();
   const [categories, setCategories] = useState<AdminCategory[]>([]);
-  const [attributes, setAttributes] = useState<AdminAttributeOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([adminProductApi.listCategories(), adminProductApi.listAttributes()])
-      .then(([cats, attrs]) => {
-        setCategories(cats);
-        setAttributes(attrs);
-      })
-      .catch((err) => {
-        setError(err instanceof AdminApiError ? err.message : "Không thể tải danh mục và thuộc tính.");
-      })
+    adminProductApi
+      .listCategories("", false)
+      .then((cats) => setCategories(cats))
+      .catch((err) => setError(formatCatalogError(err, "Không thể tải danh mục sản phẩm.")))
       .finally(() => setLoading(false));
   }, []);
 
@@ -53,7 +47,6 @@ export default function AdminProductCreatePage() {
               <ProductGeneralTab
                 product={null}
                 categories={categories}
-                attributes={attributes}
                 canEdit={canEdit}
                 onSaved={(saved) => router.push(`/admin/products/${saved.id}`)}
               />

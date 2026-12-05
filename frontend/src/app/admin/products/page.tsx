@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { DataTable, type Column } from "@/components/admin/DataTable";
@@ -15,9 +15,10 @@ import { PermissionGuard } from "@/components/admin/PermissionGuard";
 import { SearchInput } from "@/components/admin/SearchInput";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { useToast } from "@/components/admin/ToastProvider";
-import { AdminApiError, type AdminSessionContext } from "@/lib/admin-api";
+import { type AdminSessionContext } from "@/lib/admin-api";
 import {
   adminProductApi,
+  formatCatalogError,
   type AdminCategory,
   type AdminProductListResponse,
   type AdminProductSummary,
@@ -35,34 +36,33 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
   const { push } = useToast();
   const [data, setData] = useState<AdminProductListResponse | null>(null);
   const [categories, setCategories] = useState<AdminCategory[]>([]);
-  const [q, setQ] = useState("");
+  const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [status, setStatus] = useState("");
-  const [sort, setSort] = useState("updated_desc");
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(1); // UI 1-based; API is 0-based
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [confirmTarget, setConfirmTarget] = useState<{ item: AdminProductSummary; action: "publish" | "archive" } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const canWrite = session.roles.includes("ADMIN") || session.roles.includes("OPERATIONS") || session.permissions.includes("admin:catalog:write");
+  const canWrite = session.roles.includes("ADMIN") || session.roles.includes("OPERATIONS");
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const [listRes, catRes] = await Promise.all([
-        adminProductApi.listProducts({ page, pageSize: 20, q, categoryId, status, sort }),
-        adminProductApi.listCategories(),
+        adminProductApi.listProducts({ page: page - 1, pageSize: 20, search, status }),
+        adminProductApi.listCategories("", true),
       ]);
       setData(listRes);
       setCategories(catRes);
     } catch (err) {
-      setError(err instanceof AdminApiError ? err.message : "Không thể tải danh sách sản phẩm.");
+      setError(formatCatalogError(err, "Không thể tải danh sách sản phẩm."));
     } finally {
       setLoading(false);
     }
-  }, [page, q, categoryId, status, sort]);
+  }, [page, search, status]);
 
   useEffect(() => {
     let active = true;
@@ -73,6 +73,14 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
       active = false;
     };
   }, [load]);
+
+  const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
+
+  const visibleItems = useMemo(() => {
+    const rows = data?.items ?? [];
+    if (!categoryId) return rows;
+    return rows.filter((r) => r.categoryId === categoryId);
+  }, [data, categoryId]);
 
   const runAction = async () => {
     if (!confirmTarget) return;
@@ -88,24 +96,13 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
       setConfirmTarget(null);
       void load();
     } catch (err) {
-      push(err instanceof AdminApiError ? err.message : "Thao tác thất bại.", "error");
+      push(formatCatalogError(err, "Thao tác thất bại."), "error");
     } finally {
       setBusy(false);
     }
   };
 
   const columns: Column<AdminProductSummary>[] = [
-    {
-      key: "thumb",
-      header: "Ảnh",
-      render: (r) =>
-        r.thumbnailUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={r.thumbnailUrl} alt={r.name} className="h-12 w-10 rounded object-cover bg-stone-100" />
-        ) : (
-          <div className="flex h-12 w-10 items-center justify-center rounded bg-stone-100 text-[10px] text-[#71717a]">Trống</div>
-        ),
-    },
     {
       key: "name",
       header: "Sản phẩm",
@@ -118,18 +115,8 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
         </div>
       ),
     },
-    { key: "category", header: "Danh mục", render: (r) => r.categoryName },
-    { key: "skuCount", header: "Số SKU", render: (r) => <b>{r.skuCount}</b> },
-    {
-      key: "price",
-      header: "Khoảng giá",
-      render: (r) =>
-        r.minPriceVnd !== null
-          ? r.maxPriceVnd && r.maxPriceVnd !== r.minPriceVnd
-            ? `${r.minPriceVnd.toLocaleString("vi-VN")} – ${r.maxPriceVnd.toLocaleString("vi-VN")} ₫`
-            : `${r.minPriceVnd.toLocaleString("vi-VN")} ₫`
-          : "Chưa có giá",
-    },
+    { key: "category", header: "Danh mục", render: (r) => categoryMap.get(r.categoryId) ?? r.categoryId },
+    { key: "version", header: "Phiên bản", render: (r) => <span className="font-mono text-xs">v{r.version}</span> },
     {
       key: "status",
       header: "Trạng thái",
@@ -154,7 +141,7 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
           <Link href={`/admin/products/${r.id}?tab=media`} className="rounded border border-[#e5e2dc] px-2 py-1 text-xs hover:bg-stone-50">
             Ảnh
           </Link>
-          {canWrite && r.status !== "PUBLISHED" ? (
+          {canWrite && r.status === "DRAFT" ? (
             <button type="button" onClick={() => setConfirmTarget({ item: r, action: "publish" })} className="rounded border border-emerald-200 px-2 py-1 text-xs text-emerald-800 hover:bg-emerald-50">
               Xuất bản
             </button>
@@ -185,16 +172,28 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
 
       {data ? (
         <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-lg border border-[#e5e2dc] bg-white p-3"><div className="text-xs text-[#71717a]">Tổng số</div><div className="text-lg font-bold">{data.counts.total}</div></div>
-          <div className="rounded-lg border border-[#e5e2dc] bg-white p-3"><div className="text-xs text-[#71717a]">PUBLISHED</div><div className="text-lg font-bold text-emerald-700">{data.counts.published}</div></div>
-          <div className="rounded-lg border border-[#e5e2dc] bg-white p-3"><div className="text-xs text-[#71717a]">DRAFT</div><div className="text-lg font-bold text-stone-700">{data.counts.draft}</div></div>
-          <div className="rounded-lg border border-[#e5e2dc] bg-white p-3"><div className="text-xs text-[#71717a]">ARCHIVED</div><div className="text-lg font-bold text-red-700">{data.counts.archived}</div></div>
+          <div className="rounded-lg border border-[#e5e2dc] bg-white p-3">
+            <div className="text-xs text-[#71717a]">Tổng kết quả</div>
+            <div className="text-lg font-bold">{data.totalItems}</div>
+          </div>
+          <div className="rounded-lg border border-[#e5e2dc] bg-white p-3">
+            <div className="text-xs text-[#71717a]">PUBLISHED (trang)</div>
+            <div className="text-lg font-bold text-emerald-700">{visibleItems.filter((i) => i.status === "PUBLISHED").length}</div>
+          </div>
+          <div className="rounded-lg border border-[#e5e2dc] bg-white p-3">
+            <div className="text-xs text-[#71717a]">DRAFT (trang)</div>
+            <div className="text-lg font-bold text-stone-700">{visibleItems.filter((i) => i.status === "DRAFT").length}</div>
+          </div>
+          <div className="rounded-lg border border-[#e5e2dc] bg-white p-3">
+            <div className="text-xs text-[#71717a]">ARCHIVED (trang)</div>
+            <div className="text-lg font-bold text-red-700">{visibleItems.filter((i) => i.status === "ARCHIVED").length}</div>
+          </div>
         </div>
       ) : null}
 
       <FilterBar>
-        <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Tìm tên hoặc slug..." />
-        <select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setPage(1); }} aria-label="Lọc danh mục" className="rounded-md border border-[#e5e2dc] bg-white px-3 py-2 text-sm">
+        <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder="Tìm tên hoặc slug..." />
+        <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} aria-label="Lọc danh mục" className="rounded-md border border-[#e5e2dc] bg-white px-3 py-2 text-sm">
           <option value="">Tất cả danh mục</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
@@ -206,23 +205,18 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
           <option value="DRAFT">DRAFT</option>
           <option value="ARCHIVED">ARCHIVED</option>
         </select>
-        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sắp xếp" className="rounded-md border border-[#e5e2dc] bg-white px-3 py-2 text-sm">
-          <option value="updated_desc">Mới cập nhật</option>
-          <option value="name_asc">Tên A–Z</option>
-          <option value="published_desc">Mới xuất bản</option>
-        </select>
       </FilterBar>
 
       {loading ? (
         <LoadingState message="Đang tải danh sách sản phẩm..." />
       ) : error ? (
         <ErrorState message={error} onRetry={() => void load()} />
-      ) : !data || data.items.length === 0 ? (
+      ) : visibleItems.length === 0 ? (
         <EmptyState title="Không có sản phẩm phù hợp" description="Hãy thử đổi bộ lọc hoặc thêm sản phẩm mới." />
       ) : (
         <>
-          <DataTable columns={columns} rows={data.items} rowKey={(r) => r.id} />
-          <Pagination page={data.page} totalPages={data.totalPages} onPageChange={setPage} />
+          <DataTable columns={columns} rows={visibleItems} rowKey={(r) => r.id} />
+          <Pagination page={data ? data.page + 1 : 1} totalPages={data?.totalPages ?? 1} onPageChange={setPage} />
         </>
       )}
 
