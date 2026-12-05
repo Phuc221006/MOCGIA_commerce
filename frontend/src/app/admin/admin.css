@@ -1,0 +1,37 @@
+/* Scoped Admin Portal styles (isolated from Storefront CSS) */
+.mg-admin-root {
+  --adm-bg: #f8f7f5;
+  --adm-surface: #ffffff;
+  --adm-border: #e5e2dc;
+  --adm-text: #18181b;
+  --adm-muted: #71717a;
+  --adm-accent: #7c4d2b;
+  --adm-accent-hover: #633c20;
+  --adm-accent-soft: #f5ede6;
+  min-height: 100vh;
+  background-color: var(--adm-bg);
+  color: var(--adm-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.mg-admin-root *,
+.mg-admin-root *::before,
+.mg-admin-root *::after {
+  box-sizing: border-box;
+}
+
+.mg-admin-skip {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  background: var(--adm-accent);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  z-index: 100;
+}
+.mg-admin-skip:focus {
+  left: 12px;
+}

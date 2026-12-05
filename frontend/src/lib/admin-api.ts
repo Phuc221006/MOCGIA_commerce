@@ -211,6 +211,22 @@ async function request<T>(
   return json as unknown as T;
 }
 
+export function adminBaseUrl(): string {
+  return ADMIN_BASE;
+}
+
+export async function getAdminCsrfToken(): Promise<string | null> {
+  return ensureCsrfCookie();
+}
+
+export async function adminRequest<T>(
+  path: string,
+  init: RequestInit = {},
+  authMode: "access" | "preAuth" | "none" = "access"
+): Promise<T> {
+  return request<T>(path, init, authMode);
+}
+
 export const adminApi = {
   async login(email: string, password: string): Promise<AdminSessionResponse> {
     const session = await request<AdminSessionResponse>(

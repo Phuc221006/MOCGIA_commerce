@@ -40,7 +40,7 @@ function CategoriesBody({ session }: { session: AdminSessionContext }) {
   const [formError, setFormError] = useState<string | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<AdminCategory | null>(null);
 
-  const canEdit = session.roles.includes("ADMIN") || session.roles.includes("OPERATIONS");
+  const canEdit = session.permissions.includes("admin:catalog:write") || session.roles.includes("OPERATIONS");
 
   const load = useCallback(async () => {
     setLoading(true);

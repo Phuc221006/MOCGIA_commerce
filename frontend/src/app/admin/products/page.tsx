@@ -36,7 +36,7 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
   const { push } = useToast();
   const [data, setData] = useState<AdminProductListResponse | null>(null);
   const [categories, setCategories] = useState<AdminCategory[]>([]);
-  const [search, setSearch] = useState("");
+  const [q, setQ] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1); // UI 1-based; API is 0-based
@@ -45,14 +45,14 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
   const [confirmTarget, setConfirmTarget] = useState<{ item: AdminProductSummary; action: "publish" | "archive" } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const canWrite = session.roles.includes("ADMIN") || session.roles.includes("OPERATIONS");
+  const canWrite = session.permissions.includes("admin:catalog:write") || session.roles.includes("OPERATIONS");
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const [listRes, catRes] = await Promise.all([
-        adminProductApi.listProducts({ page: page - 1, pageSize: 20, search, status }),
+        adminProductApi.listProducts({ page: page - 1, pageSize: 20, q, status }),
         adminProductApi.listCategories("", true),
       ]);
       setData(listRes);
@@ -62,7 +62,7 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
     } finally {
       setLoading(false);
     }
-  }, [page, search, status]);
+  }, [page, q, status]);
 
   useEffect(() => {
     let active = true;
@@ -104,6 +104,17 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
 
   const columns: Column<AdminProductSummary>[] = [
     {
+      key: "thumb",
+      header: "Ảnh",
+      render: (r) =>
+        r.thumbnailUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={r.thumbnailUrl} alt={r.name} className="h-12 w-10 rounded bg-stone-100 object-cover" />
+        ) : (
+          <div className="flex h-12 w-10 items-center justify-center rounded bg-stone-100 text-[10px] text-[#71717a]">Trống</div>
+        ),
+    },
+    {
       key: "name",
       header: "Sản phẩm",
       render: (r) => (
@@ -115,8 +126,18 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
         </div>
       ),
     },
-    { key: "category", header: "Danh mục", render: (r) => categoryMap.get(r.categoryId) ?? r.categoryId },
-    { key: "version", header: "Phiên bản", render: (r) => <span className="font-mono text-xs">v{r.version}</span> },
+    { key: "category", header: "Danh mục", render: (r) => r.categoryName ?? categoryMap.get(r.categoryId) ?? r.categoryId },
+    { key: "skuCount", header: "Số SKU", render: (r) => <b>{r.skuCount ?? 0}</b> },
+    {
+      key: "price",
+      header: "Khoảng giá",
+      render: (r) =>
+        r.minPriceVnd != null
+          ? r.maxPriceVnd && r.maxPriceVnd !== r.minPriceVnd
+            ? `${Number(r.minPriceVnd).toLocaleString("vi-VN")} – ${Number(r.maxPriceVnd).toLocaleString("vi-VN")} ₫`
+            : `${Number(r.minPriceVnd).toLocaleString("vi-VN")} ₫`
+          : "Chưa có giá",
+    },
     {
       key: "status",
       header: "Trạng thái",
@@ -162,7 +183,7 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
         title="Danh sách sản phẩm"
         description="Quản lý danh mục sản phẩm Mộc Gia. Chỉ hỗ trợ Lưu trữ (ARCHIVE), không xóa cứng sản phẩm."
         actions={
-          <PermissionGuard session={session} allowedRoles={["ADMIN", "OPERATIONS"]}>
+          <PermissionGuard session={session} requiredPermission="admin:catalog:write">
             <Link href="/admin/products/new" className="rounded-md bg-[#7c4d2b] px-4 py-2 text-sm font-semibold text-white hover:bg-[#633c20]">
               + Thêm sản phẩm
             </Link>
@@ -173,26 +194,26 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
       {data ? (
         <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-lg border border-[#e5e2dc] bg-white p-3">
-            <div className="text-xs text-[#71717a]">Tổng kết quả</div>
-            <div className="text-lg font-bold">{data.totalItems}</div>
+            <div className="text-xs text-[#71717a]">Tổng số</div>
+            <div className="text-lg font-bold">{data.counts?.total ?? data.totalItems}</div>
           </div>
           <div className="rounded-lg border border-[#e5e2dc] bg-white p-3">
-            <div className="text-xs text-[#71717a]">PUBLISHED (trang)</div>
-            <div className="text-lg font-bold text-emerald-700">{visibleItems.filter((i) => i.status === "PUBLISHED").length}</div>
+            <div className="text-xs text-[#71717a]">PUBLISHED</div>
+            <div className="text-lg font-bold text-emerald-700">{data.counts?.published ?? 0}</div>
           </div>
           <div className="rounded-lg border border-[#e5e2dc] bg-white p-3">
-            <div className="text-xs text-[#71717a]">DRAFT (trang)</div>
-            <div className="text-lg font-bold text-stone-700">{visibleItems.filter((i) => i.status === "DRAFT").length}</div>
+            <div className="text-xs text-[#71717a]">DRAFT</div>
+            <div className="text-lg font-bold text-stone-700">{data.counts?.draft ?? 0}</div>
           </div>
           <div className="rounded-lg border border-[#e5e2dc] bg-white p-3">
-            <div className="text-xs text-[#71717a]">ARCHIVED (trang)</div>
-            <div className="text-lg font-bold text-red-700">{visibleItems.filter((i) => i.status === "ARCHIVED").length}</div>
+            <div className="text-xs text-[#71717a]">ARCHIVED</div>
+            <div className="text-lg font-bold text-red-700">{data.counts?.archived ?? 0}</div>
           </div>
         </div>
       ) : null}
 
       <FilterBar>
-        <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder="Tìm tên hoặc slug..." />
+        <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Tìm tên hoặc slug..." />
         <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} aria-label="Lọc danh mục" className="rounded-md border border-[#e5e2dc] bg-white px-3 py-2 text-sm">
           <option value="">Tất cả danh mục</option>
           {categories.map((c) => (
