@@ -4,7 +4,7 @@
 
 `SecurityFilterChain` is now conditional on a servlet web application context. `PasswordEncoder`, JWT, JDBC, Flyway, and the provisioning service remain available to a non-web `local,demo` context. Repository search found no other application `@Bean` requiring `HttpSecurity`; servlet controllers/handlers are not instantiated as web infrastructure in `WebApplicationType.NONE`.
 
-The provisioning helper now validates and selects JDK 21 before invoking Maven. Default path: `C:\Program Files\Java\jdk-21.0.10`; use `-Jdk21Home` for another approved JDK 21 installation. Java 24 is rejected. The helper preserves and restores `JAVA_HOME` and does not restart the existing runtime.
+The provisioning helper now validates and selects JDK 21 before running the executable backend JAR directly. Default path: `C:\Program Files\Java\jdk-21.0.10`; use `-Jdk21Home` for another approved JDK 21 installation. Java 24 is rejected. The helper preserves and restores `JAVA_HOME` and does not restart the existing runtime. Direct `java -jar` is required because the Maven wrapper subprocess does not reliably attach the Windows interactive console.
 
 ## Evidence
 
@@ -25,7 +25,7 @@ No PO password was generated or stored. Test-only passwords were supplied throug
 
 `scripts/provision-qa-staff.ps1` now performs a TCP PostgreSQL preflight, sets `SPRING_FLYWAY_LOCATIONS` to `classpath:db/migration/schema,classpath:db/migration/demo`, and backs up/restores that environment variable in `finally` along with the other runtime variables.
 
-The main PowerShell helper was executed against independent `mg018f_web_qa` already at V8. It validated all 8 migrations and reached the interactive password-reader stage without a Flyway error. The run was stopped before entering credentials, so no test account was created with an unapproved password. The actual provisioning path remains covered by the non-web integration test above.
+The main PowerShell helper was executed against independent `mg018f_script_direct_qa`. It validated and applied V1–V8, displayed the password prompts, accepted four interactive password entries, created both test accounts, verified BCrypt/roles/MFA-unenrolled/audit invariants, and exited with code 0. `mg018b_qa4` remained unchanged.
 
 ## Retry command
 

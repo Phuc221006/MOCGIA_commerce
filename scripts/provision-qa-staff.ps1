@@ -10,10 +10,14 @@ param(
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $backendRoot = Join-Path $repoRoot 'backend'
-if (-not (Test-Path -LiteralPath (Join-Path $Jdk21Home 'bin\java.exe'))) { throw "JDK 21 not found at $Jdk21Home. Pass -Jdk21Home with the approved JDK 21 installation path." }
+$jar = Get-ChildItem (Join-Path $backendRoot 'target\commerce-*.jar') |
+    Where-Object { $_.Name -notmatch '-plain\.jar$' } | Select-Object -First 1
+if ($null -eq $jar) { throw 'Executable backend JAR is missing. Build backend\mvnw.cmd -f backend\pom.xml -DskipTests package before provisioning.' }
+$java = Join-Path $Jdk21Home 'bin\java.exe'
+if (-not (Test-Path -LiteralPath $java)) { throw "JDK 21 not found at $Jdk21Home. Pass -Jdk21Home with the approved JDK 21 installation path." }
 $previousErrorAction = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
-$javaVersion = (& (Join-Path $Jdk21Home 'bin\java.exe') -version 2>&1 | Out-String)
+$javaVersion = (& $java -version 2>&1 | Out-String)
 $ErrorActionPreference = $previousErrorAction
 if ($javaVersion -notmatch 'version "21\.') { throw "JDK 21 is required; selected runtime was not JDK 21." }
 if ([string]::IsNullOrWhiteSpace($DbPassword)) {
@@ -37,7 +41,7 @@ try {
     $env:DB_PASSWORD = $DbPassword
     if (-not [string]::IsNullOrWhiteSpace($JwtSecret)) { $env:AUTH_JWT_SECRET = $JwtSecret }
     $env:MG018F_PROVISION_STAFF = 'true'
-    & (Join-Path $backendRoot 'mvnw.cmd') -f (Join-Path $backendRoot 'pom.xml') -DskipTests spring-boot:run '-Dspring-boot.run.arguments=--mg018f.provision-staff=true,--spring.main.web-application-type=none'
+    & $java -jar $jar.FullName --mg018f.provision-staff=true --spring.main.web-application-type=none
     if ($LASTEXITCODE -ne 0) { throw "Provisioning failed with exit code $LASTEXITCODE." }
 } finally {
     foreach ($name in $old.Keys) { [Environment]::SetEnvironmentVariable($name, $old[$name]) }
