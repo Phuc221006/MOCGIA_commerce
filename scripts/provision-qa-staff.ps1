@@ -21,13 +21,17 @@ if ([string]::IsNullOrWhiteSpace($DbPassword)) {
     if (Test-Path -LiteralPath $passwordFile) { $DbPassword = (Get-Content -LiteralPath $passwordFile -Raw).Trim() }
 }
 if ([string]::IsNullOrWhiteSpace($DbPassword)) { throw 'Set MG018B_QA_DB_PASSWORD or provide the existing local QA password file.' }
+$dbUri = [Uri]($DbUrl -replace '^jdbc:', '')
+$dbPort = if ($dbUri.IsDefaultPort) { 5432 } else { $dbUri.Port }
+if (-not (Test-NetConnection $dbUri.Host -Port $dbPort -InformationLevel Quiet)) { throw "PostgreSQL is not reachable at $($dbUri.Host):$dbPort." }
 
 $old = @{}
-foreach ($name in 'JAVA_HOME','SPRING_PROFILES_ACTIVE','SPRING_MAIN_WEB_APPLICATION_TYPE','DB_URL','DB_USERNAME','DB_PASSWORD','AUTH_JWT_SECRET','MG018F_PROVISION_STAFF') { $old[$name] = [Environment]::GetEnvironmentVariable($name) }
+foreach ($name in 'JAVA_HOME','SPRING_PROFILES_ACTIVE','SPRING_MAIN_WEB_APPLICATION_TYPE','SPRING_FLYWAY_LOCATIONS','DB_URL','DB_USERNAME','DB_PASSWORD','AUTH_JWT_SECRET','MG018F_PROVISION_STAFF') { $old[$name] = [Environment]::GetEnvironmentVariable($name) }
 try {
     $env:JAVA_HOME = $Jdk21Home
     $env:SPRING_PROFILES_ACTIVE = 'local,demo'
     $env:SPRING_MAIN_WEB_APPLICATION_TYPE = 'none'
+    $env:SPRING_FLYWAY_LOCATIONS = 'classpath:db/migration/schema,classpath:db/migration/demo'
     $env:DB_URL = $DbUrl
     $env:DB_USERNAME = $DbUsername
     $env:DB_PASSWORD = $DbPassword

@@ -21,6 +21,12 @@ The first web regression attempt against the provisioning-only schema database c
 
 No PO password was generated or stored. Test-only passwords were supplied through environment variables and are not present in source, reports, or Git.
 
+## Provisioning helper follow-up
+
+`scripts/provision-qa-staff.ps1` now performs a TCP PostgreSQL preflight, sets `SPRING_FLYWAY_LOCATIONS` to `classpath:db/migration/schema,classpath:db/migration/demo`, and backs up/restores that environment variable in `finally` along with the other runtime variables.
+
+The main PowerShell helper was executed against independent `mg018f_web_qa` already at V8. It validated all 8 migrations and reached the interactive password-reader stage without a Flyway error. The run was stopped before entering credentials, so no test account was created with an unapproved password. The actual provisioning path remains covered by the non-web integration test above.
+
 ## Retry command
 
 From the repository root:
