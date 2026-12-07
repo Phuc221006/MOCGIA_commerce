@@ -36,4 +36,4 @@ Initial browser QA against the running `127.0.0.1:3006` server showed all client
 
 ## 4. Authenticated Staff Admin Note
 
-Per policy, Product Owner credentials/MFA (`owner@mocgia.local`, `operations@mocgia.local`) were not used. Authenticated Admin CRUD (`OPERATIONS` create/publish -> storefront visibility) remains verified at source/contract + Codex backend integration (`98/98`), and requires an independent QA staff session or PO sign-off in live browser if an interactive TOTP/recovery code is provisioned for QA.
+Per policy, Product Owner credentials/MFA (`owner@mocgia.local`, `operations@mocgia.local`) were not used. Authenticated backend Admin CRUD and the new category/metadata paths were verified by `AdminProductIntegrationTest` (4/4) with an MFA-complete OPERATIONS principal; the full suite is 98/98. A live browser staff session still requires Antigravity's independent non-PO QA credential/MFA handoff; it is not claimed here without that evidence.

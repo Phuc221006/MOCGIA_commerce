@@ -52,7 +52,7 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
     setError(null);
     try {
       const [listRes, catRes] = await Promise.all([
-        adminProductApi.listProducts({ page: page - 1, pageSize: 20, q, status }),
+        adminProductApi.listProducts({ page: page - 1, pageSize: 20, q, status, categoryId: categoryId || undefined }),
         adminProductApi.listCategories("", true),
       ]);
       setData(listRes);
@@ -62,7 +62,7 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
     } finally {
       setLoading(false);
     }
-  }, [page, q, status]);
+  }, [page, q, status, categoryId]);
 
   useEffect(() => {
     let active = true;
@@ -76,11 +76,7 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
 
   const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
 
-  const visibleItems = useMemo(() => {
-    const rows = data?.items ?? [];
-    if (!categoryId) return rows;
-    return rows.filter((r) => r.categoryId === categoryId);
-  }, [data, categoryId]);
+  const visibleItems = useMemo(() => data?.items ?? [], [data]);
 
   const runAction = async () => {
     if (!confirmTarget) return;

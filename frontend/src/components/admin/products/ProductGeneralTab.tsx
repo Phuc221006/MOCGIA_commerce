@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { FormField } from "@/components/admin/FormField";
 import { useToast } from "@/components/admin/ToastProvider";
 import { AdminApiError } from "@/lib/admin-api";
-import { adminProductApi, formatCatalogError, type AdminCategory, type AdminProductDetail } from "@/lib/admin-product-api";
+import { adminProductApi, formatCatalogError, type AdminAttributeOption, type AdminCategory, type AdminProductDetail } from "@/lib/admin-product-api";
 
 export function ProductGeneralTab({
   product,
@@ -22,6 +22,12 @@ export function ProductGeneralTab({
   const [slug, setSlug] = useState(product?.slug ?? "");
   const [categoryId, setCategoryId] = useState(product?.categoryId ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
+  const [roomIds, setRoomIds] = useState((product?.roomIds ?? []).join("\n"));
+  const [styleIds, setStyleIds] = useState((product?.styleIds ?? []).join("\n"));
+  const [warranty, setWarranty] = useState(product?.warranty ?? "");
+  const [careInstructions, setCareInstructions] = useState((product?.careInstructions ?? []).join("\n"));
+  const [requiredAttributeIds, setRequiredAttributeIds] = useState(product?.requiredAttributeIds ?? []);
+  const [attributes, setAttributes] = useState<AdminAttributeOption[]>([]);
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [conflict, setConflict] = useState(false);
@@ -36,6 +42,10 @@ export function ProductGeneralTab({
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [dirty]);
+
+  useEffect(() => {
+    void adminProductApi.listAttributes().then(setAttributes).catch(() => setAttributes([]));
+  }, []);
 
   const markDirty = () => {
     if (!dirty) setDirty(true);
@@ -59,12 +69,22 @@ export function ProductGeneralTab({
             categoryId,
             description: description.trim(),
             version: product.version,
+            roomIds: lines(roomIds),
+            styleIds: lines(styleIds),
+            warranty: warranty.trim() || null,
+            careInstructions: lines(careInstructions),
+            requiredAttributeIds,
           })
         : await adminProductApi.createProduct({
             name: name.trim(),
             slug: slug.trim(),
             categoryId,
             description: description.trim(),
+            roomIds: lines(roomIds),
+            styleIds: lines(styleIds),
+            warranty: warranty.trim() || null,
+            careInstructions: lines(careInstructions),
+            requiredAttributeIds,
           });
       setDirty(false);
       push(product ? "Đã lưu thông tin sản phẩm." : "Đã tạo sản phẩm ở trạng thái DRAFT.", "success");
@@ -164,6 +184,35 @@ export function ProductGeneralTab({
         />
       </FormField>
 
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <FormField id="product-warranty" label="Bảo hành">
+          <input id="product-warranty" value={warranty} disabled={readOnly} onChange={(e) => { setWarranty(e.target.value); markDirty(); }} className="w-full rounded-md border border-[#e5e2dc] px-3 py-2 text-sm disabled:bg-stone-50" />
+        </FormField>
+        <FormField id="product-room-ids" label="Phòng / không gian" hint="Mỗi mã một dòng.">
+          <textarea id="product-room-ids" rows={3} value={roomIds} disabled={readOnly} onChange={(e) => { setRoomIds(e.target.value); markDirty(); }} className="w-full rounded-md border border-[#e5e2dc] px-3 py-2 text-sm disabled:bg-stone-50" />
+        </FormField>
+        <FormField id="product-style-ids" label="Phong cách" hint="Mỗi mã một dòng.">
+          <textarea id="product-style-ids" rows={3} value={styleIds} disabled={readOnly} onChange={(e) => { setStyleIds(e.target.value); markDirty(); }} className="w-full rounded-md border border-[#e5e2dc] px-3 py-2 text-sm disabled:bg-stone-50" />
+        </FormField>
+        <FormField id="product-care-instructions" label="Hướng dẫn bảo quản" hint="Mỗi hướng dẫn một dòng.">
+          <textarea id="product-care-instructions" rows={3} value={careInstructions} disabled={readOnly} onChange={(e) => { setCareInstructions(e.target.value); markDirty(); }} className="w-full rounded-md border border-[#e5e2dc] px-3 py-2 text-sm disabled:bg-stone-50" />
+        </FormField>
+      </div>
+
+      {attributes.length > 0 ? (
+        <fieldset className="rounded-md border border-[#e5e2dc] p-3">
+          <legend className="px-1 text-sm font-semibold">Thuộc tính bắt buộc của sản phẩm</legend>
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+            {attributes.map((attribute) => (
+              <label key={attribute.id} className="flex items-center gap-2 text-sm">
+                <input type="checkbox" disabled={readOnly} checked={requiredAttributeIds.includes(attribute.id)} onChange={(e) => { setRequiredAttributeIds((current) => e.target.checked ? [...new Set([...current, attribute.id])] : current.filter((id) => id !== attribute.id)); markDirty(); }} />
+                {attribute.label} <span className="text-xs text-stone-500">({attribute.code})</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
+
       {product?.warranty || (product?.careInstructions && product.careInstructions.length > 0) ? (
         <div className="rounded-md border border-[#e5e2dc] bg-[#faf8f5] p-3 text-xs text-[#52525b]">
           <div><b>Bảo hành:</b> {product.warranty ?? "Chưa cấu hình"}</div>
@@ -187,4 +236,8 @@ export function ProductGeneralTab({
       ) : null}
     </form>
   );
+}
+
+function lines(value: string): string[] {
+  return value.split(/[\n,]+/).map((item) => item.trim()).filter(Boolean);
 }

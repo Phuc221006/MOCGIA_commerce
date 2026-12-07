@@ -23,7 +23,7 @@ Requests use `{code, slug, name, parentId, displayOrder}`. Code and slug are uni
 
 ## Products and SKUs
 
-`GET /api/v1/admin/products?page=0&pageSize=20&q=&status=` and `GET /api/v1/admin/products/{id}` provide management views. `POST /api/v1/admin/products` creates DRAFT; `PUT /api/v1/admin/products/{id}` requires `version`; `POST /api/v1/admin/products/{id}/publish` and `/archive` transition lifecycle state. Generic PATCH is not exposed.
+`GET /api/v1/admin/products?page=0&pageSize=20&q=&status=&categoryId=` and `GET /api/v1/admin/products/{id}` provide management views. `page` is zero-based and `categoryId` filters server-side by the product category. `POST /api/v1/admin/products` creates DRAFT; `PUT /api/v1/admin/products/{id}` requires `version` and accepts `roomIds`, `styleIds`, `warranty`, `careInstructions`, and `requiredAttributeIds`; `POST /api/v1/admin/products/{id}/publish` and `/archive` transition lifecycle state. Generic PATCH is not exposed.
 
 SKU endpoints are `GET /api/v1/admin/products/{id}/skus`, `POST /api/v1/admin/products/{id}/skus`, `PUT /api/v1/admin/skus/{id}`, `POST /api/v1/admin/skus/{id}/activate`, and `POST /api/v1/admin/skus/{id}/discontinue`. SKU identity is immutable; database constraints validate uniqueness and dimensions.
 
