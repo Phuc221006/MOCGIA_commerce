@@ -33,7 +33,7 @@ class QaStaffProvisioningNoneIntegrationTest {
         registry.add("spring.datasource.url", () -> System.getenv("MG_TEST_DB_URL"));
         registry.add("spring.datasource.username", () -> System.getenv("MG_TEST_DB_USERNAME"));
         registry.add("spring.datasource.password", () -> System.getenv("MG_TEST_DB_PASSWORD"));
-        registry.add("spring.flyway.locations", () -> "classpath:db/migration/schema");
+        registry.add("spring.flyway.locations", () -> "classpath:db/migration/schema,classpath:db/migration/demo");
         registry.add("auth.jwt-secret", () -> System.getenv("MG_TEST_JWT_SECRET"));
     }
 

@@ -1,13 +1,13 @@
-# Mộc Gia Commerce project state — MG-017B
+# Moc Gia Commerce project state — MG-018G
 
-Updated 2026-12-04 after MG-017B backend foundation implementation. This is an implementation inventory, not SRS approval or a production readiness claim. SRS v1.0 remains pending approval.
+Updated 2026-12-07 after MG-018G consolidation and backend functional audit. This is an implementation inventory, not SRS approval or production readiness. SRS v1.0 remains pending approval.
 
 ## Stack and architecture
 
 - Backend: Java 21, Spring Boot 3.5.16, Spring Security, Spring Data JPA, PostgreSQL, Flyway, Springdoc/OpenAPI and JUnit/Testcontainers.
 - Frontend: Next.js 16.4.6, React 19.3.0 and TypeScript.
-- B2C single-seller modular monolith with `identity`, `catalog`, `pricing`, `inventory`, `cart`, `checkout`, `order` and `payment` packages. No admin application or separate service exists.
-- MG-017B adds backend-only Admin Foundation authentication under `admin`: mandatory staff TOTP MFA, pre-auth challenge, RBAC permission discovery, admin refresh/revocation, one-time external-token bootstrap and append-only audit read API. Antigravity owns the admin frontend.
+- B2C single-seller modular monolith with storefront and Admin Portal packages; no separate admin service exists.
+- Admin Foundation and Product Management provide mandatory staff TOTP MFA, pre-auth challenge, RBAC, refresh/revocation, provisioning, audit read API and category/product/SKU/media/price lifecycle APIs.
 
 ## Implemented storefront scope
 
@@ -26,5 +26,5 @@ Updated 2026-12-04 after MG-017B backend foundation implementation. This is an i
 
 - The catalog branch report records Flyway V1–V6, catalog API, frontend build and 30-PDP media evidence on an isolated QA database.
 - SRS approval, production-provider policies and production deployment remain open. No real payment or production data is used.
-- Admin Foundation and Product Management are planning items only; no admin business implementation is claimed by MG-016A.
-- MG-017B does not implement Product CRUD, inventory Maker-Checker execution, COD reconciliation, PII workflows or staff role/lock mutation. Those are explicitly deferred to bounded follow-up tasks.
+- MG-018G evidence: backend regression 98/98 pass, frontend lint/build pass, runtime helper pass on backend 8083/frontend 3006, V1–V8 validation and 30 published products on independent QA.
+- Dashboard business API, inventory Maker-Checker execution, COD reconciliation, PII masking workflow and staff role/lock mutation remain deferred; they are not counted as bugs.

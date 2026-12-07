@@ -132,6 +132,8 @@ public class AdminAuthService {
         if (token == null || token.get("revoked_at") != null || ((Timestamp) token.get("expires_at")).toInstant().isBefore(Instant.now())) throw unauthorized("SESSION_EXPIRED", "Please sign in again.");
         UUID userId = (UUID) token.get("user_id"); Map<String, Object> user = userById(userId); List<String> roles = roles(userId);
         if (user == null || !"ACTIVE".equals(user.get("status")) || roles.stream().noneMatch(AdminAuthorization.STAFF_ROLES::contains)) throw unauthorized("SESSION_EXPIRED", "Please sign in again.");
+        if (Boolean.TRUE.equals(jdbc.queryForObject("select exists(select 1 from admin_auth_challenge where id=? and user_id=?)", Boolean.class, token.get("family_id"), userId)))
+            throw unauthorized("MFA_REQUIRED", "Complete staff MFA before refreshing the admin session.");
         jdbc.update("update refresh_token set revoked_at=now(),rotated_at=now() where id=?", token.get("id"));
         UUID family = (UUID) token.get("family_id"); String next = newToken(); insertRefresh(userId, family, next);
         audit(userId, "ADMIN_REFRESH", "SUCCESS", correlation, "{}");

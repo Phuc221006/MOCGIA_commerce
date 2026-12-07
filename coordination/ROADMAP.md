@@ -1,6 +1,6 @@
 # Recovery and delivery roadmap
 
-Updated 2026-12-03 after MG-016A. This sequence records gates, not dates or sign-offs. SRS v1.0 remains pending approval.
+Updated 2026-12-07 after MG-018G. This sequence records gates, not dates or sign-offs. SRS v1.0 remains pending approval.
 
 1. **Baseline stabilization:** integrate only verified catalog-30 changes, preserve applied migrations/data, and record clean DB, frontend and browser evidence.
 2. **SRS and contract gate:** complete SRS gap review and approve applicable ADR/API/ERD decisions before new business scope.
@@ -10,3 +10,5 @@ Updated 2026-12-03 after MG-016A. This sequence records gates, not dates or sign
 6. **Next vertical slice after approval:** checkout, immutable order snapshot, expiring reservation and verified payment webhook, followed by fulfillment and after-sales with independent statuses.
 
 No production deployment or main merge is authorized by this roadmap.
+
+MG-018G checkpoint: V8 Product Management is implemented and audited on `integration/mg-018g`; Dashboard MG-019 business APIs, inventory Maker-Checker execution and COD reconciliation remain deferred.

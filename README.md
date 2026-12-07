@@ -4,12 +4,12 @@ B2C single-seller furniture storefront built as a modular monolith. SRS v1.0 is 
 
 ## Current scope
 
-- Spring Boot backend with identity, catalog, pricing, inventory, cart, checkout, order and payment-demo modules.
-- Next.js storefront for catalog/PDP, cart, guest checkout, COD and QA/demo-only payment simulator.
+- Spring Boot backend with identity, catalog, pricing, inventory, cart, checkout, order, payment-demo and Admin Foundation/Product Management modules.
+- Next.js storefront plus Admin Portal for catalog/PDP, cart, guest checkout, COD, QA/demo-only payment simulator and staff MFA/RBAC workflows.
 - PostgreSQL with Flyway schema migrations and explicit opt-in demo migrations.
 - Catalog demo content: 30 published products, 30 SKUs, 30 prices, 30 inventory balances and 30 curated local WebP covers from V6.
 - Server-authoritative prices, quotes, order snapshots, inventory reservations and verified/idempotent simulator events.
-- No admin business application, real PSP, production deployment, marketplace, native app or AR/3D feature is included.
+- No real PSP, production deployment, marketplace, native app, AR/3D feature, dashboard business API or inventory Maker-Checker workflow is included.
 
 ## Prerequisites
 
@@ -26,19 +26,26 @@ $env:SPRING_FLYWAY_LOCATIONS = "classpath:db/migration/schema,classpath:db/migra
 .\mvnw.cmd spring-boot:run
 ```
 
-The demo backend listens on `http://127.0.0.1:8082` when using the checked-in local configuration. The demo migration is opt-in; production/default schema scans must not include `db/migration/demo`.
+The one-command QA/demo helper uses JDK 21, profile `local,demo`, backend `8083` and frontend `3006`:
+
+```powershell
+$env:MG018B_QA_DB_PASSWORD = Get-Content "$env:TEMP\mg018b_qa_pass.tmp" -Raw
+.\scripts\START_ALL_DEMO.ps1
+```
+
+It starts the existing PostgreSQL container without recreating it, validates the catalog endpoint, and opens `http://127.0.0.1:3006/admin/login`. The demo migration is opt-in; production/default Flyway scans must not include `db/migration/demo`.
 
 ## Start the frontend
 
 From `frontend`:
 
 ```powershell
-$env:NEXT_PUBLIC_API_BASE_URL = "http://127.0.0.1:8082"
-npm install
-npm run dev -- -p 3001
+$env:NEXT_PUBLIC_API_BASE_URL = "http://127.0.0.1:8083"
+npm ci
+npm run dev -- -p 3006
 ```
 
-Open `http://localhost:3001/catalog`. Production checks use `npm run lint` and `npm run build`.
+Open `http://localhost:3006/catalog` or `/admin/login`. Production checks use `npm run lint` and `npm run build`.
 
 ## Database and tests
 
@@ -61,4 +68,4 @@ Checkout creates a server-priced order. COD completes as an unpaid confirmed ord
 
 ## Delivery planning
 
-Admin Foundation and Product Management remain planning work only. See `coordination/ROADMAP.md`, `coordination/BACKLOG.md` and `coordination/PROJECT_STATE.md`; no admin business workflow is implemented by this baseline stabilization.
+Admin Foundation and bounded Product Management are implemented on the integration branch with mandatory staff MFA, server-side RBAC, audit events and category/product/SKU/media/price lifecycle APIs. Dashboard business APIs, inventory adjustment/Maker-Checker execution, COD reconciliation and real payment remain deferred. See `coordination/ROADMAP.md`, `coordination/BACKLOG.md` and `coordination/PROJECT_STATE.md`.
