@@ -166,7 +166,8 @@ function mapError(status: number, payload: Record<string, unknown> | null): Admi
 async function request<T>(
   path: string,
   init: RequestInit = {},
-  authMode: "access" | "preAuth" | "none" = "access"
+  authMode: "access" | "preAuth" | "none" = "access",
+  retried = false
 ): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has("Content-Type")) {
@@ -192,6 +193,19 @@ async function request<T>(
     });
   } catch {
     throw new AdminApiError(0, "NETWORK_ERROR", "Không thể kết nối tới máy chủ quản trị.");
+  }
+
+  if (res.status === 401 && authMode === "access" && !retried) {
+    try {
+      await adminApi.refresh();
+      const retryHeaders = new Headers(init.headers);
+      if (inMemoryAccessToken) {
+        retryHeaders.set("Authorization", `Bearer ${inMemoryAccessToken}`);
+      }
+      return request<T>(path, { ...init, headers: retryHeaders }, authMode, true);
+    } catch {
+      clearAdminTokens();
+    }
   }
 
   let json: Record<string, unknown> | null = null;

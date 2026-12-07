@@ -131,6 +131,7 @@ const ERROR_TEXT: Record<string, string> = {
   PRODUCT_DUPLICATE: "Slug sản phẩm đã tồn tại hoặc không hợp lệ (409).",
   SKU_INVALID_OR_DUPLICATE: "Mã SKU đã tồn tại hoặc dữ liệu biến thể không hợp lệ (409).",
   SKU_IDENTITY_IMMUTABLE: "Mã SKU không thể thay đổi sau khi tạo.",
+  SKU_NOT_READY: "SKU chưa đủ điều kiện kích hoạt: cần nhập đầy đủ kích thước và trọng lượng (409).",
   INVALID_MEDIA_URL: "Chỉ chấp nhận URL HTTPS hợp lệ từ hệ thống lưu trữ được quản lý.",
   MEDIA_TYPE_INVALID: "Chỉ chấp nhận tệp ảnh JPG, PNG hoặc WebP.",
   MEDIA_SIZE_INVALID: "Kích thước tệp ảnh vượt quá giới hạn 10 MiB hoặc tệp rỗng.",

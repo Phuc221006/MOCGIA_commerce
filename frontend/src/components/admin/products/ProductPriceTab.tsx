@@ -20,6 +20,7 @@ export function ProductPriceTab({
 }) {
   const { push } = useToast();
   const [skuId, setSkuId] = useState(skus[0]?.id ?? "");
+  const effectiveSkuId = skuId && skus.some((s) => s.id === skuId) ? skuId : (skus[0]?.id ?? "");
   const [amount, setAmount] = useState("");
   const [effectiveFrom, setEffectiveFrom] = useState("");
   const [effectiveTo, setEffectiveTo] = useState("");
@@ -30,14 +31,14 @@ export function ProductPriceTab({
     e.preventDefault();
     setError(null);
     const vnd = Number(amount);
-    if (!skuId || !Number.isInteger(vnd) || vnd <= 0 || !effectiveFrom) {
+    if (!effectiveSkuId || !Number.isInteger(vnd) || vnd <= 0 || !effectiveFrom) {
       setError("Vui lòng chọn SKU, nhập giá bán số nguyên VND > 0 và thời điểm hiệu lực.");
       return;
     }
-    const targetSku = skus.find((s) => s.id === skuId);
+    const targetSku = skus.find((s) => s.id === effectiveSkuId);
     setBusy(true);
     try {
-      await adminProductApi.createPrice(skuId, targetSku?.skuCode ?? skuId, {
+      await adminProductApi.createPrice(effectiveSkuId, targetSku?.skuCode ?? effectiveSkuId, {
         amount: vnd,
         effectiveFrom: new Date(effectiveFrom).toISOString(),
         effectiveTo: effectiveTo ? new Date(effectiveTo).toISOString() : null,
@@ -96,7 +97,7 @@ export function ProductPriceTab({
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
             <FormField id="price-sku" label="SKU" required>
-              <select id="price-sku" value={skuId} onChange={(e) => setSkuId(e.target.value)} className="w-full rounded-md border border-[#e5e2dc] bg-white px-3 py-2 text-sm">
+              <select id="price-sku" value={effectiveSkuId} onChange={(e) => setSkuId(e.target.value)} className="w-full rounded-md border border-[#e5e2dc] bg-white px-3 py-2 text-sm">
                 {skus.map((s) => (
                   <option key={s.id} value={s.id}>{s.skuCode}</option>
                 ))}
