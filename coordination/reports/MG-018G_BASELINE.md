@@ -8,6 +8,7 @@ Task: MG-018G-A. SRS v1.0 remains pending approval. No main merge, migration edi
 
 - Baseline: `origin/main` `03c0787`.
 - Integration branch: `integration/mg-018g`.
+- Consolidation/audit checkpoint commit: `1a268e27a61cbe978c18f4087a99130a0558acca`.
 - PR #14: open, base `main`, head `feature/mg-018-product-frontend`, `CONFLICTING`/`DIRTY`; it is not the MG-018F backend branch.
 - Integrated verified MG-018F commits: `008ebc5`, `565666a`, `0365145`, `986ad6a`, `f555650`, `0991192`.
 - Frontend source under `frontend/` has no diff from `origin/main` in the PR #14 comparison; PR #14 adds frontend QA/design documentation and binary evidence, so no duplicate frontend code was cherry-picked.
