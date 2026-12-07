@@ -11,6 +11,15 @@
 - Never expose credentials or run destructive database commands or deploy production without explicit human approval.
 - Required report: TASK, SRS REFS, FILES CHANGED, TESTS, DEPENDENCIES, RISKS, STATUS.
 
+## SINGLE_WORKSPACE_POLICY
+
+- `SINGLE_WORKSPACE_POLICY = ENABLED`.
+- Canonical workspace: `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`.
+- Continue milestone work in the existing `mocgia-commerce-mg-018g` worktree until Product Owner approves consolidation; do not create additional Git worktrees, clones, or project-copy directories.
+- Manage milestones with Git branches, commits and PRs inside the approved workspace set. Do not create `mocgia-commerce-mg-019`, `mg-020` or similar directories.
+- Codex and Antigravity work sequentially on the shared baseline. Lock the smallest file scope through Coordination Hub before edits and never edit a path locked by the other lead.
+- Preserve uncommitted changes, local `.env` files, credentials, runtime logs and uploaded media. Do not use `git reset --hard`, `git clean -fd`, force push, or `git worktree remove --force`.
+
 <!-- DUAL_AI_COORDINATION_START -->
 ## Dual-AI operating model
 
