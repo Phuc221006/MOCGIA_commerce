@@ -1,39 +1,40 @@
 # MG-018G Browser QA Report
 
-Date: 2026-12-07
+Date: 2026-12-08
 Frontend: `http://127.0.0.1:3006`
-Backend: `http://127.0.0.1:8083` (`5a8f914dc2d1f9c4782c29acb39446eaa404ddc8`)
+Backend: `http://127.0.0.1:8083` (`cb0b1c18bde7f869a7785fb93408e382d39276e7`)
+Database: `mg018b_qa4` (PostgreSQL 17.12, Flyway V1–V8)
 Tool: Playwright Chromium (`@playwright/test` 1.65.1)
 
-## 1. Pre-Fix Runtime Finding
+## 1. Authenticated Admin E2E (24/24 PASS — Non-PO QA Accounts)
 
-Initial browser QA against the running `127.0.0.1:3006` server showed all client-side API actions (`Thêm vào giỏ hàng`, `/register`, `/admin/login`) failing with `Failed to fetch` because the running `.next` build had `http://localhost:8081` inlined instead of `http://127.0.0.1:8083`. Rebuilding with `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8083` and restarting `3006` resolved all client-side API connectivity.
+Tested with 4 dedicated non-PO QA accounts (`qa-admin-*`, `qa-operations-*`, `qa-warehouse-*`, `qa-customer_service-*`) using real `/admin/login` + `/admin/mfa/setup` TOTP enrollment & verification:
 
-## 2. Post-Fix Playwright E2E Results (14/14 PASS)
+- **ADMIN:** Login + MFA enrollment/verify PASS; sidebar shows `Nhật ký kiểm toán` and hides `Bảng giá bán` (`admin:pricing:write`); `/admin/audit` loads 50 events; `/admin/products` server-side `categoryId` filter returns 200 and `+ Thêm sản phẩm` is hidden; `/admin/modules/pricing` denied; Logout redirects to `/admin/login`.
+- **WAREHOUSE:** Login + MFA PASS; sidebar shows `Tồn kho đa kho` & `Đơn hàng`, hides `Danh sách sản phẩm` (`admin:catalog:read`), `Nhật ký kiểm toán`, `Bảng giá bán`; `/admin/audit` denied.
+- **CUSTOMER_SERVICE:** Login + MFA PASS; sidebar shows `Đơn hàng` & `Khách hàng`, hides `Danh sách sản phẩm` & `Nhật ký kiểm toán`.
+- **OPERATIONS (Full 21-step lifecycle):** Login + MFA -> Create Category & reload persist -> Create DRAFT Product -> Edit metadata (`warranty`, `roomIds`, `styleIds`, `careInstructions`) & reload persist -> Create & Activate SKU -> Upload 2 PNGs, set cover & reload persist -> Add VND price -> Insert QA inventory fixture (`DEMO-HCM`, `on_hand=10`) -> Publish Readiness & Publish -> Server-side `categoryId` filter across >30 products -> Storefront `/catalog?q=...` & PDP visible -> COD Checkout (`CONFIRMED`/`UNPAID`) -> Simulator Checkout (`SUCCEEDED` -> `PAID`) -> Archive Product -> Storefront PDP returns 404/notFound while both COD & Simulator order histories remain preserved.
 
-| # | Test Case | Expected | Observed | Status |
-|---|---|---|---|---|
-| 1 | Storefront Homepage (`/`) | 8 featured products, all images loaded (`naturalWidth > 0`) | `h1="Một khoảng yênđể trở về."`, `cards=8`, `brokenImgs=0` | PASS |
-| 2 | Catalog Search (`#product-search` -> `/catalog?q=sofa`) | Navigates to `/catalog?q=sofa` and filters results | `summary="6 sản phẩm"` | PASS |
-| 3 | Catalog Listing & Sort Auto-Submit (`/catalog`) | 30 products, pagination present, `sort=price_asc` auto-submits | `summary="30 sản phẩm"`, `pagination=true`, URL updated | PASS |
-| 4 | Product Detail Page (`/products/don-vai-may`) | Product title & images load (`naturalWidth > 0`) | `title="Đôn vải Mây"`, `brokenImgs=0` | PASS |
-| 5 | Cart Add & Reload Persistence (`/cart`) | `POST /api/v1/cart/items` 200, persists across reload | `200`, `before="Giỏ hàng (1)"`, `after="Giỏ hàng (1)"` | PASS |
-| 6 | Guest Checkout COD (`/checkout` -> `/orders/MG-...`) | Order confirmed (`CONFIRMED` / `UNPAID`) | `url=/orders/MG-2CAD4FBCA47047C6A76F`, status `Đã xác nhận` | PASS |
-| 7 | Customer Register & Verify Email (`/register`, `/verify-email`) | Account created & verified via `devVerificationToken` | Verified `qa.cust.*@example.com` | PASS |
-| 8 | Customer Login (`/login` -> `/account`) | Authenticated redirect to `/account` | Redirected to `/account` | PASS |
-| 9 | Account Address CRUD & Reload Persistence (`/account/addresses`) | Address saved and persists after page reload | `QA Recipient` present after reload | PASS |
-| 10 | Customer Checkout Simulator (`SUCCEEDED`) & Order History (`/orders`) | Order transitions to `PAID` and appears in `/orders` | `Thanh toán thành công` + row in `.order-list` | PASS |
-| 11 | Admin Unauthenticated Redirect (`/admin` -> `/admin/login`) | Redirects to `/admin/login` | Redirected to `/admin/login` | PASS |
-| 12 | Admin Customer RBAC Denial (`/admin/login` with customer account) | `403 ADMIN_ACCESS_DENIED` -> `/admin/forbidden` | `h1="Không có quyền truy cập"` | PASS |
-| 13 | Responsive Mobile (`390x844`) | Zero horizontal overflow on `/` and `/catalog` | `homeOverflow=false`, `catalogOverflow=false` | PASS |
-| 14 | Responsive Tablet (`768x1024`) | Zero horizontal overflow on `/` and `/catalog` | `homeOverflow=false`, `catalogOverflow=false` | PASS |
+## 2. Storefront Regression E2E (14/14 PASS)
 
-## 3. Console & Network Health
+- Homepage (`/`): 8 featured products, 0 broken images.
+- Catalog Search (`?q=sofa`): 6 matching products.
+- Catalog Listing & Sort Auto-Submit (`/catalog`): 33 products, pagination, `sort=price_asc` auto-submits.
+- PDP, Add to Cart (`POST /api/v1/cart/items` 200), Cart reload persistence.
+- Guest COD Checkout (`/orders/MG-...`).
+- Customer Register -> Verify Email -> Login -> Account Address CRUD & reload persistence -> Simulator Checkout (`SUCCEEDED`) -> Order History (`/orders`).
+- Admin unauthenticated redirect & customer 403 RBAC denial.
+
+## 3. Responsive & Visual Verification
+
+- Tested at **1440x900**, **1280x800**, **768x1024**, and **390x844**: `0` horizontal overflow on `/` and `/catalog`.
+- Screenshots (no passwords/MFA secrets/recovery codes):
+  - `coordination/reports/screenshots/admin-dashboard.png`
+  - `coordination/reports/screenshots/admin-product-published.png`
+  - `coordination/reports/screenshots/storefront-1440.png`
+  - `coordination/reports/screenshots/storefront-390.png`
+
+## 4. Console & Network Health
 
 - Uncaught `pageerror`: `0`
-- HTTP `5xx` responses: `0`
-- Console errors: Only expected `401` (guest `/auth/refresh` probe) and `403` (customer RBAC negative test on `/admin/login`).
-
-## 4. Authenticated Staff Admin Note
-
-Per policy, Product Owner credentials/MFA (`owner@mocgia.local`, `operations@mocgia.local`) were not used. Authenticated backend Admin CRUD and the new category/metadata paths were verified by `AdminProductIntegrationTest` (4/4) with an MFA-complete OPERATIONS principal; the full suite is 98/98. A live browser staff session still requires Antigravity's independent non-PO QA credential/MFA handoff; it is not claimed here without that evidence.
+- Unexpected HTTP `5xx`: `0` in Storefront; in Admin Product Detail, `GET /api/v1/admin/attributes` returned HTTP `500` (`MG-018G-BE-01`, `NullPointerException` in `AdminProductService.java:58` on null `swatch`), handled gracefully on frontend with a non-blocking warning.

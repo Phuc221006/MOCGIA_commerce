@@ -210,7 +210,7 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
 
       <FilterBar>
         <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Tìm tên hoặc slug..." />
-        <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} aria-label="Lọc danh mục" className="rounded-md border border-[#e5e2dc] bg-white px-3 py-2 text-sm">
+        <select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setPage(1); }} aria-label="Lọc danh mục" className="rounded-md border border-[#e5e2dc] bg-white px-3 py-2 text-sm">
           <option value="">Tất cả danh mục</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>

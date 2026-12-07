@@ -28,6 +28,7 @@ export function ProductGeneralTab({
   const [careInstructions, setCareInstructions] = useState((product?.careInstructions ?? []).join("\n"));
   const [requiredAttributeIds, setRequiredAttributeIds] = useState(product?.requiredAttributeIds ?? []);
   const [attributes, setAttributes] = useState<AdminAttributeOption[]>([]);
+  const [attributesError, setAttributesError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [conflict, setConflict] = useState(false);
@@ -44,7 +45,16 @@ export function ProductGeneralTab({
   }, [dirty]);
 
   useEffect(() => {
-    void adminProductApi.listAttributes().then(setAttributes).catch(() => setAttributes([]));
+    void adminProductApi
+      .listAttributes()
+      .then((res) => {
+        setAttributes(res);
+        setAttributesError(null);
+      })
+      .catch(() => {
+        setAttributes([]);
+        setAttributesError("Không thể tải danh sách thuộc tính sản phẩm từ máy chủ.");
+      });
   }, []);
 
   const markDirty = () => {
@@ -199,6 +209,12 @@ export function ProductGeneralTab({
         </FormField>
       </div>
 
+      {attributesError ? (
+        <div role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          {attributesError}
+        </div>
+      ) : null}
+
       {attributes.length > 0 ? (
         <fieldset className="rounded-md border border-[#e5e2dc] p-3">
           <legend className="px-1 text-sm font-semibold">Thuộc tính bắt buộc của sản phẩm</legend>
@@ -211,15 +227,6 @@ export function ProductGeneralTab({
             ))}
           </div>
         </fieldset>
-      ) : null}
-
-      {product?.warranty || (product?.careInstructions && product.careInstructions.length > 0) ? (
-        <div className="rounded-md border border-[#e5e2dc] bg-[#faf8f5] p-3 text-xs text-[#52525b]">
-          <div><b>Bảo hành:</b> {product.warranty ?? "Chưa cấu hình"}</div>
-          {product.careInstructions.length > 0 ? (
-            <div className="mt-1"><b>Bảo quản:</b> {product.careInstructions.join("; ")}</div>
-          ) : null}
-        </div>
       ) : null}
 
       {!readOnly ? (
