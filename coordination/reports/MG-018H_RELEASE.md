@@ -1,13 +1,15 @@
 # MG-018H Release Consolidation Report
 
 Date: 2026-12-08  
-Canonical workspace: `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`  
-Active workspace: `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce-mg-018g`  
+Canonical workspace: `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`
+Active workspace: `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`  
 PR #15: https://github.com/Phuc221006/MOCGIA_commerce/pull/15
 
 ## Verified release baseline
 
-- PR #15 current HEAD: `37fdbdaeab2d96485ce4f591b5029dbc4de86f5c`.
+- PR #15 merge commit: `627308d57c08f44e7a808d9982c8efbfc0850c19`; `main` is verified at this commit before documentation-only consolidation updates.
+
+- PR #15 current HEAD before merge: `17c84cfc12c464e924117e4d7fee3a326dcd5a63`.
 - Independent acceptance evidence was recorded at `72e183ae3865439b32eddb8cd12c0103b69af2c8`; commits after that point are documentation-only.
 - Backend tested source: `6b28788fc01974dd050db3381ea0336074a0d858`; nullable-swatch fix at `c1d405d66960635125e078a295801e90f0c54d2e`.
 - Frontend tested source: `5750f16dd6f148c2f61f105a66e40784ef1ee5e1`.
@@ -20,7 +22,7 @@ PR #15: https://github.com/Phuc221006/MOCGIA_commerce/pull/15
 
 ## PR disposition
 
-- PR #15 is the accepted integration candidate. It is ready for Product Owner merge decision, but no merge was performed.
+- PR #15 is the accepted integration and is merged by the Product Owner at `627308d57c08f44e7a808d9982c8efbfc0850c19`.
 - PR #14 remains OPEN/DIRTY/conflicting. Its unique QA/design reports and screenshots remain retained in its source branch/evidence; do not blindly merge conflicting history. Recommended disposition: close or supersede after PO confirms evidence is preserved, then keep the unique evidence referenced from the accepted release record.
 
 ## Runtime and database preservation
@@ -28,8 +30,9 @@ PR #15: https://github.com/Phuc221006/MOCGIA_commerce/pull/15
 - PostgreSQL container: `mocgia-dev-postgres-1`; port 5432; volume `mocgia-dev_postgres-data`.
 - QA database read-only verification: `mg018b_qa4`, role `mg018b_app`, Flyway V1–V8, 33 published products, 51 media rows, 21 orders.
 - `owner@mocgia.local` and `operations@mocgia.local`: 2 accounts present; both MFA-enabled. No reset or credential change performed.
-- Current runtime remains sourced from MG-018G: JDK 21 backend PID 42720 on 8083 and Next frontend PID 20800 on 3006. It has not yet been moved to canonical because merge/consolidation approval is pending.
-- `START_ALL_DEMO.ps1` was previously verified for local,demo startup and correct API build URL; re-running from canonical is deliberately deferred until the accepted baseline is integrated there.
+- Current runtime is sourced from canonical `main`: JDK 21 backend PID 32132 on 8083 and Next frontend listener PID 22168 on 3006. Both endpoints returned HTTP 200 after startup from `scripts/START_ALL_DEMO.ps1`.
+- Canonical pre-merge changes are preserved in local branch `backup/canonical-pre-mg018h-final` and stash `MG-018H canonical pre-merge local changes`; ignored `backend/.env` remains local and was not staged.
+- `scripts/START_ALL_DEMO.ps1` was executed from canonical with the existing local QA credential; backend/frontend started and returned HTTP 200.
 
 ## Worktree audit and cleanup gate
 
@@ -39,4 +42,4 @@ Removal procedure after explicit PO approval only: fresh read-only audit, archiv
 
 ## Gate status
 
-`READY_FOR_PRODUCT_OWNER_APPROVAL` — merge to main and worktree deletion remain explicit approval gates.
+`CONSOLIDATED_RUNTIME_VERIFIED` — main merge is complete; PR #14 disposition and all worktree deletion remain explicit Product Owner approval gates.

@@ -72,4 +72,4 @@ Admin Foundation and bounded Product Management are implemented on the integrati
 
 ## MG-018H release checkpoint
 
-PR #15 (`integration/mg-018g`) is independently accepted at evidence commit `72e183ae3865439b32eddb8cd12c0103b69af2c8`; current HEAD `37fdbdaeab2d96485ce4f591b5029dbc4de86f5c` adds documentation only. Backend 99/99, Admin E2E 25/25 and Storefront E2E 14/14. It remains unmerged pending Product Owner approval. The canonical workspace is `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`; its existing local changes must be preserved during any later consolidation.
+PR #15 (`integration/mg-018g`) is merged into `main` at `627308d57c08f44e7a808d9982c8efbfc0850c19`, with accepted evidence of backend 99/99, Admin E2E 25/25 and Storefront E2E 14/14. The canonical workspace is `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`; pre-merge local changes are preserved in the local backup branch/stash. The verified demo runtime is backend `8083`, frontend `3006`, PostgreSQL `5432`; PR #14 remains open/conflicting and is not merged.

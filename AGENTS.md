@@ -15,11 +15,11 @@
 
 - `SINGLE_WORKSPACE_POLICY = ENABLED`.
 - Canonical workspace: `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`.
-- Continue milestone work in the existing `mocgia-commerce-mg-018g` worktree until Product Owner approves consolidation; do not create additional Git worktrees, clones, or project-copy directories.
+- The canonical workspace is `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`; do not create additional Git worktrees, clones, or project-copy directories.
 - Manage milestones with Git branches, commits and PRs inside the approved workspace set. Do not create `mocgia-commerce-mg-019`, `mg-020` or similar directories.
 - Codex and Antigravity work sequentially on the shared baseline. Lock the smallest file scope through Coordination Hub before edits and never edit a path locked by the other lead.
 - Preserve uncommitted changes, local `.env` files, credentials, runtime logs and uploaded media. Do not use `git reset --hard`, `git clean -fd`, force push, or `git worktree remove --force`.
-- MG-018H release checkpoint: PR #15 HEAD `72e183ae3865439b32eddb8cd12c0103b69af2c8` is independently accepted (backend 99/99, Admin 25/25, Storefront 14/14); merge to `main` still requires Product Owner approval.
+- MG-018H release checkpoint: PR #15 is merged at `627308d57c08f44e7a808d9982c8efbfc0850c19` and its accepted evidence remains backend 99/99, Admin 25/25, Storefront 14/14. Worktree deletion and PR #14 disposition remain Product Owner approval gates.
 
 <!-- DUAL_AI_COORDINATION_START -->
 ## Dual-AI operating model

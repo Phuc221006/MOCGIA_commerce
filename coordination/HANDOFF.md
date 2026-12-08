@@ -1,5 +1,12 @@
 # DEMO 1201 Low Quota Handoff
 
+## MG-018H canonical runtime handoff
+
+- Canonical workspace: `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`, branch `main`, merge commit `627308d57c08f44e7a808d9982c8efbfc0850c19`.
+- Verified runtime: backend `http://127.0.0.1:8083`, frontend `http://127.0.0.1:3006`, PostgreSQL `127.0.0.1:5432`, started with `scripts/START_ALL_DEMO.ps1` and JDK 21.
+- QA database `mg018b_qa4` and Product Owner accounts/MFA were read-only verified; no credentials are recorded here.
+- PR #14 remains open/conflicting; retain its evidence and close/supersede only after Product Owner decision. No worktree has been removed.
+
 Updated: 2026-12-01. Branch: `demo/1201-checkout`; baseline: `75bda456`.
 
 ## Completed checkpoints
