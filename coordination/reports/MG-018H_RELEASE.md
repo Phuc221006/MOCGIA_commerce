@@ -2,7 +2,7 @@
 
 Date: 2026-12-08  
 Canonical workspace: `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`
-Active workspace: `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`  
+Active workspace: `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`
 PR #15: https://github.com/Phuc221006/MOCGIA_commerce/pull/15
 
 ## Verified release baseline
