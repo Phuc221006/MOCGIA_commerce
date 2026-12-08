@@ -18,8 +18,8 @@ export function AdminSidebar({
     ? ADMIN_NAV_ITEMS.filter((item) => {
         const hasRole = item.roles.some((r) => session.roles.includes(r));
         if (!hasRole) return false;
-        if (item.requiredPermission && !session.roles.includes("ADMIN")) {
-          return session.permissions.includes(item.requiredPermission) || session.roles.some((r) => item.roles.includes(r));
+        if (item.requiredPermission && !session.permissions.includes(item.requiredPermission)) {
+          return false;
         }
         return true;
       })
@@ -45,7 +45,9 @@ export function AdminSidebar({
               {visibleItems
                 .filter((i) => i.group === group)
                 .map((item) => {
-                  const active = pathname === item.href;
+                  const active =
+                    pathname === item.href ||
+                    (item.href !== "/admin" && pathname.startsWith(`${item.href}/`));
                   return (
                     <li key={item.id}>
                       <Link

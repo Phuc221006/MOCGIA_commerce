@@ -131,6 +131,7 @@ const ERROR_TEXT: Record<string, string> = {
   PRODUCT_DUPLICATE: "Slug sản phẩm đã tồn tại hoặc không hợp lệ (409).",
   SKU_INVALID_OR_DUPLICATE: "Mã SKU đã tồn tại hoặc dữ liệu biến thể không hợp lệ (409).",
   SKU_IDENTITY_IMMUTABLE: "Mã SKU không thể thay đổi sau khi tạo.",
+  SKU_NOT_READY: "SKU chưa đủ điều kiện kích hoạt: cần nhập đầy đủ kích thước và trọng lượng (409).",
   INVALID_MEDIA_URL: "Chỉ chấp nhận URL HTTPS hợp lệ từ hệ thống lưu trữ được quản lý.",
   MEDIA_TYPE_INVALID: "Chỉ chấp nhận tệp ảnh JPG, PNG hoặc WebP.",
   MEDIA_SIZE_INVALID: "Kích thước tệp ảnh vượt quá giới hạn 10 MiB hoặc tệp rỗng.",
@@ -160,7 +161,7 @@ function normalizePrice(row: AdminPriceEntry, skuCode: string): AdminPriceEntry 
 }
 
 export const adminProductApi = {
-  listProducts(params: { page?: number; pageSize?: number; q?: string; status?: string }) {
+  listProducts(params: { page?: number; pageSize?: number; q?: string; status?: string; categoryId?: string }) {
     const page = Math.max(0, params.page ?? 0);
     const pageSize = params.pageSize ?? 20;
     const qs = new URLSearchParams();
@@ -168,6 +169,7 @@ export const adminProductApi = {
     qs.set("pageSize", String(pageSize));
     if (params.q?.trim()) qs.set("q", params.q.trim());
     if (params.status) qs.set("status", params.status);
+    if (params.categoryId) qs.set("categoryId", params.categoryId);
     return adminRequest<AdminProductListResponse>(`/products?${qs.toString()}`, { method: "GET" });
   },
 
@@ -175,14 +177,14 @@ export const adminProductApi = {
     return adminRequest<AdminProductDetail>(`/products/${id}`, { method: "GET" });
   },
 
-  createProduct(body: { slug: string; name: string; description: string; categoryId: string }) {
+  createProduct(body: { slug: string; name: string; description: string; categoryId: string; roomIds?: string[]; styleIds?: string[]; warranty?: string | null; careInstructions?: string[]; requiredAttributeIds?: string[] }) {
     return adminRequest<AdminProductDetail>("/products", {
       method: "POST",
       body: JSON.stringify(body),
     });
   },
 
-  updateProduct(id: string, body: { slug: string; name: string; description: string; categoryId: string; version: number }) {
+  updateProduct(id: string, body: { slug: string; name: string; description: string; categoryId: string; version: number; roomIds?: string[]; styleIds?: string[]; warranty?: string | null; careInstructions?: string[]; requiredAttributeIds?: string[] }) {
     return adminRequest<AdminProductDetail>(`/products/${id}`, {
       method: "PUT",
       body: JSON.stringify(body),

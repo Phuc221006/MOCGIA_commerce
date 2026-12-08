@@ -52,7 +52,7 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
     setError(null);
     try {
       const [listRes, catRes] = await Promise.all([
-        adminProductApi.listProducts({ page: page - 1, pageSize: 20, q, status }),
+        adminProductApi.listProducts({ page: page - 1, pageSize: 20, q, status, categoryId: categoryId || undefined }),
         adminProductApi.listCategories("", true),
       ]);
       setData(listRes);
@@ -62,7 +62,7 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
     } finally {
       setLoading(false);
     }
-  }, [page, q, status]);
+  }, [page, q, status, categoryId]);
 
   useEffect(() => {
     let active = true;
@@ -76,11 +76,7 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
 
   const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
 
-  const visibleItems = useMemo(() => {
-    const rows = data?.items ?? [];
-    if (!categoryId) return rows;
-    return rows.filter((r) => r.categoryId === categoryId);
-  }, [data, categoryId]);
+  const visibleItems = useMemo(() => data?.items ?? [], [data]);
 
   const runAction = async () => {
     if (!confirmTarget) return;
@@ -214,7 +210,7 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
 
       <FilterBar>
         <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Tìm tên hoặc slug..." />
-        <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} aria-label="Lọc danh mục" className="rounded-md border border-[#e5e2dc] bg-white px-3 py-2 text-sm">
+        <select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setPage(1); }} aria-label="Lọc danh mục" className="rounded-md border border-[#e5e2dc] bg-white px-3 py-2 text-sm">
           <option value="">Tất cả danh mục</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>

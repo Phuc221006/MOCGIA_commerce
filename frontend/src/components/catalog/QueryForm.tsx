@@ -7,5 +7,15 @@ export default function QueryForm(props: ComponentProps<"form">) {
       if ((control instanceof HTMLInputElement || control instanceof HTMLSelectElement) && control.name && !control.value) control.disabled = true;
     }
   }
-  return <form {...props} onSubmit={omitEmpty} />;
+  return (
+    <form
+      {...props}
+      onSubmit={omitEmpty}
+      onChange={(event) => {
+        if (event.target instanceof HTMLSelectElement) {
+          event.currentTarget.requestSubmit();
+        }
+      }}
+    />
+  );
 }

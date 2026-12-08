@@ -25,7 +25,9 @@ function AdminModuleContent() {
       ]}
     >
       {(session) => {
-        const permitted = item ? item.roles.some((r) => session.roles.includes(r)) : false;
+        const hasRole = item ? item.roles.some((r) => session.roles.includes(r)) : false;
+        const hasPerm = !item?.requiredPermission || session.permissions.includes(item.requiredPermission);
+        const permitted = hasRole && hasPerm;
         if (item && !permitted) {
           return (
             <EmptyState

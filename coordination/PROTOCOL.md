@@ -38,6 +38,11 @@ Task có thể chuyển sang `blocked` hoặc `cancelled` khi phù hợp.
 
 Hub dùng mô hình inbox. Tin nhắn được lưu ngay, nhưng AI nhận chỉ xử lý khi phiên của nó đang chạy và gọi `inbox`. Vì vậy prompt của hai lead yêu cầu kiểm tra inbox tại các điểm chuyển giao. Hub không tự khởi động một phiên AI đang tắt.
 
-## Git
+## Git & Single Workspace Policy (MG-POLICY-001)
 
-Khi cả hai lead chỉ review hoặc sửa các phạm vi độc lập, có thể dùng chung repo với file lock. Khi cả hai cùng triển khai, dùng hai Git worktree và giữ `COORDINATION_DB_PATH` trỏ về cùng một file SQLite tuyệt đối.
+Theo quyết định `MG-POLICY-001` của Product Owner (2026-12-07):
+- Không tạo thêm folder dự án, không clone repository, không tạo Git worktree mới.
+- Tiếp tục thực hiện `MG-018G` trong thư mục `mocgia-commerce-mg-018g` hiện có.
+- Không tự ý xóa các worktree cũ.
+- Phối hợp qua Coordination Hub (`file_locks`) để tránh chỉnh sửa đồng thời cùng file hoặc tự ý `git checkout` / switch branch khi agent kia đang làm việc.
+- Sau khi `MG-018G` được nghiệm thu, chuyển sang thư mục `mocgia-commerce` chính theo hướng dẫn của Integration Lead (Codex).

@@ -23,6 +23,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -32,6 +33,7 @@ class AdminAuthIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired MfaCrypto mfa;
+    @Autowired JdbcTemplate jdbc;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
@@ -58,6 +60,7 @@ class AdminAuthIntegrationTest {
                 .content(json.writeValueAsString(new AdminDtos.Login(adminEmail, password)))).andExpect(status().isOk()).andReturn());
         assertThat(login.path("data").path("status").asText()).isEqualTo("MFA_ENROLLMENT_REQUIRED");
         String preAuth = login.path("data").path("preAuthToken").asText();
+        assertThat(jdbc.queryForObject("select count(*) from refresh_token where user_id=(select id from app_user where email_normalized=?)", Integer.class, adminEmail)).isEqualTo(1);
         JsonNode enrollment = body(mvc.perform(post("/api/v1/admin/auth/mfa/enroll").with(csrf()).header("Authorization", "Bearer " + preAuth))
                 .andExpect(status().isOk()).andReturn());
         String secret = enrollment.path("data").path("secret").asText();

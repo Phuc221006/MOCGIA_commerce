@@ -21,3 +21,12 @@ The Product Owner explicitly approved the following bounded Admin Foundation pol
 - `PO-DEC-ADM-05`: Product/SKU hard delete is prohibited; use `ARCHIVE` or disable selling.
 
 Status: APPROVED FOR MG-017B FOUNDATION SCOPE ONLY. SRS v1.0 remains pending approval. Maker-Checker execution, PII workflows, COD reconciliation and Product Management CRUD remain deferred unless separately implemented and reviewed.
+
+## MG-POLICY-001 — Single Workspace Policy — 2026-12-07
+
+Approved by Product Owner:
+- Do not create additional project folders, repository clones, or new Git worktrees.
+- Do not delete existing worktrees without explicit authorization.
+- Continue `MG-018G` work inside the existing `mocgia-commerce-mg-018g` workspace.
+- Coordinate via file locks and do not edit concurrently locked files or switch branches while the other agent is active.
+- After `MG-018G` sign-off, transition to the primary `mocgia-commerce` workspace per Integration Lead instructions.

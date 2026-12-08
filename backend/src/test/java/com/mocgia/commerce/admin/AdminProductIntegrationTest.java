@@ -39,12 +39,33 @@ class AdminProductIntegrationTest {
     }
 
     @BeforeEach void fixture(){ actor=UUID.randomUUID(); category=UUID.randomUUID(); jdbc.update("insert into app_user(id,email,password_hash,email_verified,full_name) values(?,?,?,true,?)",actor,"mg018b-"+actor+"@example.com","$2a$10$7EqJtq98hPqEX7fNZaFWoO5G5hVj3J7L3DqY8H2yQW2Q0xYx8jQ7u","MG-018B Test"); jdbc.update("insert into user_role(user_id,role_code) values(?,?)",actor,"OPERATIONS"); }
+    @Test void attributesSupportsNullableSwatchAndPreservesRbac() throws Exception {
+        UUID nullable=UUID.randomUUID(), colored=UUID.randomUUID(), empty=UUID.randomUUID();
+        String suffix=actor.toString().replace("-","").substring(0,8);
+        jdbc.update("insert into product_attribute(id,code,label,display_order) values(?,?,?,?)",nullable,"attr_null_"+suffix,"Nullable",1);
+        jdbc.update("insert into product_attribute(id,code,label,display_order) values(?,?,?,?)",colored,"attr_color_"+suffix,"Color",2);
+        jdbc.update("insert into product_attribute(id,code,label,display_order) values(?,?,?,?)",empty,"attr_empty_"+suffix,"Empty",3);
+        jdbc.update("insert into product_attribute_value(id,attribute_id,code,label,swatch) values(?,?,?,?,?)",UUID.randomUUID(),nullable,"plain","Plain",null);
+        jdbc.update("insert into product_attribute_value(id,attribute_id,code,label,swatch) values(?,?,?,?,?)",UUID.randomUUID(),colored,"red","Red","#ff0000");
+        var operations=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("OPERATIONS")).claim("admin_mfa",true).claim("admin_pre_auth",false));
+        JsonNode response=body(mvc.perform(get("/api/v1/admin/attributes").with(operations)).andExpect(status().isOk()).andReturn());
+        JsonNode attrs=response.path("data");
+        assertThat(attrs).anyMatch(a->a.path("code").asText().equals("attr_null_"+suffix)&&a.path("values").get(0).has("swatch")&&a.path("values").get(0).get("swatch").isNull());
+        assertThat(attrs).anyMatch(a->a.path("code").asText().equals("attr_color_"+suffix)&&a.path("values").get(0).path("swatch").asText().equals("#ff0000"));
+        assertThat(attrs).anyMatch(a->a.path("code").asText().equals("attr_empty_"+suffix)&&a.path("values").isEmpty());
+        mvc.perform(get("/api/v1/admin/attributes")).andExpect(status().isUnauthorized());
+        var customer=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("CUSTOMER")));
+        mvc.perform(get("/api/v1/admin/attributes").with(customer)).andExpect(status().isForbidden());
+    }
     @Test void productLifecycleUploadConflictReadinessAndAudit() throws Exception {
         var req=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("OPERATIONS")).claim("admin_mfa",true).claim("admin_pre_auth",false));
         JsonNode cat=body(mvc.perform(post("/api/v1/admin/categories").with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"MG018B_"+actor.toString().substring(0,8).toUpperCase()+"\",\"slug\":\"mg018b-"+actor.toString().substring(0,8)+"\",\"name\":\"MG018B\",\"displayOrder\":1}" )).andExpect(status().isCreated()).andReturn()); category=UUID.fromString(cat.path("data").path("id").asText());
         JsonNode p=body(mvc.perform(post("/api/v1/admin/products").with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"slug\":\"mg018b-"+actor.toString().substring(0,8)+"\",\"name\":\"Test product\",\"categoryId\":\""+category+"\"}" )).andExpect(status().isCreated()).andReturn()); product=UUID.fromString(p.path("data").path("id").asText()); long version=p.path("data").path("version").asLong();
         assertThat(body(mvc.perform(get("/api/v1/admin/products?page=0&pageSize=2&search=Test").with(req)).andExpect(status().isOk()).andReturn()).path("data").path("items").isArray()).isTrue();
-        mvc.perform(put("/api/v1/admin/products/"+product).with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"slug\":\"mg018b-"+actor.toString().substring(0,8)+"\",\"name\":\"updated\",\"categoryId\":\""+category+"\",\"version\":"+version+"}" )).andExpect(status().isOk());
+        JsonNode filtered=body(mvc.perform(get("/api/v1/admin/products?page=0&pageSize=20&categoryId="+category).with(req)).andExpect(status().isOk()).andReturn()); assertThat(filtered.path("data").path("total").asInt()).isEqualTo(1); assertThat(filtered.path("data").path("items").get(0).path("id").asText()).isEqualTo(product.toString());
+        UUID attribute=UUID.randomUUID(); jdbc.update("insert into product_attribute(id,code,label) values(?,?,?)",attribute,"a"+actor.toString().substring(0,8),"Material");
+        Map<String,Object> metadata=new LinkedHashMap<>(Map.of("slug","mg018b-"+actor.toString().substring(0,8),"name","updated","categoryId",category.toString(),"version",version,"roomIds",List.of("living-room"),"styleIds",List.of("modern"),"warranty","24 months","careInstructions",List.of("Keep dry"),"requiredAttributeIds",List.of(attribute.toString())));
+        JsonNode updated=body(mvc.perform(put("/api/v1/admin/products/"+product).with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(metadata))).andExpect(status().isOk()).andReturn()); assertThat(updated.path("data").path("roomIds").get(0).asText()).isEqualTo("living-room"); assertThat(updated.path("data").path("warranty").asText()).isEqualTo("24 months"); assertThat(updated.path("data").path("requiredAttributeIds").get(0).asText()).isEqualTo(attribute.toString());
         mvc.perform(put("/api/v1/admin/products/"+product).with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"slug\":\"mg018b-"+actor.toString().substring(0,8)+"\",\"name\":\"stale\",\"categoryId\":\""+category+"\",\"version\":"+version+"}" )).andExpect(status().isConflict());
         byte[] png=Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="); JsonNode uploaded=body(mvc.perform(multipart("/api/v1/admin/products/"+product+"/media").file(new MockMultipartFile("file","x.png","image/png",png)).param("alt","test").with(req).with(csrf())).andExpect(status().isCreated()).andReturn()); String asset=uploaded.path("data").path("url").asText(); mvc.perform(get(URI.create(asset).getPath())).andExpect(status().isOk());
         sku=UUID.randomUUID(); jdbc.update("insert into sku(id,product_id,sku_code,status,fulfillment_type,width_mm,depth_mm,height_mm,package_width_mm,package_depth_mm,package_height_mm,weight_grams) values(?,?,?,'ACTIVE','stock',1,1,1,1,1,1,1)",sku,product,"MG018B_"+actor.toString().substring(0,8).toUpperCase()); UUID warehouse=jdbc.queryForObject("select id from warehouse limit 1",UUID.class); jdbc.update("insert into inventory_balance(sku_id,warehouse_id,on_hand) values(?,?,1)",sku,warehouse); jdbc.update("insert into sku_price(id,sku_id,amount,effective_from) values(?,?,1000,now()-interval '1 minute')",UUID.randomUUID(),sku);
