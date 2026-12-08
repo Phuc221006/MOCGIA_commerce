@@ -2,7 +2,7 @@
 
 Date: 2026-12-08
 Branch: integration/mg-018g
-Commit: `5750f16dd6f148c2f61f105a66e40784ef1ee5e1` baseline; MG-018G-E fix commit pending
+Commit: `c1d405d66960635125e078a295801e90f0c54d2e`
 PR: https://github.com/Phuc221006/MOCGIA_commerce/pull/15 (draft, open; not merged)
 
 ## Scope completed
