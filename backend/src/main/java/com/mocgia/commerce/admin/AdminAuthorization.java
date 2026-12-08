@@ -31,6 +31,18 @@ public final class AdminAuthorization {
     public void requirePricingRead(Jwt jwt) { requireFull(jwt, "ADMIN", "OPERATIONS", "CUSTOMER_SERVICE"); }
     public void requirePricingWrite(Jwt jwt) { requireFull(jwt, "OPERATIONS"); }
 
+    public void requireDashboard(Jwt jwt, String group) {
+        requireFull(jwt);
+        Set<String> roles = roles(jwt);
+        boolean allowed = switch (group) {
+            case "SUMMARY", "SALES_TREND", "TOP_PRODUCTS" -> roles.stream().anyMatch(Set.of("ADMIN", "OPERATIONS")::contains);
+            case "ORDER_STATUS", "RECENT_ORDERS" -> roles.stream().anyMatch(Set.of("ADMIN", "OPERATIONS", "WAREHOUSE", "CUSTOMER_SERVICE")::contains);
+            case "INVENTORY_ALERTS" -> roles.stream().anyMatch(Set.of("ADMIN", "OPERATIONS", "WAREHOUSE")::contains);
+            default -> false;
+        };
+        if (!allowed) deny("INSUFFICIENT_PERMISSION", "The staff role is not permitted for this dashboard metric.");
+    }
+
     public Set<String> roles(Jwt jwt) {
         Object value = jwt == null ? null : jwt.getClaim("roles");
         if (value instanceof Collection<?> values) return values.stream().map(Object::toString).collect(java.util.stream.Collectors.toUnmodifiableSet());
