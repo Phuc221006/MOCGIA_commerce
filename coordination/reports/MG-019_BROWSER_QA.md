@@ -1,20 +1,28 @@
 # MG-019 Browser QA Report
 
 Date: 2026-12-08
-Frontend: `http://127.0.0.1:3006`
+Frontend: `http://127.0.0.1:3006` (`63a410ee38aa9149e5f06791479e91945f10c1e3`)
 Backend: `http://127.0.0.1:8083` (`74adfa297c130acaa1f82e139b552691f5a55144`)
 Database: `mg018b_qa4` (PostgreSQL 17.12, Flyway V1–V8, preserved without reset)
 Tool: Playwright Chromium (`@playwright/test` 1.65.1)
 
-## MG-019-C release-gate recheck
+## MG-019-D Final Independent Browser Acceptance
 
-- Exact source baseline verified: backend `74adfa297c130acaa1f82e139b552691f5a55144`, frontend `9922be18e27d685e33a0c3974238c25029e3b310`.
-- Backend dashboard focused test: `3/3 PASS`; prior isolated backend regression remains valid at `102/102 PASS` because backend source is unchanged.
-- Frontend lint/build after stale-response guard: PASS, 32/32 routes.
-- Runtime smoke: catalog HTTP 200, unauthenticated dashboard HTTP 401, `/admin/login` HTTP 200; `/api/v1/account/addresses` unauthenticated HTTP 401 in 430 ms.
-- Confirmed source defect on the supplied frontend SHA: dashboard date-range requests lacked response identity checks, allowing an older response to overwrite newer state. A per-request guard was added in the current working tree; authenticated browser retest is still required.
-- The reported authenticated `/account/addresses` timeout was not reproduced without a valid QA customer session. Antigravity was asked to reproduce it with its non-PO fixture and provide the missing Storefront rerun evidence.
-- Therefore this report is **CONDITIONAL / NOT FINAL PASS** until authenticated address flow and Storefront 14/14 are rerun after the frontend change.
+- **Exact tested baseline:** Backend `74adfa297c130acaa1f82e139b552691f5a55144`, Frontend `63a410ee38aa9149e5f06791479e91945f10c1e3`.
+- **Frontend lint & build:** `npm run lint` PASS (`0` errors, `0` warnings); `npm run build` (`NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8083`) PASS (`32/32` routes).
+- **Task 1 — `/account/addresses` timeout resolution:**
+  - **Reproduced & Root Cause:** Session refresh rotation race during Playwright navigation (`page.goto('/account/addresses')` immediately after `/login` redirected to `/account`, while `/account`'s `AccountPage` `useEffect` `POST /api/v1/auth/refresh` was still in-flight because `<h1>` renders before `loading` finishes). Aborting `/account`'s in-flight `refresh()` after server-side token rotation caused `/account/addresses` to send the consumed refresh token, receive `401`, and redirect to `/login`, so `/api/v1/account/addresses` was never called.
+  - **Verification (deterministic locator + explicit API response checks, no `networkidle`):** With post-login readiness (`text=XIN CHÀO` / `/api/v1/auth/me` 200), `/account/addresses` loads in `< 1s` (`200 OK`) and **PASSES** all flows: empty/populated list loading, create default & non-default address, edit & default switch, delete, reload persistence, and `/checkout` saved-address selection/switching (`0` `pageerror`, `0` HTTP `5xx`).
+- **Task 2 — Dashboard regression & stale-response guard:**
+  - **Stale-response guard (`PASS`):** Out-of-order test (delayed `90 ngày` response `1200ms` arriving after fast `7 ngày` response) + rapid switching (`30 ngày -> 90 ngày -> 7 ngày`) confirmed final UI always matches `7 ngày`.
+  - **Session refresh & 401 handling (`PASS`):** Reload triggers `POST /api/v1/admin/auth/refresh` (`200`); forced `401` on dashboard API triggers silent refresh + retry (`200`).
+  - **RBAC across all 4 staff roles + customer 403 (`PASS`):** Tested with 4 dedicated non-PO QA accounts (`qa-admin-*`, `qa-operations-*`, `qa-warehouse-*`, `qa-customer_service-*`) via real `/admin/login` + `/admin/mfa/setup` TOTP.
+  - **Responsive (`PASS`):** `1440x900`, `1280x800`, `768x1024`, `390x844` all `0` horizontal overflow.
+  - **P0 CRITICAL DEFECT FOUND (`DASH-04` FAIL):** On `74adfa297c130acaa1f82e139b552691f5a55144` against `mg018b_qa4` (`order_count = 21`, `ordered_gmv = 248,140,000`), `GET /api/v1/admin/dashboard/summary` throws `java.lang.ArithmeticException: Non-terminating decimal expansion; no exact representable decimal result.` at `AdminDashboardService.java:42` (`gmv.divide(BigDecimal.valueOf(count))` without `RoundingMode`) and returns **HTTP 500** (`6` unexpected `500` responses observed).
+- **Task 3 — Browser E2E Counts (Current Run):**
+  - **Dashboard E2E:** `13/14 PASS` (`DASH-04` blocked by real backend HTTP `500` on `/api/v1/admin/dashboard/summary`).
+  - **Storefront E2E:** `14/14 PASS` on current source (`63a410ee38aa9149e5f06791479e91945f10c1e3`), `0` uncaught `pageerror`, `0` unexpected HTTP `5xx`.
+- **Gate Status:** `BLOCKED` (`P0_OPEN = 1`, `P1_OPEN = 0`, Product Owner RBAC approval pending).
 
 ## 1. PostgreSQL Metric Validation (30-Day `Asia/Ho_Chi_Minh` Window)
 
