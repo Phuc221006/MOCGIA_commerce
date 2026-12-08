@@ -43,3 +43,10 @@ Removal procedure after explicit PO approval only: fresh read-only audit, archiv
 ## Gate status
 
 `CONSOLIDATED_RUNTIME_VERIFIED` — main merge is complete; PR #14 disposition and all worktree deletion remain explicit Product Owner approval gates.
+
+## MG-018H-CLEANUP refresh
+
+- `git worktree list --porcelain` reports 10 total worktrees: canonical plus 9 secondary. No secondary worktree has an active backend/frontend process; runtime remains canonical on 8083/3006 and PostgreSQL remains on 5432.
+- Candidate removals after separate PO approval: `mocgia-admin-preview`, `mocgia-commerce-catalog-30`, `mocgia-commerce-mg-017b`, `mocgia-commerce-mg-017b-backend`, `mocgia-commerce-mg-018`, and `mocgia-commerce-mg-018b`.
+- Blocked: `mg-016a` has 9 untracked runtime logs; `mg-018-fe` is PR #14's unique evidence source; `mg-018g` has the uncommitted `admin-product-published.png` screenshot.
+- Uploaded media was observed read-only at `%TEMP%\mocgia-media` (149 files). No database, Docker volume, branch, backup branch or stash was deleted.
