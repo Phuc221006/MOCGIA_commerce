@@ -1,8 +1,8 @@
 # Admin Inventory API Contract — MG-020A
 
-Status: proposed contract; mutation endpoints are not implemented in MG-020A
-until the pending business decisions in `INVENTORY_BUSINESS_RULES.md` are
-approved.
+Status: MG-020C MVP contract. Read, receipt, issue and adjustment approval
+endpoints are implemented. Automatic below-threshold adjustment application is
+deferred until PO confirms the valuation basis and lifecycle rule.
 
 ## Common contract
 
@@ -20,35 +20,35 @@ approved.
 
 | Method | Path | Purpose | Current status |
 |---|---|---|---|
-| GET | `/warehouses` | List active warehouses visible to the staff scope | Not implemented |
-| GET | `/balances` | Filter by `warehouseId`, `skuId`, status and ATP range | Not implemented |
-| GET | `/balances/{skuId}` | Warehouse-level balance detail and ATP | Not implemented |
-| GET | `/transactions` | Append-only ledger history with page/pageSize | Not implemented |
-| GET | `/adjustments` | Adjustment request history and status | Not implemented |
-| GET | `/adjustments/pending` | Pending checker queue | Not implemented |
-| GET | `/alerts` | Low/out-of-stock ATP alerts | Existing dashboard-only equivalent |
+| GET | `/balances` | Filter by `warehouseId`, `skuId`, `lowStock`, page/pageSize | Implemented |
+| GET | `/summary` | Aggregate on-hand/reserved/blocked/ATP and low-stock count | Implemented |
+| GET | `/transactions` | Append-only ledger history | Implemented |
+| GET | `/adjustments` | Adjustment request history and status | Implemented |
+| GET | `/warehouses` | List active warehouses | Deferred; existing catalog source remains authoritative |
+| GET | `/alerts` | Low/out-of-stock ATP alerts | Dashboard endpoint remains authoritative |
 
 ## Proposed mutation endpoints
 
 | Method | Path | Purpose | Current status |
 |---|---|---|---|
-| POST | `/receipts` | Receive stock through a ledger entry | Deferred |
-| POST | `/issues` | Issue stock through a ledger entry | Deferred |
-| POST | `/adjustments` | Create immediate or pending adjustment request | Deferred |
-| POST | `/adjustments/{id}/approve` | Checker approval and atomic apply | Deferred |
-| POST | `/adjustments/{id}/reject` | Reject a pending request | Deferred |
-| POST | `/blocks` | Create a blocked quantity ledger entry | Deferred |
-| POST | `/blocks/{id}/release` | Release a block through a ledger entry | Deferred |
+| POST | `/receipts` | `{skuId,warehouseId,quantity,reason}`; increments on_hand | Implemented for WAREHOUSE |
+| POST | `/issues` | `{skuId,warehouseId,quantity,reason}`; decrements only available ATP | Implemented for WAREHOUSE |
+| POST | `/adjustments` | `{skuId,warehouseId,quantityDelta,reason}`; creates PENDING request | Implemented for WAREHOUSE |
+| POST | `/adjustments/{id}/approve` | Admin-only atomic apply; requester cannot approve | Implemented for ADMIN |
+| POST | `/adjustments/{id}/reject` | Admin-only rejection; requester cannot reject | Implemented for ADMIN |
+| POST | `/blocks` | Blocked-stock workflow | Deferred |
+| POST | `/blocks/{id}/release` | Release a block workflow | Deferred |
 
 ## Existing implemented endpoint boundary
 
-The current source exposes only dashboard inventory alerts at
-`GET /api/v1/admin/dashboard/inventory-alerts`. It reads generated ATP from
-`inventory_balance`; it does not mutate inventory or expose a ledger.
+All MVP mutation requests require `Idempotency-Key`. Receipt/issue operations
+are applied atomically with an `inventory_ledger` row. Adjustment requests are
+always conservative `PENDING` until a different ADMIN approves them; this
+avoids activating the unapproved monetary valuation rule.
 
-No V9 migration is created by MG-020A. A future V9 must add only the approved
-append-only ledger/request/audit structures, with foreign keys, idempotency and
-constraints proven on PostgreSQL before implementation.
+V9 adds only `inventory_ledger` and `inventory_adjustment_request`; V1–V8 are
+unchanged. No transfer, lot/serial, manufacturing or advanced stocktake API is
+included.
 
 ## Proposed DTO shapes
 

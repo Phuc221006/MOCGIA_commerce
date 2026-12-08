@@ -1,7 +1,7 @@
 # Inventory Business Rules — MG-020A
 
-Status: design/audit baseline. This document does not approve SRS v1.0 or any
-inventory mutation policy beyond the decisions explicitly recorded below.
+Status: MG-020C MVP implementation. This document does not approve SRS v1.0 or
+the proposed valuation rule.
 
 ## Verified current authority
 
@@ -16,7 +16,8 @@ inventory mutation policy beyond the decisions explicitly recorded below.
 - Checkout creates the order and reservation atomically. COD consumes the
   reservation immediately in the current demo implementation. Simulator
   success consumes it; failed/cancelled payment releases it.
-- No inventory ledger or inventory-adjustment API exists in the current source.
+- MG-020C adds the V9 append-only ledger and adjustment-request tables plus the
+  MVP admin inventory API.
 
 ## Approved policy
 
@@ -24,22 +25,28 @@ inventory mutation policy beyond the decisions explicitly recorded below.
 50,000,000 VND requires Maker-Checker, and the requester cannot approve their
 own request. This is scoped approval, not SRS approval.
 
-## Rules to implement only after the open decisions are resolved
+## Implemented MVP rules
 
-1. All stock changes must be append-only ledger transactions; aggregates must
-   be updated atomically from the transaction and never edited as a shortcut.
-2. Every mutation must identify SKU, warehouse, delta, reason, actor,
-   correlation ID and idempotency key, and capture before/after balances.
+1. Receipt, issue and approved adjustment changes are append-only ledger
+   transactions; aggregates are updated atomically and never edited as a
+   shortcut.
+2. Every mutation identifies SKU, warehouse, delta, reason, actor,
+   correlation ID and idempotency key, and captures before/after balances.
 3. A mutation that would make `on_hand`, `reserved`, `blocked` or ATP negative
-   must be rejected atomically.
-4. Approval must lock and re-check the current balance/version. A stale request
+   is rejected atomically.
+4. Adjustment requests are PENDING and require a different ADMIN to approve;
+   the requester cannot approve or reject their own request.
+5. Reservation rows remain authoritative for order holds. Receipt/issue and
+   adjustment operations do not edit reserved manually.
+
+## Deferred rules
+
+1. Approval must lock and re-check the current balance/version. A stale request
    must be rejected or explicitly re-calculated; it must not apply a stale
    quantity.
-5. The maker and checker must be different staff identities. Both must satisfy
+2. The maker and checker must be different staff identities. Both must satisfy
    staff MFA and server-side permission checks.
-6. Reservation rows remain authoritative for order holds. Receipt, issue,
-   block/unblock and transfer operations must not silently rewrite or consume
-   an order reservation.
+3. Block/unblock, transfer and stocktake rules remain out of scope.
 
 ## Not yet approved / blocked decisions
 
@@ -54,5 +61,6 @@ own request. This is scoped approval, not SRS approval.
 - Lot/serial/expiry requirements and stocktake/import behavior.
 - Idempotency scope and retention period for inventory commands.
 
-Until these are approved, MG-020A does not implement mutation endpoints,
-Maker-Checker state transitions, transfers or a new migration.
+Until the valuation policy is approved, adjustment requests remain PENDING;
+there is no automatic below-threshold application. Transfers, block/unblock,
+stocktake and lot/serial management remain out of scope.
