@@ -6,19 +6,13 @@
 
 ## Audit snapshot
 
-Refreshed 2026-12-08 after `git fetch origin --prune`. Canonical `main` is `e94d16c`; all nine secondary worktrees were inspected read-only. No secondary worktree currently owns an active application runtime.
+Refreshed 2026-12-08 after `git fetch origin --prune`. Canonical `main` is `be494e8`; six Product Owner-approved worktrees were removed with plain `git worktree remove`. Three secondary worktrees remain and no secondary worktree owns an active application runtime.
 
 | Path | Branch / HEAD | Dirty or untracked | Ahead / behind upstream | Unique vs origin/main | Runtime/artifact risk |
 |---|---|---:|---:|---:|---|
 | `mocgia-commerce` | `main` / `627308d` | clean tracked; pre-merge changes in local backup/stash | 0 / 0 | 0 | Canonical runtime; ignored local config remains; do not delete |
-| `mocgia-admin-preview` | detached / `93ecf6b` | clean | no upstream | 1 ahead / 47 behind main | Candidate after preview evidence check; commit is referenced by `design/admin-portal`; no runtime |
-| `mocgia-commerce-catalog-30` | `feature/catalog-30-products` / `eea45fa` | clean | 0 unpushed / 54 behind main | 0 ahead main | Candidate; remote branch retains catalog evidence; no runtime |
 | `mocgia-commerce-mg-016a` | `stabilization/mg-016a` / `b50a51e` | 9 untracked logs | 0 unpushed / 47 behind main | 0 ahead main | BLOCKED; preserve/inspect runtime logs before removal |
-| `mocgia-commerce-mg-017b` | `feature/mg-017b-admin-frontend` / `1fe638a` | clean | 0 unpushed / 47 behind main | 3 ahead main | Candidate; remote branch retains unique commits; no runtime |
-| `mocgia-commerce-mg-017b-backend` | `feature/mg-017b-admin-foundation` / `e422716` | clean | 0 unpushed / 44 behind main | 0 ahead main | Candidate after artifact check; remote branch and commits retained |
-| `mocgia-commerce-mg-018` | `feature/mg-018-product-management` / `7b0c837` | clean | 0 unpushed / 42 behind main | 0 ahead main | Candidate; remote branch retains source history; no runtime |
 | `mocgia-commerce-mg-018-fe` | `feature/mg-018-product-frontend` / `b081e31` | clean | 0 unpushed / 29 behind main | 12 ahead main | BLOCKED; PR #14 is OPEN/CONFLICTING with 17 commits and 100 files of unique evidence |
-| `mocgia-commerce-mg-018b` | `feature/mg-018b-backend-recovery` / `0991192` | clean | 0 unpushed / 36 behind main | 6 ahead main | Candidate after evidence retention check; remote branch retains unique commits |
 | `mocgia-commerce-mg-018g` | `integration/mg-018g` / `17c84cf` | 1 modified screenshot | 0 unpushed / 3 behind main | 0 ahead main | BLOCKED; preserve `admin-product-published.png` before removal |
 
 ## Runtime and local artifact findings
@@ -32,13 +26,12 @@ Refreshed 2026-12-08 after `git fetch origin --prune`. Canonical `main` is `e94d
 
 ## Proposed cleanup eligibility
 
-No worktree was removed. Product Owner approval is required before each removal. The following are cleanup candidates only: `mocgia-admin-preview`, `mocgia-commerce-catalog-30`, `mocgia-commerce-mg-017b`, `mocgia-commerce-mg-017b-backend`, `mocgia-commerce-mg-018`, and `mocgia-commerce-mg-018b`.
+The six approved worktrees were removed successfully. Remaining worktrees are intentionally retained pending separate approval: `mocgia-commerce-mg-016a`, `mocgia-commerce-mg-018-fe`, and `mocgia-commerce-mg-018g`.
 
 Candidate review order after Product Owner approval:
 
-1. Remove clean historical candidates only after confirming branch/tag references and no local artifact dependency.
-2. Archive or explicitly disposition MG-016A logs before considering that worktree.
-3. Retain `mocgia-commerce-mg-018-fe` until PR #14 is closed/superseded and all documentation/evidence is preserved.
-4. Archive `mocgia-commerce-mg-018g` screenshot change before considering that worktree.
+1. MG-016A logs were archived to `%TEMP%\mocgia-mg016a-runtime-logs-20261208.zip` (36 entries; secret-like scan found 0 files). Keep the worktree until the archive is independently accepted.
+2. PR #14 is now CLOSED as superseded by PR #15; retain `mocgia-commerce-mg-018-fe` until the Product Owner separately approves its removal and confirms the remote branch/evidence retention.
+3. MG-018G screenshot was copied to `%TEMP%\mocgia-mg018g-admin-product-published-20261208.png` with SHA-256 `01FC492F6ACDB19A8759A5849F63890D20C6B81EE957E26565909FCBC0CF4A9C`; retain the worktree until its local artifact disposition is approved.
 
 Every removal requires a separate Product Owner approval and a fresh read-only check of status, process ownership, local artifacts and unpushed commits. Use plain `git worktree remove <path>` only; never use `--force`, `git reset --hard` or `git clean -fd`.

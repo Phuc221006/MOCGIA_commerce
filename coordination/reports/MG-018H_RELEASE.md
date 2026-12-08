@@ -50,3 +50,9 @@ Removal procedure after explicit PO approval only: fresh read-only audit, archiv
 - Candidate removals after separate PO approval: `mocgia-admin-preview`, `mocgia-commerce-catalog-30`, `mocgia-commerce-mg-017b`, `mocgia-commerce-mg-017b-backend`, `mocgia-commerce-mg-018`, and `mocgia-commerce-mg-018b`.
 - Blocked: `mg-016a` has 9 untracked runtime logs; `mg-018-fe` is PR #14's unique evidence source; `mg-018g` has the uncommitted `admin-product-published.png` screenshot.
 - Uploaded media was observed read-only at `%TEMP%\mocgia-media` (149 files). No database, Docker volume, branch, backup branch or stash was deleted.
+
+## Final cleanup execution
+
+- Removed with plain `git worktree remove` (no `--force`): `mocgia-admin-preview`, `mocgia-commerce-catalog-30`, `mocgia-commerce-mg-017b`, `mocgia-commerce-mg-017b-backend`, `mocgia-commerce-mg-018`, and `mocgia-commerce-mg-018b`.
+- Preserved MG-016A logs in `%TEMP%\mocgia-mg016a-runtime-logs-20261208.zip` (36 entries; secret-like scan found 0 files). Preserved MG-018G screenshot copy with SHA-256 `01FC492F6ACDB19A8759A5849F63890D20C6B81EE957E26565909FCBC0CF4A9C`.
+- PR #14 was closed as `superseded by PR #15`; its remote branch and evidence remain retained. Remaining worktrees are MG-016A, MG-018-FE and MG-018G, pending separate approval.
