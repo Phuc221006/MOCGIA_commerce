@@ -23,7 +23,7 @@ Evidence:
 | P0 open | 0 |
 | P1 open | 0 |
 | P2 open | 0 known in-scope defects |
-| Admin browser E2E | PASS, 24/24 with non-PO QA accounts and real MFA enrollment/verification |
+| Admin browser E2E | Prior 24/24 PASS; post-fix Attributes UI retest PENDING from Antigravity |
 | Storefront E2E | PASS, 14/14 |
 | Frontend lint/build | PASS |
 | QA database safety | PASS; `mg018b_qa4` was read-only verified, not reset or used for destructive tests |
@@ -42,4 +42,4 @@ After Product Owner acceptance of PR #15, snapshot the dirty canonical workspace
 
 ## Verdict
 
-`FINAL PASS` for MG-018G-E and the MG-018G backend/release gates, subject to Product Owner review and approval of PR #15. This is not SRS approval and does not authorize a main merge.
+`CONDITIONAL_PASS` for MG-018G-E backend gates. The known P1 is fixed and automated/browser evidence before the fix passed, but final release acceptance remains pending Antigravity's post-fix authenticated Attributes UI retest. This is not SRS approval and does not authorize a main merge.

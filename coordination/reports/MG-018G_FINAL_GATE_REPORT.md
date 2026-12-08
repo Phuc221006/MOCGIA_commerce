@@ -24,7 +24,7 @@ PR: https://github.com/Phuc221006/MOCGIA_commerce/pull/15 (draft, open; not merg
 | Catalog baseline | PASS | Flyway V1-V8 and 30 published products on independent QA |
 | Runtime smoke | PASS | Backend http://127.0.0.1:8083, Admin http://127.0.0.1:3006; current worktree JAR restarted, catalog HTTP 200 |
 | Authenticated backend Admin paths | PASS | MFA-complete OPERATIONS principal in integration test; category filter and metadata save/reload assertions pass |
-| Authenticated browser Admin E2E | PASS | 24/24 with four dedicated non-PO QA staff accounts and real MFA enrollment/verification; category filter and metadata lifecycle verified |
+| Authenticated browser Admin E2E | CONDITIONAL | Prior 24/24 with four dedicated non-PO QA staff accounts and real MFA enrollment/verification; post-fix Attributes UI retest requested from Antigravity |
 
 ## Safety and consolidation
 
@@ -39,4 +39,4 @@ After PO acceptance of PR #15, consolidate only by branch/PR into canonical C:\U
 
 ## Current gate
 
-FINAL PASS for MG-018G-E and MG-018G release gates, subject to Product Owner acceptance of PR #15. No main merge or SRS approval is implied.
+CONDITIONAL_PASS: MG-018G-BE-01 is fixed and all automated gates pass. Final acceptance awaits Antigravity post-fix authenticated Attributes UI evidence. No main merge or SRS approval is implied.
