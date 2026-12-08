@@ -19,6 +19,7 @@
 - Manage milestones with Git branches, commits and PRs inside the approved workspace set. Do not create `mocgia-commerce-mg-019`, `mg-020` or similar directories.
 - Codex and Antigravity work sequentially on the shared baseline. Lock the smallest file scope through Coordination Hub before edits and never edit a path locked by the other lead.
 - Preserve uncommitted changes, local `.env` files, credentials, runtime logs and uploaded media. Do not use `git reset --hard`, `git clean -fd`, force push, or `git worktree remove --force`.
+- MG-018H release checkpoint: PR #15 HEAD `72e183ae3865439b32eddb8cd12c0103b69af2c8` is independently accepted (backend 99/99, Admin 25/25, Storefront 14/14); merge to `main` still requires Product Owner approval.
 
 <!-- DUAL_AI_COORDINATION_START -->
 ## Dual-AI operating model

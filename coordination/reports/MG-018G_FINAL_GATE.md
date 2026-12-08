@@ -2,8 +2,10 @@
 
 Date: 2026-12-08  
 Branch: `integration/mg-018g`  
-Commit: `c1d405d66960635125e078a295801e90f0c54d2e`  
-PR: https://github.com/Phuc221006/MOCGIA_commerce/pull/15 (open, draft, clean; not merged)
+Commit: `72e183ae3865439b32eddb8cd12c0103b69af2c8`
+Backend tested source: `6b28788fc01974dd050db3381ea0336074a0d858`
+Frontend tested source: `5750f16dd6f148c2f61f105a66e40784ef1ee5e1`
+PR: https://github.com/Phuc221006/MOCGIA_commerce/pull/15 (open, ready for review, clean; not merged)
 
 ## MG-018G-BE-01
 
@@ -23,14 +25,14 @@ Evidence:
 | P0 open | 0 |
 | P1 open | 0 |
 | P2 open | 0 known in-scope defects |
-| Admin browser E2E | Prior 24/24 PASS; post-fix Attributes UI retest PENDING from Antigravity |
+| Admin browser E2E | PASS, 25/25 with non-PO QA accounts, real MFA, Attributes UI and requiredAttributeIds persistence |
 | Storefront E2E | PASS, 14/14 |
 | Frontend lint/build | PASS |
 | QA database safety | PASS; `mg018b_qa4` was read-only verified, not reset or used for destructive tests |
 | PO accounts/MFA/media/orders | Preserved; `owner@mocgia.local` and `operations@mocgia.local` exist with MFA enabled |
 | Migration history | PASS; V1–V8 validated, no migration changed |
 | PR #14 | OPEN, DIRTY, separate frontend history; no merge performed |
-| PR #15 | OPEN, DRAFT, CLEAN; no merge performed |
+| PR #15 | OPEN, READY FOR REVIEW, CLEAN; no merge performed |
 
 ## Scope and limitations
 
@@ -42,4 +44,4 @@ After Product Owner acceptance of PR #15, snapshot the dirty canonical workspace
 
 ## Verdict
 
-`CONDITIONAL_PASS` for MG-018G-E backend gates. The known P1 is fixed and automated/browser evidence before the fix passed, but final release acceptance remains pending Antigravity's post-fix authenticated Attributes UI retest. This is not SRS approval and does not authorize a main merge.
+`FINAL PASS` for MG-018G/F release gates, subject to Product Owner merge approval. This is not SRS approval and does not authorize a main merge.

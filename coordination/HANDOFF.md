@@ -28,12 +28,12 @@ Antigravity owns frontend/browser QA. Endpoint/state/request details were sent v
 
 ## MG-POLICY-001 — Single Workspace Policy
 
-Updated: 2026-12-07. Status: ENABLED.
+Updated: 2026-12-08. Status: ENABLED.
 
 - Canonical workspace: `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`.
 - Active milestone work continues in the existing `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce-mg-018g` worktree; no new worktree, clone or project-copy directory may be created without Product Owner approval.
 - Existing worktrees are inventory-only until an explicit cleanup approval. No worktree was removed by this audit.
 - The main workspace has preserved uncommitted changes in `.codex/config.toml`, CartController, CartDtos, CartService, CheckoutService, `.audit-rg.txt` and `coordination/reports/RECOVERY-003A_AUDIT.md`.
-- Runtime ownership currently includes the MG-018G backend JDK 21 process and frontend port 3006 process launched from the existing MG-018G worktree. They were not stopped.
+- Runtime ownership currently includes the MG-018G backend JDK 21 process PID 42720 on port 8083 and frontend port 3006 process PID 20800, both launched from the existing MG-018G worktree. PostgreSQL container/port 5432 remains shared and was not stopped.
 - Local `backend/.env`, the ignored QA password file and temp uploaded media were identified by metadata only; no secret values were read or committed.
-- Any future consolidation into the canonical workspace requires Product Owner approval after PR #15 acceptance, PR #14 review, runtime verification and explicit file-lock coordination.
+- PR #15 is independently accepted at HEAD `72e183a`; PR #14 remains open/conflicting. Any future consolidation into the canonical workspace requires Product Owner approval after PR #14 disposition, runtime verification and explicit file-lock coordination.

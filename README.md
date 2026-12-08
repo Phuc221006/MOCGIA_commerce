@@ -69,3 +69,7 @@ Checkout creates a server-priced order. COD completes as an unpaid confirmed ord
 ## Delivery planning
 
 Admin Foundation and bounded Product Management are implemented on the integration branch with mandatory staff MFA, server-side RBAC, audit events and category/product/SKU/media/price lifecycle APIs. Dashboard business APIs, inventory adjustment/Maker-Checker execution, COD reconciliation and real payment remain deferred. See `coordination/ROADMAP.md`, `coordination/BACKLOG.md` and `coordination/PROJECT_STATE.md`.
+
+## MG-018H release checkpoint
+
+PR #15 (`integration/mg-018g`) is independently accepted at `72e183ae3865439b32eddb8cd12c0103b69af2c8`: backend 99/99, Admin E2E 25/25 and Storefront E2E 14/14. It remains unmerged pending Product Owner approval. The canonical workspace is `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`; its existing local changes must be preserved during any later consolidation.
