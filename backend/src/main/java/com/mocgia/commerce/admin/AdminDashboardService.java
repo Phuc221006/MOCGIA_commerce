@@ -6,6 +6,7 @@ import java.sql.Timestamp;
 import java.time.*;
 import java.time.format.DateTimeParseException;
 import java.util.*;
+import java.math.RoundingMode;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -39,7 +40,7 @@ public class AdminDashboardService {
             unsupported("No real gateway or COD reconciliation evidence exists in V1-V8."),
             amount(money(row.get("outstanding_cod"))), amount(money(row.get("simulated_paid"))),
             new AdminDashboardDtos.CountMetric(count, true, null),
-            amount(count == 0 ? BigDecimal.ZERO : gmv.divide(BigDecimal.valueOf(count))),
+            amount(averageOrderValue(gmv, count)),
             new AdminDashboardDtos.CountMetric(jdbc.queryForObject("select count(*) from product where status='PUBLISHED'", Long.class), true, null));
     }
 
@@ -105,6 +106,9 @@ public class AdminDashboardService {
     }
 
     private int limit(int value) { if (value < 1 || value > 100) throw bad("DASHBOARD_LIMIT_INVALID", "limit must be between 1 and 100."); return value; }
+    static BigDecimal averageOrderValue(BigDecimal gmv, long count) {
+        return count == 0 ? BigDecimal.ZERO : gmv.divide(BigDecimal.valueOf(count), 0, RoundingMode.HALF_UP);
+    }
     private AdminDashboardDtos.AmountMetric amount(BigDecimal value) { return new AdminDashboardDtos.AmountMetric(value, CURRENCY, true, null); }
     private AdminDashboardDtos.AmountMetric unsupported(String reason) { return new AdminDashboardDtos.AmountMetric(null, CURRENCY, false, reason); }
     private BigDecimal money(Object value) { return value == null ? BigDecimal.ZERO : new BigDecimal(value.toString()); }

@@ -17,7 +17,7 @@ Status: implemented read-only backend contract, pending Product Owner confirmati
 - Captured real money: explicitly unsupported (`supported=false`) because V1–V8 contain only `COD` and QA/demo `SIMULATOR`; there is no verified real-gateway capture or COD reconciliation table.
 - Outstanding COD: confirmed COD orders with `payment_status=UNPAID`, summed by order total.
 - Simulated paid: confirmed SIMULATOR orders with `payment_status=PAID`, kept separate from real money.
-- Order count and average order value: confirmed orders and Ordered GMV divided by confirmed order count; zero orders return zero AOV.
+- Order count and average order value: confirmed orders and Ordered GMV divided by confirmed order count; zero orders return zero AOV. VND AOV is rounded to scale 0 using `RoundingMode.HALF_UP` (nearest đồng; `.5` rounds upward).
 - Status distribution: all orders in the period grouped by `PENDING_PAYMENT`, `CONFIRMED`, `EXPIRED`.
 - Top products: confirmed-order `order_item.quantity` and snapshot `order_item.subtotal`, grouped by current SKU product identity. Order snapshots remain authoritative for name, SKU code, quantity and price.
 - Inventory alerts: active SKUs of published products in active/public warehouses where aggregated generated `available_to_promise` is `<= 3`. No inventory mutation is performed.
@@ -48,7 +48,7 @@ Returns non-PII order summaries `{orderNumber,orderStatus,paymentStatus,paymentM
 
 Returns `{skuId,productId,skuCode,productName,fulfillmentType,availableToPromise}`.
 
-## Proposed permission matrix
+## Approved permission matrix (ADM-06, 2026-12-08)
 
 | Role | Summary / sales / top products | Order status / recent orders | Inventory alerts |
 |---|---:|---:|---:|
@@ -58,7 +58,7 @@ Returns `{skuId,productId,skuCode,productName,fulfillmentType,availableToPromise
 | CUSTOMER_SERVICE | No | Yes | No |
 | CUSTOMER / pre-auth / anonymous | No | No | No |
 
-These dashboard permissions are least-privilege proposals based on the existing actor matrix and current `AdminAuthorization`; Product Owner confirmation remains requested for role-specific business reporting access.
+Product Owner Phùng Khắc Phúc approved this matrix under `ADM-06`. WAREHOUSE and CUSTOMER_SERVICE may see individual order totals through recent orders, but never aggregate financial KPI metrics.
 
 ## Performance and schema boundary
 

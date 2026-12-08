@@ -1,4 +1,4 @@
-# MG-019-D Final Release Gate
+# MG-019-E Final Release Gate
 
 Date: 2026-12-08
 Workspace: `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`
@@ -12,7 +12,7 @@ Workspace: `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`
 - Frontend runtime: port `3006`
 - Database: `mg018b_qa4`, PostgreSQL 17.12, Flyway V1–V8 (preserved without reset)
 
-## Verification (MG-019-D)
+## Verification (MG-019-E)
 
 - **Frontend lint & build:** `npm run lint` PASS (`0` errors, `0` warnings); `npm run build` (`NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8083`) PASS (`32/32` routes).
 - **Address CRUD & Checkout Selection:** PASS (list loading, create, edit, default selection, delete, reload persistence, `/checkout` address selection/switching; `0` `pageerror`, `0` `5xx`).
@@ -24,14 +24,16 @@ Workspace: `C:\Users\pkppx\OneDrive\Documents\mocgia-commerce`
   - Loading/empty/error-retry states & responsive `1440/1280/768/390`: **PASS**.
   - **`DASH-04` FAIL (P0 Critical):** `GET /api/v1/admin/dashboard/summary` returned **HTTP 500** (`6` unexpected `500` responses) on `mg018b_qa4` (`order_count = 21`, `ordered_gmv = 248,140,000`).
 - **Storefront E2E (`14/14 PASS`):** Full critical-path regression passed on `63a410ee38aa9149e5f06791479e91945f10c1e3` with `0` uncaught `pageerror` and `0` unexpected HTTP `5xx`.
+- **AOV fix:** `AdminDashboardService` now rounds VND AOV to scale 0 with `RoundingMode.HALF_UP`. Focused AOV unit coverage `1/1 PASS`; Dashboard integration `3/3 PASS`; full isolated backend regression `103/103 PASS`, 0 failures/errors/skipped, JDK 21/PostgreSQL 17.12.
+- **Runtime:** Rebuilt with JDK 21 and restarted only the canonical backend on port `8083`; startup helper catalog smoke passed. `mg018b_qa4` was not reset or modified by tests.
 
 ## Open Defects
 
-1. **P0 Critical (`P0_OPEN = 1`):** `backend/src/main/java/com/mocgia/commerce/admin/AdminDashboardService.java:42` calls `gmv.divide(BigDecimal.valueOf(count))` without a `RoundingMode`. Whenever `orderedGmv / orderCount` is a non-terminating decimal (e.g. `248,140,000 / 21`), `BigDecimal.divide` throws `ArithmeticException` and crashes `/api/v1/admin/dashboard/summary` with HTTP `500`.
-2. **Product Owner RBAC Approval:** `PENDING_PO_APPROVAL` (not received).
+1. No open P0/P1 defect remains from MG-019-D. The AOV non-terminating division defect is fixed and covered.
+2. `ADM-06` Dashboard RBAC approval is recorded in `coordination/DECISIONS.md` and `docs/coordination/DECISIONS.md`. This does not approve SRS v1.0.
 
 ## Gate decision
 
-`BLOCKED` (`FINAL_ACCEPTANCE: NO-GO`).
+`READY_FOR_ANTIGRAVITY_FINAL_E2E`.
 
-Merge to `main` remains blocked until Codex fixes the `BigDecimal.divide` rounding mode in `AdminDashboardService.java:42`, rebuilds/restarts backend on `8083`, and Antigravity verifies `14/14 PASS` on Dashboard E2E with `0` HTTP `5xx`. Product Owner RBAC sign-off also remains required.
+Backend merge readiness is conditional only on Antigravity's final Dashboard E2E retest against the exact backend SHA. Main merge remains blocked until Product Owner approval.

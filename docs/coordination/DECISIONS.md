@@ -439,3 +439,13 @@ These entries record task authorization, configuration and proposals separately.
 - `PO-DEC-ADM-05`: Product/SKU hard delete is prohibited; use `ARCHIVE` or disable selling.
 
 Status: APPROVED FOR MG-017B FOUNDATION SCOPE ONLY. SRS v1.0 remains pending approval; other policies remain proposed or deferred.
+
+### ADM-06 Dashboard RBAC - 2026-12-08
+
+Product Owner Phùng Khắc Phúc explicitly approved this Dashboard permission matrix:
+
+- `ADMIN` and `OPERATIONS`: full Dashboard.
+- `WAREHOUSE`: order status, recent orders and inventory alerts; individual order totals are allowed, aggregate financial KPIs are not.
+- `CUSTOMER_SERVICE`: order status and recent orders; individual order totals are allowed, aggregate financial KPIs are not.
+
+Status: APPROVED for MG-019 Dashboard scope only. SRS v1.0 remains pending approval; this does not approve MG-020 or other deferred business policies.
