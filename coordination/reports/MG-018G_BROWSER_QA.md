@@ -37,4 +37,4 @@ Tested with 4 dedicated non-PO QA accounts (`qa-admin-*`, `qa-operations-*`, `qa
 ## 4. Console & Network Health
 
 - Uncaught `pageerror`: `0`
-- Unexpected HTTP `5xx`: `0` in Storefront; in Admin Product Detail, `GET /api/v1/admin/attributes` returned HTTP `500` (`MG-018G-BE-01`, `NullPointerException` in `AdminProductService.java:58` on null `swatch`), handled gracefully on frontend with a non-blocking warning.
+- Unexpected HTTP `5xx`: `0` in Storefront and Admin. After MG-018G-BE-01, Admin Product Detail `GET /api/v1/admin/attributes` returns HTTP `200` for null and non-null swatch values; the attributes editor loads without the prior warning.

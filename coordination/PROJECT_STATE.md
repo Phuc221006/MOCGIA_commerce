@@ -1,6 +1,6 @@
 # Moc Gia Commerce project state — MG-018G
 
-Updated 2026-12-07 after MG-018G consolidation and backend functional audit. This is an implementation inventory, not SRS approval or production readiness. SRS v1.0 remains pending approval.
+Updated 2026-12-08 after MG-018G-E nullable attribute fix and final QA gate. This is an implementation inventory, not SRS approval or production readiness. SRS v1.0 remains pending approval.
 
 ## Stack and architecture
 
@@ -26,5 +26,5 @@ Updated 2026-12-07 after MG-018G consolidation and backend functional audit. Thi
 
 - The catalog branch report records Flyway V1–V6, catalog API, frontend build and 30-PDP media evidence on an isolated QA database.
 - SRS approval, production-provider policies and production deployment remain open. No real payment or production data is used.
-- MG-018G evidence: backend regression 98/98 pass, frontend lint/build pass, runtime helper pass on backend 8083/frontend 3006, V1–V8 validation and 30 published products on independent QA.
+- MG-018G evidence: backend regression 99/99 pass, focused AdminProductIntegrationTest 5/5, frontend lint/build pass, authenticated Admin E2E 24/24 pass, runtime helper pass on backend 8083/frontend 3006, and V1–V8 validation on independent QA. `GET /api/v1/admin/attributes` preserves both null and non-null swatch values.
 - Dashboard business API, inventory Maker-Checker execution, COD reconciliation, PII masking workflow and staff role/lock mutation remain deferred; they are not counted as bugs.

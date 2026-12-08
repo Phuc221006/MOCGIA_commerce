@@ -17,6 +17,7 @@ Classification is based on source and test evidence: `IMPLEMENTED_PASS`, `IMPLEM
 | Category | Duplicate/parent/cycle/in-use validation | `AdminProductService`, product tests | IMPLEMENTED_PASS |
 | Product | List/search/zero-based pagination/detail | `AdminProductController/Service`, product tests | IMPLEMENTED_PASS |
 | Product | Draft/update/version conflict | `AdminProductService`, product tests | IMPLEMENTED_PASS |
+| Product | Attribute discovery including nullable swatch and empty values | `AdminProductService.attributes`, `AdminProductIntegrationTest` | IMPLEMENTED_PASS |
 | Product | Publish readiness/publish/archive | V8 service and checkout integration test | IMPLEMENTED_PASS |
 | SKU | Create/update/activate/discontinue | V8 service and product tests | IMPLEMENTED_PASS |
 | SKU | Attributes/dimensions/weight/variant validation | V8 service and product tests | IMPLEMENTED_PASS |
@@ -36,4 +37,4 @@ Classification is based on source and test evidence: `IMPLEMENTED_PASS`, `IMPLEM
 
 ## Test summary
 
-Full JDK 21/PostgreSQL QA run: 98 tests, 98 passed, 0 failures, 0 errors, 0 skipped. Frontend lint/build both passed. No new defect was observed after the security and fixture fixes.
+Full JDK 21/PostgreSQL QA run: 99 tests, 99 passed, 0 failures, 0 errors, 0 skipped on isolated `mg018g_final_qa3`; focused AdminProductIntegrationTest: 5/5. Frontend lint/build and authenticated Admin browser E2E evidence passed. No new defect was observed after the nullable-swatch fix.

@@ -11,4 +11,4 @@ Updated 2026-12-07 after MG-018G. This sequence records gates, not dates or sign
 
 No production deployment or main merge is authorized by this roadmap.
 
-MG-018G checkpoint: V8 Product Management is implemented and audited on `integration/mg-018g`; Dashboard MG-019 business APIs, inventory Maker-Checker execution and COD reconciliation remain deferred.
+MG-018G checkpoint: V8 Product Management is implemented and audited on `integration/mg-018g`; nullable attribute swatch handling is fixed and verified. Dashboard MG-019 business APIs, inventory Maker-Checker execution and COD reconciliation remain deferred.

@@ -39,6 +39,24 @@ class AdminProductIntegrationTest {
     }
 
     @BeforeEach void fixture(){ actor=UUID.randomUUID(); category=UUID.randomUUID(); jdbc.update("insert into app_user(id,email,password_hash,email_verified,full_name) values(?,?,?,true,?)",actor,"mg018b-"+actor+"@example.com","$2a$10$7EqJtq98hPqEX7fNZaFWoO5G5hVj3J7L3DqY8H2yQW2Q0xYx8jQ7u","MG-018B Test"); jdbc.update("insert into user_role(user_id,role_code) values(?,?)",actor,"OPERATIONS"); }
+    @Test void attributesSupportsNullableSwatchAndPreservesRbac() throws Exception {
+        UUID nullable=UUID.randomUUID(), colored=UUID.randomUUID(), empty=UUID.randomUUID();
+        String suffix=actor.toString().replace("-","").substring(0,8);
+        jdbc.update("insert into product_attribute(id,code,label,display_order) values(?,?,?,?)",nullable,"attr_null_"+suffix,"Nullable",1);
+        jdbc.update("insert into product_attribute(id,code,label,display_order) values(?,?,?,?)",colored,"attr_color_"+suffix,"Color",2);
+        jdbc.update("insert into product_attribute(id,code,label,display_order) values(?,?,?,?)",empty,"attr_empty_"+suffix,"Empty",3);
+        jdbc.update("insert into product_attribute_value(id,attribute_id,code,label,swatch) values(?,?,?,?,?)",UUID.randomUUID(),nullable,"plain","Plain",null);
+        jdbc.update("insert into product_attribute_value(id,attribute_id,code,label,swatch) values(?,?,?,?,?)",UUID.randomUUID(),colored,"red","Red","#ff0000");
+        var operations=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("OPERATIONS")).claim("admin_mfa",true).claim("admin_pre_auth",false));
+        JsonNode response=body(mvc.perform(get("/api/v1/admin/attributes").with(operations)).andExpect(status().isOk()).andReturn());
+        JsonNode attrs=response.path("data");
+        assertThat(attrs).anyMatch(a->a.path("code").asText().equals("attr_null_"+suffix)&&a.path("values").get(0).has("swatch")&&a.path("values").get(0).get("swatch").isNull());
+        assertThat(attrs).anyMatch(a->a.path("code").asText().equals("attr_color_"+suffix)&&a.path("values").get(0).path("swatch").asText().equals("#ff0000"));
+        assertThat(attrs).anyMatch(a->a.path("code").asText().equals("attr_empty_"+suffix)&&a.path("values").isEmpty());
+        mvc.perform(get("/api/v1/admin/attributes")).andExpect(status().isUnauthorized());
+        var customer=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("CUSTOMER")));
+        mvc.perform(get("/api/v1/admin/attributes").with(customer)).andExpect(status().isForbidden());
+    }
     @Test void productLifecycleUploadConflictReadinessAndAudit() throws Exception {
         var req=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("OPERATIONS")).claim("admin_mfa",true).claim("admin_pre_auth",false));
         JsonNode cat=body(mvc.perform(post("/api/v1/admin/categories").with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"MG018B_"+actor.toString().substring(0,8).toUpperCase()+"\",\"slug\":\"mg018b-"+actor.toString().substring(0,8)+"\",\"name\":\"MG018B\",\"displayOrder\":1}" )).andExpect(status().isCreated()).andReturn()); category=UUID.fromString(cat.path("data").path("id").asText());
