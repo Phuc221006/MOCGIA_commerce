@@ -13,4 +13,5 @@ Updated 2026-12-08 after MG-018G-F and MG-018H. Proposed sequencing only; produc
 | NEXT | Reconcile PR #14 history | PR remains open/conflicting; unique QA/design evidence is retained and must be dispositioned separately | Product Owner-approved close/retain decision |
 | READY | MG-018G release consolidation | PR #15 HEAD `72e183a`; backend 99/99, Admin 25/25, Storefront 14/14 | Product Owner approves merge to main |
 | DEFERRED | Dashboard MG-019 business API | No business API exists; UI remains explicitly planned | Separate approved task and contract |
+| BLOCKED | MG-019-C final release gate | Dashboard stale-response guard added; authenticated `/account/addresses` timeout and Storefront 14/14 rerun remain outstanding | Antigravity evidence, exact final frontend SHA, and PO review |
 | OPEN | SRS and provider policies | SRS approval and production payment/provider decisions remain pending | Approved decision records before release work |

@@ -2,6 +2,8 @@
 
 Updated 2026-12-08 after MG-018G-F independent acceptance and MG-018H consolidation audit. This is an implementation inventory, not SRS approval or production readiness. SRS v1.0 remains pending approval.
 
+MG-019 dashboard backend is implemented at `74adfa297c130acaa1f82e139b552691f5a55144`; frontend baseline is `9922be18e27d685e33a0c3974238c25029e3b310`. MG-019-C release gate remains conditional pending authenticated `/account/addresses` timeout reproduction/fix and Storefront E2E rerun.
+
 ## Stack and architecture
 
 - Backend: Java 21, Spring Boot 3.5.16, Spring Security, Spring Data JPA, PostgreSQL, Flyway, Springdoc/OpenAPI and JUnit/Testcontainers.

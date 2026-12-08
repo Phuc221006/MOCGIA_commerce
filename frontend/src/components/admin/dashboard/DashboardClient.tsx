@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorState } from "@/components/admin/ErrorState";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { StatusBadge } from "@/components/admin/StatusBadge";
@@ -160,9 +160,12 @@ export function DashboardClient({ session }: { session: AdminSessionContext }) {
   const [alerts, setAlerts] = useState<InventoryAlert[]>([]);
   const [alertsLoading, setAlertsLoading] = useState(canReadInventory);
   const [alertsError, setAlertsError] = useState<string | null>(null);
+  const businessRequest = useRef(0);
+  const orderStatusRequest = useRef(0);
 
   const loadBusiness = useCallback(async (from: string, to: string) => {
     if (!canReadBusiness) return;
+    const requestId = ++businessRequest.current;
     setSummaryLoading(true);
     setTrendLoading(true);
     setTopLoading(true);
@@ -173,17 +176,17 @@ export function DashboardClient({ session }: { session: AdminSessionContext }) {
     await Promise.all([
       adminDashboardApi
         .getSummary(from, to)
-        .then(setSummary)
+        .then((value) => { if (requestId === businessRequest.current) setSummary(value); })
         .catch((e) => setSummaryError(errMsg(e, "Không thể tải tổng quan doanh số.")))
         .finally(() => setSummaryLoading(false)),
       adminDashboardApi
         .getSalesTrend(from, to)
-        .then(setTrend)
+        .then((value) => { if (requestId === businessRequest.current) setTrend(value); })
         .catch((e) => setTrendError(errMsg(e, "Không thể tải xu hướng doanh số.")))
         .finally(() => setTrendLoading(false)),
       adminDashboardApi
         .getTopProducts(from, to, 10)
-        .then(setTopProducts)
+        .then((value) => { if (requestId === businessRequest.current) setTopProducts(value); })
         .catch((e) => setTopError(errMsg(e, "Không thể tải sản phẩm bán chạy.")))
         .finally(() => setTopLoading(false)),
     ]);
@@ -191,10 +194,12 @@ export function DashboardClient({ session }: { session: AdminSessionContext }) {
 
   const loadOrderStatus = useCallback(async (from: string, to: string) => {
     if (!canReadOrders) return;
+    const requestId = ++orderStatusRequest.current;
     setStatusLoading(true);
     setStatusError(null);
     try {
-      setOrderStatus(await adminDashboardApi.getOrderStatus(from, to));
+      const value = await adminDashboardApi.getOrderStatus(from, to);
+      if (requestId === orderStatusRequest.current) setOrderStatus(value);
     } catch (e) {
       setStatusError(errMsg(e, "Không thể tải phân bố trạng thái đơn."));
     } finally {

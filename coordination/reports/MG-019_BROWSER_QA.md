@@ -6,6 +6,16 @@ Backend: `http://127.0.0.1:8083` (`74adfa297c130acaa1f82e139b552691f5a55144`)
 Database: `mg018b_qa4` (PostgreSQL 17.12, Flyway V1–V8, preserved without reset)
 Tool: Playwright Chromium (`@playwright/test` 1.65.1)
 
+## MG-019-C release-gate recheck
+
+- Exact source baseline verified: backend `74adfa297c130acaa1f82e139b552691f5a55144`, frontend `9922be18e27d685e33a0c3974238c25029e3b310`.
+- Backend dashboard focused test: `3/3 PASS`; prior isolated backend regression remains valid at `102/102 PASS` because backend source is unchanged.
+- Frontend lint/build after stale-response guard: PASS, 32/32 routes.
+- Runtime smoke: catalog HTTP 200, unauthenticated dashboard HTTP 401, `/admin/login` HTTP 200; `/api/v1/account/addresses` unauthenticated HTTP 401 in 430 ms.
+- Confirmed source defect on the supplied frontend SHA: dashboard date-range requests lacked response identity checks, allowing an older response to overwrite newer state. A per-request guard was added in the current working tree; authenticated browser retest is still required.
+- The reported authenticated `/account/addresses` timeout was not reproduced without a valid QA customer session. Antigravity was asked to reproduce it with its non-PO fixture and provide the missing Storefront rerun evidence.
+- Therefore this report is **CONDITIONAL / NOT FINAL PASS** until authenticated address flow and Storefront 14/14 are rerun after the frontend change.
+
 ## 1. PostgreSQL Metric Validation (30-Day `Asia/Ho_Chi_Minh` Window)
 
 | Metric | PostgreSQL (`mg018b_qa4`) | `/api/v1/admin/dashboard/summary` & UI | Match |

@@ -11,4 +11,4 @@ Updated 2026-12-08 after MG-018G-F/MG-018H. This sequence records gates, not dat
 
 No production deployment or main merge is authorized by this roadmap.
 
-MG-018G/MG-018H checkpoint: V8 Product Management is independently accepted on `integration/mg-018g` at PR #15 HEAD `72e183a`; Dashboard MG-019 business APIs, inventory Maker-Checker execution and COD reconciliation remain deferred. Main merge and workspace deletion require explicit Product Owner approval.
+MG-018G/MG-018H checkpoint: V8 Product Management is independently accepted on `integration/mg-018g` at PR #15 HEAD `72e183a`. MG-019A dashboard backend and MG-019B frontend are implemented, but the MG-019-C release gate is conditional pending authenticated address-flow and Storefront E2E rerun. Inventory Maker-Checker execution and COD reconciliation remain deferred. Main merge requires explicit Product Owner approval.
