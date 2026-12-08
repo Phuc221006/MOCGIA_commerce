@@ -83,6 +83,7 @@ public class AuthSecurity {
                     .requestMatchers(HttpMethod.GET,"/api/v1/admin/media/assets/**").permitAll()
                     .requestMatchers("/api/v1/admin/auth/mfa/**","/api/v1/admin/auth/session","/api/v1/admin/auth/permissions",
                             "/api/v1/admin/audit-events","/api/v1/admin/staff",
+                            "/api/v1/admin/dashboard/**",
                             "/api/v1/admin/categories/**","/api/v1/admin/products/**","/api/v1/admin/skus/**",
                             "/api/v1/admin/media/**","/api/v1/admin/attributes").authenticated()
                     .anyRequest().denyAll())

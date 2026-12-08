@@ -30,3 +30,13 @@ Approved by Product Owner:
 - Continue `MG-018G` work inside the existing `mocgia-commerce-mg-018g` workspace.
 - Coordinate via file locks and do not edit concurrently locked files or switch branches while the other agent is active.
 - After `MG-018G` sign-off, transition to the primary `mocgia-commerce` workspace per Integration Lead instructions.
+
+## ADM-06 — Dashboard RBAC — 2026-12-08
+
+Product Owner Phùng Khắc Phúc explicitly approved Dashboard RBAC:
+
+- `ADMIN` and `OPERATIONS`: full Dashboard access.
+- `WAREHOUSE`: order status, recent orders and inventory alerts; may view individual order totals but not aggregate financial KPIs.
+- `CUSTOMER_SERVICE`: order status and recent orders; may view individual order totals but not aggregate financial KPIs.
+
+Status: APPROVED for MG-019 Dashboard scope only. This does not approve SRS v1.0, inventory mutation, COD reconciliation or MG-020.
