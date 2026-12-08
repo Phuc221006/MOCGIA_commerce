@@ -2,7 +2,7 @@
 
 Date: 2026-12-08  
 Branch: `integration/mg-018g`  
-Commit: `a2cbc1ad6a90c29db1f41b15800b6122fe88d378`  
+Commit: `37fdbdaeab2d96485ce4f591b5029dbc4de86f5c`  
 Acceptance evidence commit: `72e183ae3865439b32eddb8cd12c0103b69af2c8`  
 Backend tested source: `6b28788fc01974dd050db3381ea0336074a0d858`
 Frontend tested source: `5750f16dd6f148c2f61f105a66e40784ef1ee5e1`

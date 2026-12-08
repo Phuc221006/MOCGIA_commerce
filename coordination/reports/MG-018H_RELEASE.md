@@ -7,7 +7,7 @@ PR #15: https://github.com/Phuc221006/MOCGIA_commerce/pull/15
 
 ## Verified release baseline
 
-- PR #15 current HEAD: `a2cbc1ad6a90c29db1f41b15800b6122fe88d378`.
+- PR #15 current HEAD: `37fdbdaeab2d96485ce4f591b5029dbc4de86f5c`.
 - Independent acceptance evidence was recorded at `72e183ae3865439b32eddb8cd12c0103b69af2c8`; commits after that point are documentation-only.
 - Backend tested source: `6b28788fc01974dd050db3381ea0336074a0d858`; nullable-swatch fix at `c1d405d66960635125e078a295801e90f0c54d2e`.
 - Frontend tested source: `5750f16dd6f148c2f61f105a66e40784ef1ee5e1`.
