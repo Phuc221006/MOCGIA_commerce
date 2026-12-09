@@ -74,5 +74,31 @@ class AdminInventoryIntegrationTest {
         mvc.perform(post("/api/v1/admin/inventory/issues").with(warehouseToken).with(csrf()).header("Idempotency-Key","bad-issue").contentType("application/json").content(body)).andExpect(status().isConflict());
     }
 
+    @Test void transactionAndAdjustmentFiltersAreOptionalAndCombinable() throws Exception {
+        var token=jwt().jwt(b->b.subject(maker.toString()).claim("roles",List.of("WAREHOUSE")).claim("admin_mfa",true));
+        String receipt="{\"skuId\":\""+sku+"\",\"warehouseId\":\""+warehouse+"\",\"quantity\":2,\"reason\":\"filter fixture\"}";
+        mvc.perform(post("/api/v1/admin/inventory/receipts").with(token).with(csrf()).header("Idempotency-Key","filter-receipt").contentType("application/json").content(receipt)).andExpect(status().isCreated());
+        String adjustment="{\"skuId\":\""+sku+"\",\"warehouseId\":\""+warehouse+"\",\"quantityDelta\":-1,\"reason\":\"filter adjustment\"}";
+        mvc.perform(post("/api/v1/admin/inventory/adjustments").with(token).with(csrf()).header("Idempotency-Key","filter-adjustment").contentType("application/json").content(adjustment)).andExpect(status().isCreated());
+        mvc.perform(get("/api/v1/admin/inventory/transactions").with(token)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/admin/inventory/transactions").queryParam("warehouseId",warehouse.toString()).with(token)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/admin/inventory/transactions").queryParam("skuId",sku.toString()).with(token)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/admin/inventory/transactions").queryParam("warehouseId",warehouse.toString()).queryParam("skuId",sku.toString()).with(token)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/admin/inventory/adjustments").with(token)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/admin/inventory/adjustments").queryParam("status","PENDING").with(token)).andExpect(status().isOk());
+    }
+
+    @Test void idempotencyKeyCannotCrossPayloadOrActor() throws Exception {
+        var makerToken=jwt().jwt(b->b.subject(maker.toString()).claim("roles",List.of("WAREHOUSE")).claim("admin_mfa",true));
+        String first="{\"skuId\":\""+sku+"\",\"warehouseId\":\""+warehouse+"\",\"quantity\":2,\"reason\":\"first\"}";
+        mvc.perform(post("/api/v1/admin/inventory/receipts").with(makerToken).with(csrf()).header("Idempotency-Key","same-key").contentType("application/json").content(first)).andExpect(status().isCreated());
+        String changed="{\"skuId\":\""+sku+"\",\"warehouseId\":\""+warehouse+"\",\"quantity\":3,\"reason\":\"changed\"}";
+        mvc.perform(post("/api/v1/admin/inventory/receipts").with(makerToken).with(csrf()).header("Idempotency-Key","same-key").contentType("application/json").content(changed)).andExpect(status().isConflict());
+        UUID other=UUID.randomUUID(); user(other,"WAREHOUSE");
+        var otherToken=jwt().jwt(b->b.subject(other.toString()).claim("roles",List.of("WAREHOUSE")).claim("admin_mfa",true));
+        mvc.perform(post("/api/v1/admin/inventory/receipts").with(otherToken).with(csrf()).header("Idempotency-Key","same-key").contentType("application/json").content(first)).andExpect(status().isConflict());
+        assertThat(jdbc.queryForObject("select count(*) from inventory_ledger where idempotency_key='same-key'",Long.class)).isEqualTo(1);
+    }
+
     private void user(UUID id,String role){jdbc.update("insert into app_user(id,email,password_hash,email_verified,full_name) values(?,?,?,true,?)",id,"mg020c-"+id+"@example.com","$2a$10$7EqJtqqYhPqEX7fNZaFWoO5G5hVj3J7L3DqY8H2yQW2Q0xYx8jQ7u","MG-020C");jdbc.update("insert into user_role(user_id,role_code) values(?,?)",id,role);}
 }
