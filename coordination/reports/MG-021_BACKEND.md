@@ -19,16 +19,23 @@ Order lifecycle, server-authoritative order snapshots, inventory reservation/ide
 
 - Admin order list/search/filter/detail with zero-based pagination.
 - Valid fulfillment transitions: UNFULFILLED → PREPARING → SHIPPING → DELIVERED.
-- Safe cancellation before shipping; active reservations release through existing inventory logic, consumed reservations are not restocked twice.
+- Safe cancellation before shipping; active reservations release, consumed reservations restore `on_hand` exactly once and transition to `RELEASED`.
 - Immutable, idempotent manual COD reconciliation. Delivery does not mark COD paid.
-- Captured dashboard money now includes only reconciled COD; simulator totals stay separate.
+- Captured dashboard money now includes only reconciled COD, filtered by `cod_reconciliation.created_at`; simulator totals stay separate.
 - Detail PII access is audited; list responses exclude customer PII. Customer and insufficient staff roles are denied server-side.
 
 ## TESTS
 
-- Focused: 5/5 PASS (`AdminDashboardIntegrationTest`, `AdminOrderIntegrationTest`) on PostgreSQL 17.12, JDK 21.
+- Focused: 5/5 PASS (`AdminDashboardIntegrationTest`, `AdminOrderIntegrationTest`) on PostgreSQL 17.12, JDK 21, including consumed-COD restock-once, detail audit isolation, payload/actor idempotency and reconciliation-date dashboard assertions.
 - Full backend: 110/110 PASS, 0 failures, 0 errors, 0 skipped, on isolated `mg017c_qa` with Flyway validation and V8–V10 applied out-of-order because that existing QA database was at V7.
 - `mg018b_qa4` was not used or modified.
+
+## FINAL FIX EVIDENCE
+
+- `AdminOrderService.detail()` is read-only; `ORDER_PII_ACCESSED` is written by a separate `REQUIRES_NEW` audit service. Detail is restricted to authorized staff, list responses contain no customer PII, and audit details contain only resource identifiers.
+- COD idempotency rejects key reuse when order, amount, actor or `note` payload differs. Missing/null/blank notes are rejected before persistence.
+- Cancellation locks the order and reservations; ACTIVE holds release `reserved`, CONSUMED holds restore `on_hand`, and the status predicate prevents a second restock.
+- Schema-only Flyway validation is a separate release gate; demo migrations are not used for that check.
 
 ## DEPENDENCIES
 

@@ -27,9 +27,10 @@ public class AdminOrderService {
     private final ObjectMapper json;
     private final InventoryService inventory;
     private final AdminAuthorization auth;
+    private final AdminOrderAuditService orderAudit;
 
-    public AdminOrderService(JdbcTemplate jdbc, ObjectMapper json, InventoryService inventory, AdminAuthorization auth) {
-        this.jdbc = jdbc; this.json = json; this.inventory = inventory; this.auth = auth;
+    public AdminOrderService(JdbcTemplate jdbc, ObjectMapper json, InventoryService inventory, AdminAuthorization auth, AdminOrderAuditService orderAudit) {
+        this.jdbc = jdbc; this.json = json; this.inventory = inventory; this.auth = auth; this.orderAudit = orderAudit;
     }
 
     @Transactional(readOnly = true)
@@ -46,10 +47,11 @@ public class AdminOrderService {
         return new AdminOrderDtos.Page(items, p, s, total, Math.max(1, (int) ((total + s - 1) / s)));
     }
 
+    @Transactional(readOnly = true)
     public AdminOrderDtos.Detail detail(Jwt jwt, String number) {
         auth.requireOrderRead(jwt);
         Map<String,Object> order = find(number);
-        audit(jwt, "ORDER_PII_ACCESSED", uuid(order, "id"), "admin-order-detail", Map.of("orderNumber", number));
+        orderAudit.recordDetailAccess(jwt, uuid(order, "id"), number);
         return detail(order);
     }
 
@@ -76,7 +78,7 @@ public class AdminOrderService {
         if ("PAID".equals(order.get("payment_status"))) throw conflict("REFUND_REQUIRED", "Paid orders require a separate refund process.");
         String fulfillment = String.valueOf(order.get("fulfillment_status"));
         if (!Set.of("UNFULFILLED", "PREPARING").contains(fulfillment)) throw conflict("ORDER_CANCEL_INVALID", "Order cannot be cancelled after shipping.");
-        inventory.release(uuid(order, "id"));
+        inventory.cancel(uuid(order, "id"));
         String payment = "PENDING".equals(order.get("payment_status")) ? "CANCELLED" : String.valueOf(order.get("payment_status"));
         jdbc.update("update commerce_order set order_status='CANCELLED',payment_status=?,fulfillment_status='CANCELLED',updated_at=now() where id=?", payment, order.get("id"));
         event(uuid(order, "id"), "ORDER_CANCELLED", correlation, Map.of("fulfillmentStatus", fulfillment));
@@ -87,17 +89,29 @@ public class AdminOrderService {
     public AdminOrderDtos.Detail reconcileCod(Jwt jwt, String number, Map<String,Object> input, String key, String correlation) {
         auth.requireCodReconcile(jwt);
         if (key == null || key.isBlank() || key.length() > 128) throw bad("IDEMPOTENCY_KEY_REQUIRED", "Idempotency-Key is required.");
+        if (input == null) throw bad("INVALID_PAYLOAD", "Reconciliation payload is required.");
+        Object amountValue = input.get("receivedAmount");
         BigDecimal received;
-        try { received = new BigDecimal(String.valueOf(input.get("receivedAmount"))); } catch (Exception e) { throw bad("INVALID_AMOUNT", "receivedAmount must be a valid amount."); }
-        String note = String.valueOf(input.get("note")); if (note.isBlank() || note.length() > 500) throw bad("INVALID_NOTE", "note is required.");
+        try { received = new BigDecimal(String.valueOf(amountValue)); } catch (Exception e) { throw bad("INVALID_AMOUNT", "receivedAmount must be a valid amount."); }
+        Object noteValue = input.get("note");
+        if (!(noteValue instanceof String note) || note.isBlank() || note.length() > 500) throw bad("INVALID_NOTE", "note is required.");
+        UUID actor = actor(jwt);
         lockKey(key); Map<String,Object> existing = jdbc.queryForList("select order_id,received_amount from cod_reconciliation where idempotency_key=?", key).stream().findFirst().orElse(null);
         Map<String,Object> order = lock(number);
-        if (existing != null) { if (!Objects.equals(existing.get("order_id"), order.get("id")) || received.compareTo((BigDecimal) existing.get("received_amount")) != 0) throw conflict("IDEMPOTENCY_CONFLICT", "Idempotency-Key was already used for different reconciliation data."); return detail(order); }
+        if (existing != null) {
+            Map<String,Object> existingFull = jdbc.queryForMap("select order_id,received_amount,actor_user_id,note from cod_reconciliation where idempotency_key=?", key);
+            if (!Objects.equals(existingFull.get("order_id"), order.get("id"))
+                    || received.compareTo((BigDecimal) existingFull.get("received_amount")) != 0
+                    || !Objects.equals(existingFull.get("actor_user_id"), actor)
+                    || !Objects.equals(existingFull.get("note"), note))
+                throw conflict("IDEMPOTENCY_CONFLICT", "Idempotency-Key was already used for different reconciliation data or actor.");
+            return detail(order);
+        }
         if (!"COD".equals(order.get("payment_method"))) throw conflict("COD_ONLY", "Only COD orders can be reconciled.");
         if (!"CONFIRMED".equals(order.get("order_status")) || !"DELIVERED".equals(order.get("fulfillment_status"))) throw conflict("COD_NOT_DELIVERED", "COD can be reconciled only after delivery.");
         if ("PAID".equals(order.get("payment_status"))) throw conflict("COD_ALREADY_RECONCILED", "COD is already reconciled.");
         BigDecimal total = (BigDecimal) order.get("total"); if (received.compareTo(total) != 0) throw conflict("COD_AMOUNT_MISMATCH", "Received amount must equal the order total.");
-        UUID id = UUID.randomUUID(), orderId = uuid(order, "id"), actor = actor(jwt);
+        UUID id = UUID.randomUUID(), orderId = uuid(order, "id");
         jdbc.update("insert into cod_reconciliation(id,order_id,idempotency_key,received_amount,actor_user_id,note) values(?,?,?,?,?,?)", id, orderId, key, received, actor, note);
         jdbc.update("update commerce_order set payment_status='PAID',updated_at=now() where id=?", orderId);
         event(orderId, "COD_RECONCILED", correlation, Map.of("receivedAmount", received, "note", note));

@@ -31,14 +31,18 @@ public class AdminDashboardService {
         Map<String, Object> row = jdbc.queryForMap("""
             select count(*) filter (where order_status='CONFIRMED') order_count,
                    coalesce(sum(total) filter (where order_status='CONFIRMED'),0) ordered_gmv,
-                   coalesce(sum(total) filter (where order_status='CONFIRMED' and payment_method='COD' and payment_status='PAID'),0) captured_cod,
                    coalesce(sum(total) filter (where order_status='CONFIRMED' and payment_method='COD' and payment_status='UNPAID'),0) outstanding_cod,
                    coalesce(sum(total) filter (where order_status='CONFIRMED' and payment_method='SIMULATOR' and payment_status='PAID'),0) simulated_paid
             from commerce_order where created_at >= ? and created_at < ?""", range.from(), range.to());
         long count = ((Number) row.get("order_count")).longValue();
         BigDecimal gmv = money(row.get("ordered_gmv"));
+        BigDecimal capturedCod = jdbc.queryForObject("""
+            select coalesce(sum(o.total),0) from commerce_order o
+            join cod_reconciliation cr on cr.order_id=o.id
+            where o.order_status='CONFIRMED' and o.payment_method='COD' and o.payment_status='PAID'
+              and cr.created_at >= ? and cr.created_at < ?""", BigDecimal.class, range.from(), range.to());
         return new AdminDashboardDtos.Summary(range.dto(), amount(gmv),
-            amount(money(row.get("captured_cod"))),
+            amount(money(capturedCod)),
             amount(money(row.get("outstanding_cod"))), amount(money(row.get("simulated_paid"))),
             new AdminDashboardDtos.CountMetric(count, true, null),
             amount(averageOrderValue(gmv, count)),
