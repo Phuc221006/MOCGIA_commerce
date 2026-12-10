@@ -1,34 +1,44 @@
-# Moc Gia Commerce project state — MG-021
+# Mộc Gia Commerce — Project State
 
-Updated 2026-12-10 after MG-021 backend implementation. This is an implementation inventory, not SRS approval or production readiness. SRS v1.0 remains pending approval.
+Updated 2026-12-11 against `main` at `325e009` after PR #18 merged. This file records implementation evidence, not SRS approval or production readiness. SRS v1.0 remains pending Product Owner approval.
 
-MG-019 dashboard backend is implemented at `74adfa297c130acaa1f82e139b552691f5a55144`; frontend baseline is `9922be18e27d685e33a0c3974238c25029e3b310`. MG-019-C release gate remains conditional pending authenticated `/account/addresses` timeout reproduction/fix and Storefront E2E rerun.
+## Baseline
+
+- Canonical branch: `main`.
+- Latest merged slice: MG-021 Simple Order Management and COD, PR #18.
+- Database migrations on main: schema V1, V2, V4, V5, V7, V8, V9, V10; demo V3 and V6 remain explicit opt-in data migrations.
+- Canonical workspace policy remains enabled; no additional project copies or worktrees are required.
 
 ## Stack and architecture
 
-- Backend: Java 21, Spring Boot 3.5.16, Spring Security, Spring Data JPA, PostgreSQL, Flyway, Springdoc/OpenAPI and JUnit/Testcontainers.
-- Frontend: Next.js 16.4.6, React 19.3.0 and TypeScript.
-- B2C single-seller modular monolith with storefront and Admin Portal packages; no separate admin service exists.
-- Admin Foundation and Product Management provide mandatory staff TOTP MFA, pre-auth challenge, RBAC, refresh/revocation, provisioning, audit read API and category/product/SKU/media/price lifecycle APIs.
+- Backend: Java 21, Spring Boot 3.5.16, Spring Security, Spring Data JPA, PostgreSQL 17, Flyway, Springdoc OpenAPI 2.10.0.
+- Frontend: Next.js 16.4.6, React 19.3.0, TypeScript and Tailwind CSS 4.3.3.
+- Quality: Maven Wrapper, JUnit/Spring Boot Test, Testcontainers, ESLint and Playwright.
+- Architecture: B2C single-seller modular monolith with one Spring Boot API, PostgreSQL persistence, storefront UI and Admin Portal.
 
-## Implemented storefront scope
+## Implemented capability inventory
 
-- Identity/account, catalog/PDP, cart, guest checkout, COD and QA/demo-only payment simulator are implemented in bounded slices.
-- Homepage Collection, Catalog and PDP use the live Catalog API. Curated local WebP covers are presentation assets, not product-data fixtures.
-- Server-authoritative price/quote/order snapshots, inventory reservation and verified/idempotent simulator event behavior are documented in the demo contracts.
+- Storefront: identity, profile, addresses, catalog/PDP, SKU pricing, cart, guest checkout, COD, QA/demo Payment Simulator, order confirmation/history and guest lookup.
+- Admin Foundation: staff MFA, recovery flow, session/revocation controls, RBAC, provisioning and audit log access.
+- Product Management: categories, product lifecycle, SKU/attributes, managed media, cover/reorder and price history.
+- MG-019 Dashboard: read-only KPI, sales trend, order status, top products, recent orders and inventory alerts with role-specific access.
+- MG-020 Inventory: balances, summary/low-stock visibility, receipts, issues, adjustment requests, approval/rejection, ATP protection, idempotency and audit history.
+- MG-021 Orders: admin list/search/filter/detail, constrained fulfillment status transitions, safe cancellation, manual COD reconciliation, PII access audit and dashboard captured-COD date semantics.
 
-## Database and migration
+## Verification evidence
 
-- V1 auth foundation; V2 catalog foundation; V3 opt-in demo data; V4 cart foundation; V5 existing order/payment foundation; V6 opt-in 30-product catalog and cover mappings.
-- V7 admin foundation adds encrypted staff MFA enrollment, hashed one-time recovery codes and expiring MFA challenge state. V1–V6 are unchanged.
-- V6 migration bytes were integrated unchanged from the catalog branch. Default/production Flyway scans remain schema-only; demo and integration runs explicitly opt in to `db/migration/demo`.
-- MG-016A clean-demo evidence: 30 published products, 30 SKUs, 30 prices, 30 inventory balances and 30 local WebP covers. See `coordination/reports/MG-CATALOG-30_FINAL.md`.
+- MG-019 final gate evidence: `coordination/reports/MG-019_FINAL_GATE.md` and `MG-019_BROWSER_QA.md`.
+- MG-020 final QA evidence: `coordination/reports/MG-020E_BACKEND.md` and `MG-020_BROWSER_QA.md`.
+- MG-021 final acceptance: `coordination/reports/MG-021_FINAL_ACCEPTANCE.md`; backend 110/110 PASS, frontend lint/build PASS, Admin/Storefront order flows PASS and schema-only Flyway validation PASS.
+- Catalog demo evidence: `coordination/reports/MG-CATALOG-30_FINAL.md`; V6 contains 30 products, SKUs, prices, balances and curated covers.
 
-## Verification and limitations
+## Known limitations
 
-- The catalog branch report records Flyway V1–V6, catalog API, frontend build and 30-PDP media evidence on an isolated QA database.
-- SRS approval, production-provider policies and production deployment remain open. No real payment or production data is used.
-- MG-018G/F evidence: backend regression 99/99 pass, Admin E2E 25/25, Storefront E2E 14/14, frontend lint/build pass, runtime helper pass on backend 8083/frontend 3006, and V1–V8 validation on `mg018b_qa4`. `GET /api/v1/admin/attributes` preserves both null and non-null swatch values.
-- MG-018H: PR #15 is merged into `main` at `627308d57c08f44e7a808d9982c8efbfc0850c19`; canonical runtime is verified on 8083/3006 against PostgreSQL 5432. Pre-merge canonical changes are preserved in a local backup branch/stash. PR #14 remains open/conflicting and its unique evidence is retained separately.
-- MG-019 dashboard read APIs and MG-020 simple inventory APIs are present on their respective accepted feature baselines. MG-021 adds admin order list/detail, constrained fulfillment transitions, safe cancellation and manual COD reconciliation with immutable audit evidence. V10 is the only new migration; V1–V9 remain unchanged.
-- Advanced inventory Maker-Checker valuation policy, carrier integration, automatic refunds, real payment and full PII masking workflow remain deferred; they are not counted as bugs.
+- No real payment-provider integration, automated COD settlement, automatic refunds or carrier integration.
+- No advanced fulfillment, warehouse transfer, batch/serial tracking or production-grade inventory operations.
+- Production secrets, managed infrastructure, observability, backup/restore, deployment automation and operational policies remain to be hardened.
+- SRS approval and any material provider/business policy decisions remain open.
+
+## Next priority
+
+**MG-022 Production Hardening** — convert the verified local/demo implementation into a reviewed production deployment plan and release gate without claiming deployment readiness prematurely.

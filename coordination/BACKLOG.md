@@ -1,17 +1,17 @@
-# Recovery and delivery backlog
+# Mộc Gia Commerce — Backlog
 
-Updated 2026-12-08 after MG-018G-F and MG-018H. Proposed sequencing only; product scope and material decisions require Product Owner approval.
+Updated 2026-12-11 against merged `main` (`325e009`). SRS v1.0 and material business/provider decisions still require Product Owner approval.
 
-| Priority | Task | Evidence / dependency | Done criterion |
+| Priority | Status | Item | Evidence / next action |
 | --- | --- | --- | --- |
-| DONE | Production Flyway demo isolation and existing V3 compatibility | RECOVERY-004A evidence | Fresh production zero demo rows and explicit demo migration verified |
-| DONE | Integrate catalog-30 baseline | `stabilization/mg-016a`, V6, 30 local covers and `MG-CATALOG-30_FINAL.md` | Catalog data, media, FE and BE evidence agree |
-| DONE | Align homepage cards to authoritative catalog data | `frontend/src/components/Collection.tsx` reads Catalog API | No static product fixture is used for homepage cards |
-| DONE | Admin Foundation backend | V7 MFA/challenge/recovery schema, staff auth, RBAC gate, permissions, bootstrap and audit read API on `feature/mg-017b-admin-foundation` | Backend tests pass; frontend handoff sent; no Product CRUD |
-| DONE | MG-018G consolidation and functional audit | `integration/mg-018g`, V8 product APIs, security regression fix and reports | 99/99 backend regression, focused nullable-swatch coverage, authenticated Admin E2E and frontend build pass |
-| DONE | Product Management backend slice | Category/product/SKU/media/price lifecycle against V8 | Integration tests and audit matrix pass |
-| NEXT | Reconcile PR #14 history | PR remains open/conflicting; unique QA/design evidence is retained and must be dispositioned separately | Product Owner-approved close/retain decision |
-| READY | MG-018G release consolidation | PR #15 HEAD `72e183a`; backend 99/99, Admin 25/25, Storefront 14/14 | Product Owner approves merge to main |
-| DEFERRED | Dashboard MG-019 business API | No business API exists; UI remains explicitly planned | Separate approved task and contract |
-| BLOCKED | MG-019-C final release gate | Dashboard stale-response guard added; authenticated `/account/addresses` timeout and Storefront 14/14 rerun remain outstanding | Antigravity evidence, exact final frontend SHA, and PO review |
-| OPEN | SRS and provider policies | SRS approval and production payment/provider decisions remain pending | Approved decision records before release work |
+| P0 | NEXT | MG-022 Production Hardening | Define production architecture, secrets, managed PostgreSQL, observability, backup/restore, migration gates, CI/CD, threat model and release acceptance. |
+| P1 | OPEN | SRS and production policy approval | Approve SRS gaps and decisions for payment provider, COD settlement, refunds, fulfillment, PII operations and inventory policy. |
+| P1 | DEFERRED | Real payment integration | Select and approve a provider; keep Payment Simulator QA/demo-only until then. |
+| P1 | DEFERRED | Production fulfillment and after-sales | Define carrier, return, refund and independent fulfillment/installation policies before implementation. |
+| P2 | DEFERRED | Advanced inventory operations | Batch/serial tracking, transfers, cycle counts and advanced valuation remain outside the MVP. |
+| DONE | MERGED | MG-019 Admin Dashboard | PR #16 merged; final dashboard reports and browser evidence retained. |
+| DONE | MERGED | MG-020 Simple Inventory Management | PR #17 merged; inventory API, approvals, ATP and QA evidence retained. |
+| DONE | MERGED | MG-021 Simple Order Management and COD | PR #18 merged; order lifecycle, cancellation, COD reconciliation and final regression evidence retained. |
+| DONE | BASELINE | Catalog-30 and Admin Foundation/Product Management | V6 catalog and V7/V8 admin capabilities are on main with their reports and contracts. |
+
+No backlog item authorizes production deployment, migration edits or SRS sign-off by itself.
