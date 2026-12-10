@@ -1,14 +1,30 @@
-# Recovery and delivery roadmap
+# Mộc Gia Commerce — Roadmap
 
-Updated 2026-12-08 after MG-018G-F/MG-018H. This sequence records gates, not dates or sign-offs. SRS v1.0 remains pending approval.
+Updated 2026-12-11 against merged `main` at `325e009`. This roadmap records delivery gates, not approvals or deployment authorization. SRS v1.0 remains pending approval.
 
-1. **Baseline stabilization:** integrate only verified catalog-30 changes, preserve applied migrations/data, and record clean DB, frontend and browser evidence.
-2. **SRS and contract gate:** complete SRS gap review and approve applicable ADR/API/ERD decisions before new business scope.
-3. **Safety and verification:** keep production/default Flyway schema-only, resolve remaining provider/credential policies and maintain current browser QA evidence.
-4. **Admin Foundation:** implement backend MFA/RBAC/audit foundation on forward V7, then hand off the frozen contract to Antigravity for frontend and independent QA.
-5. **Product Management planning:** approve product/SKU/media/price lifecycle and API/permission contracts; do not change V1–V7 applied migrations.
-6. **Next vertical slice after approval:** checkout, immutable order snapshot, expiring reservation and verified payment webhook, followed by fulfillment and after-sales with independent statuses.
+## Completed delivery slices
 
-No production deployment or main merge is authorized by this roadmap.
+1. Catalog stabilization: explicit demo-data isolation and the 30-product V6 catalog.
+2. Admin Foundation: staff MFA, RBAC, audit and secure QA provisioning.
+3. Product Management: category/product/SKU/media/price lifecycle.
+4. MG-019: read-only Admin Dashboard with separated COD captured money and simulator totals.
+5. MG-020: simple inventory balances, movements, ATP protection and approval workflow.
+6. MG-021: admin order management, fulfillment transitions, safe cancellation and manual COD reconciliation.
 
-MG-018G/MG-018H checkpoint: V8 Product Management is independently accepted on `integration/mg-018g` at PR #15 HEAD `72e183a`. MG-019A dashboard backend and MG-019B frontend are implemented, but the MG-019-C release gate is conditional pending authenticated address-flow and Storefront E2E rerun. Inventory Maker-Checker execution and COD reconciliation remain deferred. Main merge requires explicit Product Owner approval.
+## Current gate
+
+Main contains the accepted MG-019, MG-020 and MG-021 slices. The project is suitable for continued QA and design review, not yet for a production deployment claim. The Payment Simulator remains QA/demo-only and the SRS is not signed off.
+
+## Next priority — MG-022 Production Hardening
+
+1. Complete SRS gap review and record Product Owner decisions.
+2. Define production threat model, authentication/session policy, RBAC review, PII handling and audit retention.
+3. Define managed PostgreSQL, secret management, backup/restore, migration promotion and rollback procedures.
+4. Add production observability, health checks, rate limiting, alerting and incident runbooks.
+5. Establish CI/CD with dependency/security scans, isolated integration tests and environment promotion gates.
+6. Decide payment provider, COD settlement, refunds, fulfillment and after-sales scope before implementing those integrations.
+7. Run a formal Product Owner release gate; do not deploy or merge production configuration before approval.
+
+## Deferred scope
+
+Real online payment, automated COD reconciliation, carrier integration, automatic refunds, advanced fulfillment and advanced inventory workflows are deferred. MG-022 must not silently expand into those features without approved contracts.
