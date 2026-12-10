@@ -1,6 +1,6 @@
-# Moc Gia Commerce project state — MG-018G
+# Moc Gia Commerce project state — MG-021
 
-Updated 2026-12-08 after MG-018G-F independent acceptance and MG-018H consolidation audit. This is an implementation inventory, not SRS approval or production readiness. SRS v1.0 remains pending approval.
+Updated 2026-12-10 after MG-021 backend implementation. This is an implementation inventory, not SRS approval or production readiness. SRS v1.0 remains pending approval.
 
 MG-019 dashboard backend is implemented at `74adfa297c130acaa1f82e139b552691f5a55144`; frontend baseline is `9922be18e27d685e33a0c3974238c25029e3b310`. MG-019-C release gate remains conditional pending authenticated `/account/addresses` timeout reproduction/fix and Storefront E2E rerun.
 
@@ -30,4 +30,5 @@ MG-019 dashboard backend is implemented at `74adfa297c130acaa1f82e139b552691f5a5
 - SRS approval, production-provider policies and production deployment remain open. No real payment or production data is used.
 - MG-018G/F evidence: backend regression 99/99 pass, Admin E2E 25/25, Storefront E2E 14/14, frontend lint/build pass, runtime helper pass on backend 8083/frontend 3006, and V1–V8 validation on `mg018b_qa4`. `GET /api/v1/admin/attributes` preserves both null and non-null swatch values.
 - MG-018H: PR #15 is merged into `main` at `627308d57c08f44e7a808d9982c8efbfc0850c19`; canonical runtime is verified on 8083/3006 against PostgreSQL 5432. Pre-merge canonical changes are preserved in a local backup branch/stash. PR #14 remains open/conflicting and its unique evidence is retained separately.
-- Dashboard business API, inventory Maker-Checker execution, COD reconciliation, PII masking workflow and staff role/lock mutation remain deferred; they are not counted as bugs.
+- MG-019 dashboard read APIs and MG-020 simple inventory APIs are present on their respective accepted feature baselines. MG-021 adds admin order list/detail, constrained fulfillment transitions, safe cancellation and manual COD reconciliation with immutable audit evidence. V10 is the only new migration; V1–V9 remain unchanged.
+- Advanced inventory Maker-Checker valuation policy, carrier integration, automatic refunds, real payment and full PII masking workflow remain deferred; they are not counted as bugs.

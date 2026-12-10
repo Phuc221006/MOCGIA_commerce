@@ -33,6 +33,9 @@ public final class AdminAuthorization {
     public void requireInventoryRead(Jwt jwt) { requireFull(jwt, "ADMIN", "OPERATIONS", "WAREHOUSE"); }
     public void requireInventoryWrite(Jwt jwt) { requireFull(jwt, "WAREHOUSE"); }
     public void requireInventoryApprove(Jwt jwt) { requireFull(jwt, "ADMIN"); }
+    public void requireOrderRead(Jwt jwt) { requireFull(jwt, "ADMIN", "OPERATIONS", "WAREHOUSE", "CUSTOMER_SERVICE"); }
+    public void requireOrderWrite(Jwt jwt) { requireFull(jwt, "ADMIN", "OPERATIONS"); }
+    public void requireCodReconcile(Jwt jwt) { requireFull(jwt, "ADMIN", "OPERATIONS"); }
 
     public void requireDashboard(Jwt jwt, String group) {
         requireFull(jwt);
