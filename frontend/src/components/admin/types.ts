@@ -17,7 +17,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { id: "categories", href: "/admin/categories", group: "Danh mục & Giá", label: "Quản lý danh mục", requiredPermission: "admin:catalog:read", roles: ["ADMIN", "OPERATIONS", "WAREHOUSE"], implemented: true },
   { id: "pricing", href: "/admin/modules/pricing", group: "Danh mục & Giá", label: "Bảng giá bán", requiredPermission: "admin:pricing:write", roles: ["ADMIN", "OPERATIONS"], implemented: false },
   { id: "inventory", href: "/admin/inventory", group: "Kho & Đơn hàng", label: "Tồn kho đa kho", roles: ["ADMIN", "OPERATIONS", "WAREHOUSE"], implemented: true },
-  { id: "orders", href: "/admin/modules/orders", group: "Kho & Đơn hàng", label: "Đơn hàng", roles: ["ADMIN", "OPERATIONS", "WAREHOUSE", "CUSTOMER_SERVICE"], implemented: false },
+  { id: "orders", href: "/admin/orders", group: "Kho & Đơn hàng", label: "Đơn hàng", roles: ["ADMIN", "OPERATIONS", "WAREHOUSE", "CUSTOMER_SERVICE"], implemented: true },
   { id: "customers", href: "/admin/modules/customers", group: "Khách hàng & Nhân sự", label: "Khách hàng", requiredPermission: "admin:customers:read", roles: ["ADMIN", "CUSTOMER_SERVICE"], implemented: false },
   { id: "staff", href: "/admin/modules/staff", group: "Khách hàng & Nhân sự", label: "Nhân viên & Phân quyền", requiredPermission: "admin:staff:manage", roles: ["ADMIN"], implemented: false },
 ];

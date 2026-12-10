@@ -134,6 +134,19 @@ const ERROR_MESSAGES: Record<string, string> = {
   RATE_LIMITED: "Bạn đã thử quá nhiều lần. Vui lòng chờ một lát rồi thử lại.",
   NOT_FOUND: "Chức năng hoặc tài nguyên chưa được triển khai trên máy chủ.",
   INTERNAL_ERROR: "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.",
+  ORDER_NOT_FOUND: "Không tìm thấy đơn hàng.",
+  ORDER_STATUS_INVALID: "Chỉ đơn hàng đã xác nhận mới có thể cập nhật giao hàng.",
+  FULFILLMENT_STATUS_INVALID: "Trạng thái giao hàng không hợp lệ.",
+  FULFILLMENT_TRANSITION_INVALID: "Không thể chuyển sang trạng thái giao hàng này.",
+  ORDER_CANCEL_INVALID: "Không thể hủy đơn hàng ở trạng thái hiện tại.",
+  REFUND_REQUIRED: "Đơn hàng đã thanh toán cần quy trình hoàn tiền riêng.",
+  COD_ONLY: "Chỉ đơn hàng COD mới có thể đối soát COD.",
+  COD_NOT_DELIVERED: "Chỉ có thể đối soát COD sau khi giao hàng thành công.",
+  COD_ALREADY_RECONCILED: "Đơn hàng COD này đã được đối soát trước đó.",
+  COD_AMOUNT_MISMATCH: "Số tiền thực thu phải khớp với tổng tiền đơn hàng.",
+  IDEMPOTENCY_CONFLICT: "Mã yêu cầu (Idempotency-Key) đã được sử dụng cho dữ liệu khác.",
+  INVALID_AMOUNT: "Số tiền thực thu không hợp lệ.",
+  INVALID_NOTE: "Vui lòng nhập ghi chú đối soát hợp lệ.",
 };
 
 function mapError(status: number, payload: Record<string, unknown> | null): AdminApiError {

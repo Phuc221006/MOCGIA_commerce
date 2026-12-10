@@ -24,7 +24,7 @@ import static com.mocgia.commerce.order.OrderDtos.*;
 public class OrderService {
     public record Row(UUID id,String number,UUID customer,String guestHash,String requestHash,String shipping,
             BigDecimal subtotal,BigDecimal fee,BigDecimal total,String orderStatus,String paymentStatus,
-            String method,Instant expires,Instant created) {}
+            String fulfillmentStatus,String method,Instant expires,Instant created) {}
     private final JdbcTemplate jdbc;private final ObjectMapper json;private final InventoryService inventory;
     private final AuthTokens tokens;private final CheckoutTokens signatures;private final Clock clock;private final boolean demo;
     public OrderService(JdbcTemplate jdbc,ObjectMapper json,InventoryService inventory,AuthTokens tokens,
@@ -36,7 +36,7 @@ public class OrderService {
         return new Row(rs.getObject("id",UUID.class),rs.getString("order_number"),rs.getObject("customer_id",UUID.class),
             rs.getString("guest_token_hash"),rs.getString("request_hash"),rs.getString("shipping_snapshot"),rs.getBigDecimal("subtotal"),
             rs.getBigDecimal("shipping_fee"),rs.getBigDecimal("total"),rs.getString("order_status"),rs.getString("payment_status"),
-            rs.getString("payment_method"),rs.getTimestamp("reservation_expires_at").toInstant(),rs.getTimestamp("created_at").toInstant());
+            rs.getString("fulfillment_status"),rs.getString("payment_method"),rs.getTimestamp("reservation_expires_at").toInstant(),rs.getTimestamp("created_at").toInstant());
     }
     public Row locked(UUID id) {return jdbc.query("select * from commerce_order where id=? for update",this::row,id).stream().findFirst().orElseThrow(this::missing);}
     public Row authorized(String number,UUID customer,String guest) {
@@ -74,7 +74,7 @@ public class OrderService {
             String amount=money(rs.getBigDecimal("amount"));String currency=rs.getString("currency");
             return new Attempt(id,rs.getString("provider_reference"),state,amount,currency,expires,demo&&state.equals("PENDING")?simulationToken(id,order.id(),amount,currency,expires):null);
         },order.id()).stream().findFirst().orElse(null);
-        try {return new Order(order.number(),order.orderStatus(),order.paymentStatus(),order.method(),items,json.readValue(order.shipping(),Shipping.class),money(order.subtotal()),money(order.fee()),money(order.total()),"VND","Phí giao hàng demo",order.expires(),order.created(),"UNFULFILLED","NOT_REQUIRED","NONE","NONE",attempt,guestToken);
+        try {return new Order(order.number(),order.orderStatus(),order.paymentStatus(),order.method(),items,json.readValue(order.shipping(),Shipping.class),money(order.subtotal()),money(order.fee()),money(order.total()),"VND","Phí giao hàng demo",order.expires(),order.created(),order.fulfillmentStatus(),"NOT_REQUIRED","NONE","NONE",attempt,guestToken);
         }catch(java.io.IOException e){throw new IllegalStateException(e);}
     }
     public String simulationToken(UUID attempt,UUID order,String amount,String currency,Instant expiry) {return signatures.sign("simulation:"+attempt+":"+order+":"+amount+":"+currency+":"+expiry);}

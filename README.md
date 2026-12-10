@@ -9,7 +9,7 @@ B2C single-seller furniture storefront built as a modular monolith. SRS v1.0 is 
 - PostgreSQL with Flyway schema migrations and explicit opt-in demo migrations.
 - Catalog demo content: 30 published products, 30 SKUs, 30 prices, 30 inventory balances and 30 curated local WebP covers from V6.
 - Server-authoritative prices, quotes, order snapshots, inventory reservations and verified/idempotent simulator events.
-- No real PSP, production deployment, marketplace, native app, AR/3D feature, dashboard business API or inventory Maker-Checker workflow is included.
+- No real PSP, production deployment, marketplace, native app, AR/3D feature, carrier integration, automatic refund or advanced inventory workflow is included.
 
 ## Prerequisites
 
@@ -64,11 +64,11 @@ Integration tests are enabled only when `MG_TEST_DB_URL` is present. The test pr
 
 Backend source is under `backend/src/main/java/com/mocgia/commerce`. Frontend source is under `frontend/src`. Database authority is in `backend/src/main/resources/db/migration`; V1–V5 are existing schema/data history and V6 is demo catalog content only. API contracts and design evidence are under `docs/api`, `docs/data`, `docs/design` and `coordination/reports`.
 
-Checkout creates a server-priced order. COD completes as an unpaid confirmed order; simulator payment is QA/demo-profile-only, creates a pending attempt, and changes order/payment/reservation state only after a verified backend event. Retry creates a new eligible attempt and never changes COD into online payment.
+Checkout creates a server-priced order. COD completes as an unpaid confirmed order; simulator payment is QA/demo-profile-only, creates a pending attempt, and changes order/payment/reservation state only after a verified backend event. Admin order management keeps order, payment and fulfillment states independent; delivered COD orders require manual reconciliation before becoming PAID. Retry creates a new eligible attempt and never changes COD into online payment.
 
 ## Delivery planning
 
-Admin Foundation and bounded Product Management are implemented on the integration branch with mandatory staff MFA, server-side RBAC, audit events and category/product/SKU/media/price lifecycle APIs. Dashboard business APIs, inventory adjustment/Maker-Checker execution, COD reconciliation and real payment remain deferred. See `coordination/ROADMAP.md`, `coordination/BACKLOG.md` and `coordination/PROJECT_STATE.md`.
+Admin Foundation, Product Management, Dashboard read APIs, simple Inventory Management and MVP Order Management/COD reconciliation are implemented on feature branches with mandatory staff MFA, server-side RBAC and audit events. Advanced inventory approvals, carrier integration, automatic refunds and real payment remain deferred. See `coordination/ROADMAP.md`, `coordination/BACKLOG.md` and `coordination/PROJECT_STATE.md`.
 
 ## MG-018H release checkpoint
 

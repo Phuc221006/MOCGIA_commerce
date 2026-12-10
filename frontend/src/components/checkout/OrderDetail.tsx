@@ -10,6 +10,7 @@ const orderLabels: Record<string, string> = {
   PENDING_PAYMENT: "Chờ thanh toán",
   CONFIRMED: "Đã xác nhận",
   EXPIRED: "Đã hết hạn giữ chỗ",
+  CANCELLED: "Đã hủy",
 };
 const paymentLabels: Record<string, string> = {
   UNPAID: "Chưa thanh toán (COD)",
@@ -19,7 +20,13 @@ const paymentLabels: Record<string, string> = {
   CANCELLED: "Đã hủy thanh toán",
   SUCCEEDED: "Thành công",
 };
-const fulfillmentLabels: Record<string, string> = { UNFULFILLED: "Chưa giao hàng" };
+const fulfillmentLabels: Record<string, string> = {
+  UNFULFILLED: "Chưa giao hàng",
+  PREPARING: "Đang chuẩn bị hàng",
+  SHIPPING: "Đang giao hàng",
+  DELIVERED: "Giao hàng thành công",
+  CANCELLED: "Đã hủy",
+};
 const installationLabels: Record<string, string> = { NOT_REQUIRED: "Không yêu cầu (demo)" };
 const returnLabels: Record<string, string> = { NONE: "Không" };
 const refundLabels: Record<string, string> = { NONE: "Không" };

@@ -44,7 +44,7 @@ class AdminDashboardIntegrationTest {
         assertThat(data.path("period").path("timezone").asText()).isEqualTo("Asia/Ho_Chi_Minh");
         assertThat(data.path("orderCount").path("count").asLong()).isZero();
         assertThat(data.path("orderedGmv").path("amount").decimalValue()).isZero();
-        assertThat(data.path("capturedRealMoney").path("supported").asBoolean()).isFalse();
+        assertThat(data.path("capturedRealMoney").path("supported").asBoolean()).isTrue();
         assertThat(data.path("outstandingCod").path("amount").decimalValue()).isZero();
         assertThat(data.path("simulatedPaid").path("amount").decimalValue()).isZero();
     }

@@ -74,6 +74,29 @@ public class InventoryService {
     public void release(UUID orderId) { settle(orderId,false); }
 
     @Transactional
+    public void cancel(UUID orderId) {
+        lockOrder(orderId);
+        List<Hold> holds = jdbc.query("select sku_id,warehouse_id,quantity,status,expires_at from inventory_reservation where order_id=? order by sku_id,warehouse_id for update",
+            (rs,n)->new Hold(rs.getObject("sku_id",UUID.class),rs.getObject("warehouse_id",UUID.class),rs.getInt("quantity"),rs.getString("status"),rs.getTimestamp("expires_at").toInstant()), orderId);
+        for (Hold hold : holds) {
+            if (hold.status().equals("ACTIVE")) {
+                int changed = jdbc.update("update inventory_balance set reserved=reserved-?,updated_at=?,version=version+1 where sku_id=? and warehouse_id=? and reserved>=?",
+                    hold.quantity(), Timestamp.from(clock.instant()), hold.sku(), hold.warehouse(), hold.quantity());
+                if (changed != 1) throw conflict("INVENTORY_INCONSISTENT", "Dữ liệu giữ hàng cần được kiểm tra.");
+            } else if (hold.status().equals("CONSUMED")) {
+                int changed = jdbc.update("update inventory_balance set on_hand=on_hand+?,updated_at=?,version=version+1 where sku_id=? and warehouse_id=?",
+                    hold.quantity(), Timestamp.from(clock.instant()), hold.sku(), hold.warehouse());
+                if (changed != 1) throw conflict("INVENTORY_INCONSISTENT", "Dữ liệu tồn kho cần được kiểm tra.");
+            } else {
+                continue;
+            }
+            int reservationChanged = jdbc.update("update inventory_reservation set status='RELEASED',updated_at=? where order_id=? and sku_id=? and warehouse_id=? and status=?",
+                Timestamp.from(clock.instant()), orderId, hold.sku(), hold.warehouse(), hold.status());
+            if (reservationChanged != 1) throw conflict("INVENTORY_INCONSISTENT", "Trạng thái giữ hàng đã thay đổi.");
+        }
+    }
+
+    @Transactional
     public void consume(UUID orderId) { settle(orderId,true); }
 
     private void settle(UUID orderId,boolean consume) {

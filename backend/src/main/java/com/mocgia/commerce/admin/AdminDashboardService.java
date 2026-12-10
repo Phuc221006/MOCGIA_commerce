@@ -36,8 +36,13 @@ public class AdminDashboardService {
             from commerce_order where created_at >= ? and created_at < ?""", range.from(), range.to());
         long count = ((Number) row.get("order_count")).longValue();
         BigDecimal gmv = money(row.get("ordered_gmv"));
+        BigDecimal capturedCod = jdbc.queryForObject("""
+            select coalesce(sum(o.total),0) from commerce_order o
+            join cod_reconciliation cr on cr.order_id=o.id
+            where o.order_status='CONFIRMED' and o.payment_method='COD' and o.payment_status='PAID'
+              and cr.created_at >= ? and cr.created_at < ?""", BigDecimal.class, range.from(), range.to());
         return new AdminDashboardDtos.Summary(range.dto(), amount(gmv),
-            unsupported("No real gateway or COD reconciliation evidence exists in V1-V8."),
+            amount(money(capturedCod)),
             amount(money(row.get("outstanding_cod"))), amount(money(row.get("simulated_paid"))),
             new AdminDashboardDtos.CountMetric(count, true, null),
             amount(averageOrderValue(gmv, count)),
@@ -65,7 +70,7 @@ public class AdminDashboardService {
         Map<String, Long> counts = new HashMap<>();
         jdbc.query("select order_status,count(*) count from commerce_order where created_at >= ? and created_at < ? group by order_status",
             (org.springframework.jdbc.core.RowCallbackHandler) rs -> counts.put(rs.getString("order_status"), rs.getLong("count")), range.from(), range.to());
-        List<AdminDashboardDtos.StatusCount> statuses = List.of("PENDING_PAYMENT", "CONFIRMED", "EXPIRED").stream()
+        List<AdminDashboardDtos.StatusCount> statuses = List.of("PENDING_PAYMENT", "CONFIRMED", "EXPIRED", "CANCELLED").stream()
             .map(s -> new AdminDashboardDtos.StatusCount(s, counts.getOrDefault(s, 0L))).toList();
         return new AdminDashboardDtos.OrderStatus(range.dto(), statuses);
     }
