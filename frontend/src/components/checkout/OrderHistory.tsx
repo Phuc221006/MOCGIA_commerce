@@ -5,7 +5,19 @@ import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/account-api";
 import { getOrders, money, type Order } from "@/lib/checkout";
 
-const orderLabels: Record<string, string> = { PENDING_PAYMENT: "Chờ thanh toán", CONFIRMED: "Đã xác nhận", EXPIRED: "Đã hết hạn" };
+const orderLabels: Record<string, string> = {
+  PENDING_PAYMENT: "Chờ thanh toán",
+  CONFIRMED: "Đã xác nhận",
+  EXPIRED: "Đã hết hạn",
+  CANCELLED: "Đã hủy",
+};
+const fulfillmentLabels: Record<string, string> = {
+  UNFULFILLED: "Chưa giao hàng",
+  PREPARING: "Đang chuẩn bị hàng",
+  SHIPPING: "Đang giao hàng",
+  DELIVERED: "Giao hàng thành công",
+  CANCELLED: "Đã hủy",
+};
 const paymentLabels: Record<string, string> = { UNPAID: "COD (Chưa thu)", PENDING: "Chờ thanh toán", PAID: "Đã thanh toán", FAILED: "Thất bại", CANCELLED: "Đã hủy" };
 
 export default function OrderHistory() {
@@ -70,7 +82,7 @@ export default function OrderHistory() {
                   <Link href={`/orders/${encodeURIComponent(order.orderNumber)}`}>Đơn {order.orderNumber}</Link>
                   <br />
                   <span className="checkout-muted">
-                    {new Date(order.createdAt).toLocaleString("vi-VN")} · {orderLabels[order.orderStatus] || order.orderStatus} · {paymentLabels[order.paymentStatus] || order.paymentStatus}
+                    {new Date(order.createdAt).toLocaleString("vi-VN")} · {orderLabels[order.orderStatus] || order.orderStatus} · {fulfillmentLabels[order.fulfillmentStatus] || order.fulfillmentStatus} · {paymentLabels[order.paymentStatus] || order.paymentStatus}
                   </span>
                 </div>
                 <strong>{money(order.total, order.currency)}</strong>
