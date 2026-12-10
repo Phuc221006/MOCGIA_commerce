@@ -209,6 +209,29 @@ The next priority is **MG-022 Production Hardening**:
 - [Technical reports](coordination/reports/)
 - [System requirements](docs/SRS/MocGia_SRS_v1.0.docx)
 
+## Screenshots
+
+Desktop screenshots (`1440×900`, WebP, captured with clean demo data and no PII/credentials):
+
+### Storefront
+
+| Page | Preview |
+| --- | --- |
+| Homepage | ![Homepage](docs/screenshots/storefront-home.webp) |
+| Product Catalog | ![Product Catalog](docs/screenshots/storefront-catalog.webp) |
+| Product Detail | ![Product Detail](docs/screenshots/storefront-pdp.webp) |
+| Shopping Cart | ![Shopping Cart](docs/screenshots/storefront-cart.webp) |
+| Checkout | ![Checkout](docs/screenshots/storefront-checkout.webp) |
+
+### Admin Portal
+
+| Page | Preview |
+| --- | --- |
+| Admin Dashboard | ![Admin Dashboard](docs/screenshots/admin-dashboard.webp) |
+| Admin Product Management | ![Admin Product Management](docs/screenshots/admin-products.webp) |
+| Admin Inventory Management | ![Admin Inventory Management](docs/screenshots/admin-inventory.webp) |
+| Admin Order Management | ![Admin Order Management](docs/screenshots/admin-orders.webp) |
+
 ## Author
 
 **Phùng Khắc Phúc**
