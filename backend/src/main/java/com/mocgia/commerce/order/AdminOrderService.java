@@ -46,7 +46,6 @@ public class AdminOrderService {
         return new AdminOrderDtos.Page(items, p, s, total, Math.max(1, (int) ((total + s - 1) / s)));
     }
 
-    @Transactional(readOnly = true)
     public AdminOrderDtos.Detail detail(Jwt jwt, String number) {
         auth.requireOrderRead(jwt);
         Map<String,Object> order = find(number);
@@ -114,8 +113,17 @@ public class AdminOrderService {
             UUID id = uuid(o, "id");
             List<Item> items = jdbc.query("select * from order_item where order_id=? order by sku_id", (rs,n) -> new Item(rs.getObject("sku_id",UUID.class),rs.getString("sku_code"),rs.getString("product_name"),rs.getString("variant"),rs.getString("image_url"),rs.getInt("quantity"),money(rs.getBigDecimal("unit_price")),money(rs.getBigDecimal("subtotal"))), id);
             Shipping shipping = json.readValue(String.valueOf(o.get("shipping_snapshot")), Shipping.class);
-            return new AdminOrderDtos.Detail(String.valueOf(o.get("order_number")),String.valueOf(o.get("order_status")),String.valueOf(o.get("payment_status")),String.valueOf(o.get("payment_method")),String.valueOf(o.get("fulfillment_status")),items,shipping,money((BigDecimal)o.get("subtotal")),money((BigDecimal)o.get("shipping_fee")),money((BigDecimal)o.get("total")),String.valueOf(o.get("currency")),((Timestamp)o.get("reservation_expires_at")).toInstant(),((Timestamp)o.get("created_at")).toInstant());
+            List<AdminOrderDtos.Event> events = jdbc.query(
+                    "select event_type,details,created_at from order_event where order_id=? order by created_at desc,id desc",
+                    (rs, n) -> new AdminOrderDtos.Event(rs.getString("event_type"), readDetails(rs.getString("details")), rs.getTimestamp("created_at").toInstant()),
+                    id);
+            return new AdminOrderDtos.Detail(String.valueOf(o.get("order_number")),String.valueOf(o.get("order_status")),String.valueOf(o.get("payment_status")),String.valueOf(o.get("payment_method")),String.valueOf(o.get("fulfillment_status")),items,shipping,money((BigDecimal)o.get("subtotal")),money((BigDecimal)o.get("shipping_fee")),money((BigDecimal)o.get("total")),String.valueOf(o.get("currency")),((Timestamp)o.get("reservation_expires_at")).toInstant(),((Timestamp)o.get("created_at")).toInstant(),events);
         } catch (Exception e) { throw new IllegalStateException(e); }
+    }
+    private Map<String,Object> readDetails(String raw) {
+        if (raw == null || raw.isBlank()) return Map.of();
+        try { return json.readValue(raw, new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {}); }
+        catch (Exception e) { return Map.of(); }
     }
     private Map<String,Object> find(String number) { return jdbc.queryForList("select * from commerce_order where order_number=?", number).stream().findFirst().orElseThrow(this::missing); }
     private Map<String,Object> lock(String number) { return jdbc.queryForList("select * from commerce_order where order_number=? for update", number).stream().findFirst().orElseThrow(this::missing); }

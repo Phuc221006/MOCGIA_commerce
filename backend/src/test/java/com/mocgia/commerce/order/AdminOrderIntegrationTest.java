@@ -59,6 +59,10 @@ class AdminOrderIntegrationTest {
         assertThat(jdbc.queryForObject("select payment_status from commerce_order where id=?",String.class,orderId)).isEqualTo("PAID");
         assertThat(jdbc.queryForObject("select count(*) from cod_reconciliation where order_id=?",Long.class,orderId)).isEqualTo(1);
         assertThat(jdbc.queryForObject("select count(*) from order_event where order_id=? and event_type='COD_RECONCILED'",Long.class,orderId)).isEqualTo(1);
+        String detailBody = mvc.perform(get("/api/v1/admin/orders/"+number).with(token)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        JsonNode detailEvents = json.readTree(detailBody).path("data").path("events");
+        assertThat(detailEvents.isArray()).isTrue();
+        assertThat(detailEvents.size()).isGreaterThanOrEqualTo(4);
     }
 
     @Test void cancelDoesNotRestockAlreadyConsumedCodAndEnforcesRbac() throws Exception {

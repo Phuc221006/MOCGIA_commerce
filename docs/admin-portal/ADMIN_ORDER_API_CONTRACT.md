@@ -11,7 +11,7 @@ Base URL: `/api/v1/admin/orders`. All endpoints require a valid staff JWT after 
   - `q` searches order number; `status` filters `order_status`; `fulfillmentStatus` filters `fulfillment_status`.
   - Response: `{items:[{orderNumber,orderStatus,paymentStatus,paymentMethod,fulfillmentStatus,total,currency,createdAt}],page,size,total,totalPages}`.
 - `GET /api/v1/admin/orders/{number}`
-  - Response includes the authoritative order snapshot, item snapshots, shipping snapshot, totals and reservation expiry.
+  - Response includes the authoritative order snapshot, item snapshots, shipping snapshot, totals, reservation expiry and `events` (`[{eventType,details,createdAt}]` from `order_event`).
   - Accessing detail records `ORDER_PII_ACCESSED`; list responses do not expose customer PII.
 
 Read permission: `ADMIN`, `OPERATIONS`, `WAREHOUSE`, `CUSTOMER_SERVICE`.
