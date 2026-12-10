@@ -30,6 +30,8 @@ Order lifecycle, server-authoritative order snapshots, inventory reservation/ide
 - Full backend: 110/110 PASS, 0 failures, 0 errors, 0 skipped, on isolated `mg017c_qa` with Flyway validation and V8–V10 applied out-of-order because that existing QA database was at V7.
 - `mg018b_qa4` was not used or modified.
 
+- Final full run: 110/110 PASS, 0 failures, 0 errors, 0 skipped on isolated `mg019a_regression_20261208b` with JDK 21, test-only bootstrap/password environment variables, schema+demo validation and catalog fixture. A comparison run on `mg017c_qa` was not accepted as release evidence because that reused QA already contained the PO accounts and lacked the test-only environment variables; no source defect was inferred from those two setup errors.
+
 ## FINAL FIX EVIDENCE
 
 - `AdminOrderService.detail()` is read-only; `ORDER_PII_ACCESSED` is written by a separate `REQUIRES_NEW` audit service. Detail is restricted to authorized staff, list responses contain no customer PII, and audit details contain only resource identifiers.
