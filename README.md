@@ -4,11 +4,36 @@
 [![Spring Boot 3.5.16](https://img.shields.io/badge/Spring%20Boot-3.5.16-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![Next.js 16.4.6](https://img.shields.io/badge/Next.js-16.4.6-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
 [![React 19.3.0](https://img.shields.io/badge/React-19.3.0-61DAFB?logo=react&logoColor=111111)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS 4.3.3](https://img.shields.io/badge/Tailwind%20CSS-4.3.3-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
 Mộc Gia Commerce is a B2C, single-seller furniture commerce platform implemented as a modular monolith. It contains a responsive customer storefront, a staff Admin Portal, and a PostgreSQL-backed Spring Boot API.
 
 > SRS v1.0 remains pending Product Owner approval. This repository documents the implemented development/demo scope; it does not claim production readiness or completed deployment.
+
+## Screenshots
+
+Desktop screenshots (`1440×900`, WebP, captured with clean demo data and no PII/credentials):
+
+### Storefront
+
+| Page | Preview |
+| --- | --- |
+| Homepage | ![Homepage](docs/screenshots/storefront-home.webp) |
+| Product Catalog | ![Product Catalog](docs/screenshots/storefront-catalog.webp) |
+| Product Detail | ![Product Detail](docs/screenshots/storefront-pdp.webp) |
+| Shopping Cart | ![Shopping Cart](docs/screenshots/storefront-cart.webp) |
+| Checkout | ![Checkout](docs/screenshots/storefront-checkout.webp) |
+
+### Admin Portal
+
+| Page | Preview |
+| --- | --- |
+| Admin Dashboard | ![Admin Dashboard](docs/screenshots/admin-dashboard.webp) |
+| Admin Product Management | ![Admin Product Management](docs/screenshots/admin-products.webp) |
+| Admin Inventory Management | ![Admin Inventory Management](docs/screenshots/admin-inventory.webp) |
+| Admin Order Management | ![Admin Order Management](docs/screenshots/admin-orders.webp) |
 
 ## Implemented scope
 
@@ -61,22 +86,28 @@ flowchart LR
     API --> Simulator
 ```
 
-### Order lifecycle
+### Order, fulfillment and payment lifecycle
 
 ```mermaid
-stateDiagram-v2
-    [*] --> PENDING_PAYMENT: quote and create order
-    PENDING_PAYMENT --> CONFIRMED: COD or verified simulator success
-    PENDING_PAYMENT --> EXPIRED: payment window expires
-    CONFIRMED --> CANCELLED: valid cancellation before shipping
-    CONFIRMED --> PREPARING: admin prepares order
-    PREPARING --> SHIPPING: order handed to delivery
-    SHIPPING --> DELIVERED: delivery completed
-    DELIVERED --> PAID: manual COD reconciliation only
-    CONFIRMED --> PAID: verified non-COD payment success
+flowchart LR
+    subgraph O[Order status]
+        P[PENDING_PAYMENT] --> C[CONFIRMED]
+        P --> X[EXPIRED]
+        C --> K[CANCELLED]
+    end
+    subgraph F[Fulfillment status]
+        U[UNFULFILLED] --> R[PREPARING]
+        R --> S[SHIPPING]
+        S --> D[DELIVERED]
+    end
+    subgraph Pay[Payment status]
+        U0[UNPAID] --> Y[PAID]
+    end
+    C -. enables fulfillment .-> U
+    D -. COD reconciliation or verified payment .-> Y
 ```
 
-Order status, payment status and fulfillment status are stored independently; the diagram shows the principal business path rather than every state-column combination.
+The three subgraphs are independent database status dimensions. `DELIVERED` does not imply `PAID`; COD moves from `UNPAID` to `PAID` only after manual reconciliation.
 
 ## Repository structure
 
@@ -137,7 +168,24 @@ The helper validates JDK 21, starts the existing PostgreSQL container if needed,
 
 ## Environment configuration
 
-The API reads `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `SERVER_PORT`, `SPRING_PROFILES_ACTIVE` and the JWT/security settings configured by the active profile. The frontend reads `NEXT_PUBLIC_API_BASE_URL`. `scripts/START_ALL_DEMO.ps1` additionally accepts `MG018B_QA_DB_PASSWORD` and optional parameters such as `-DbUrl`, `-BackendPort` and `-FrontendPort`.
+The following variables are read by the current application or startup helpers:
+
+| Variable | Used by | Purpose |
+| --- | --- | --- |
+| `DB_URL` | Backend | JDBC URL; required for production profile. |
+| `DB_USERNAME` | Backend | Database username. |
+| `DB_PASSWORD` | Backend | Database password; never commit it. |
+| `SERVER_PORT` | Backend | HTTP port; defaults to `8081`. |
+| `SPRING_PROFILES_ACTIVE` | Spring Boot/helper | `local` for development; `local,demo` only for QA/demo. |
+| `SPRING_FLYWAY_LOCATIONS` | Spring Boot/helper | Schema-only by default; add the demo location explicitly for QA/demo. |
+| `AUTH_JWT_SECRET` | Backend | JWT signing secret; required outside the local profile and must be at least 32 random bytes. |
+| `AUTH_ALLOWED_ORIGINS` | QA/demo helper | Allowed browser origins for the running frontend. |
+| `ADMIN_BOOTSTRAP_TOKEN` | Admin bootstrap | Local/QA bootstrap protection; do not expose or commit. |
+| `ADMIN_MEDIA_PUBLIC_BASE_URL` | Backend/helper | Public URL prefix for managed media assets. |
+| `NEXT_PUBLIC_API_BASE_URL` | Next.js | Browser-visible API base URL, such as `http://127.0.0.1:8081`. |
+| `MG018B_QA_DB_PASSWORD` | `scripts/START_ALL_DEMO.ps1` and provisioning helper | Local QA password input; may alternatively be read from the ignored temp password file. |
+
+Production must use an external secret manager or process environment. Do not place secrets in `.env` files committed to the repository.
 
 Use ignored local files or process environment variables. Do not commit passwords, JWT secrets, TOTP secrets, recovery codes, tokens, database dumps or uploaded private media.
 
@@ -163,7 +211,7 @@ The V6 demo catalog contains 30 products, 30 SKUs, 30 prices, inventory balances
 
 The merged `main` branch includes the accepted MG-019, MG-020 and MG-021 slices. Evidence is retained in `coordination/reports/`:
 
-- MG-021 final acceptance: backend regression 110/110, frontend lint/build and critical Admin/Storefront order flows PASS; schema-only Flyway validation covered V1, V2, V4, V5, V7, V8, V9 and V10.
+- MG-021 final acceptance: `coordination/reports/MG-021_FINAL_ACCEPTANCE.md` records P0/P1 open = 0, backend regression 110/110, frontend lint/build PASS, critical Admin/Storefront order flows PASS and schema-only Flyway validation for V1, V2, V4, V5, V7, V8, V9 and V10.
 - MG-020 final QA: inventory API filters, ATP invariants, idempotency, approval and RBAC checks are recorded in `MG-020E_BACKEND.md` and `MG-020_BROWSER_QA.md`.
 - MG-019 final gate: Dashboard metrics, AOV rounding, RBAC and browser evidence are recorded in `MG-019_FINAL_GATE.md` and `MG-019_BROWSER_QA.md`.
 
@@ -191,14 +239,11 @@ This is not a production release. Real payment-provider integration, automated C
 
 ## Production deployment roadmap
 
-The next priority is **MG-022 Production Hardening**:
+**MG-022 Production Hardening → Docker & Staging → Go Live**
 
-1. Approve the SRS gaps and production ADR/API/ERD decisions.
-2. Define production payment, COD settlement, refund, fulfillment and inventory policies.
-3. Add managed PostgreSQL, secret management, backups, migration gatekeeping and observability.
-4. Complete security review, threat modeling, dependency scanning, rate-limit policy and disaster recovery drills.
-5. Establish CI/CD, environment promotion, smoke tests and rollback procedures.
-6. Run a Product Owner release gate before any production deployment.
+- **Production Hardening:** approve SRS gaps and policies; complete threat modeling, secrets, backups, observability, migration gates and release acceptance.
+- **Docker & Staging:** build reproducible images, managed PostgreSQL integration, CI/CD promotion, isolated smoke/regression tests and rollback procedures.
+- **Go Live:** execute the Product Owner release gate and deploy only after payment, COD settlement, fulfillment, refund and operational decisions are approved.
 
 ## Documentation
 
@@ -207,31 +252,8 @@ The next priority is **MG-022 Production Hardening**:
 - [Backlog](coordination/BACKLOG.md)
 - [Admin API contracts](docs/admin-portal/)
 - [Technical reports](coordination/reports/)
-- [System requirements](docs/SRS/MocGia_SRS_v1.0.docx)
-
-## Screenshots
-
-Desktop screenshots (`1440×900`, WebP, captured with clean demo data and no PII/credentials):
-
-### Storefront
-
-| Page | Preview |
-| --- | --- |
-| Homepage | ![Homepage](docs/screenshots/storefront-home.webp) |
-| Product Catalog | ![Product Catalog](docs/screenshots/storefront-catalog.webp) |
-| Product Detail | ![Product Detail](docs/screenshots/storefront-pdp.webp) |
-| Shopping Cart | ![Shopping Cart](docs/screenshots/storefront-cart.webp) |
-| Checkout | ![Checkout](docs/screenshots/storefront-checkout.webp) |
-
-### Admin Portal
-
-| Page | Preview |
-| --- | --- |
-| Admin Dashboard | ![Admin Dashboard](docs/screenshots/admin-dashboard.webp) |
-| Admin Product Management | ![Admin Product Management](docs/screenshots/admin-products.webp) |
-| Admin Inventory Management | ![Admin Inventory Management](docs/screenshots/admin-inventory.webp) |
-| Admin Order Management | ![Admin Order Management](docs/screenshots/admin-orders.webp) |
+- [System requirements](docs/SRS/SRS_Thuong_mai_dien_tu_Noi_that_Moc_Gia_v1.0.docx)
 
 ## Author
 
-**Phùng Khắc Phúc**
+[Phùng Khắc Phúc](https://github.com/Phuc221006)
