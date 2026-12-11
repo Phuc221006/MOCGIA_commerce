@@ -17,7 +17,7 @@ class AdminQaProvisioningTest {
         PasswordEncoder encoder = mock(PasswordEncoder.class);
         when(encoder.encode(org.mockito.ArgumentMatchers.anyString())).thenReturn("$2a$12$" + "a".repeat(53));
         AdminAuthService service = new AdminAuthService(mock(JdbcTemplate.class), new AuthTokens(), encoder,
-                mock(JwtEncoder.class), mock(MfaCrypto.class), mock(AdminAuthorization.class));
+                mock(JwtEncoder.class), mock(MfaCrypto.class), mock(AdminAuthorization.class), mock(org.springframework.core.env.Environment.class), false);
 
         assertThatThrownBy(() -> service.provisionQaStaff(List.of(
                 new AdminAuthService.QaStaff("owner@mocgia.local", "PO Owner QA", "ADMIN", "valid-password-1"),
