@@ -29,4 +29,4 @@ Status: IMPLEMENTED — awaiting Product Owner review; not deployed and not merg
 - Rate limiting is process-local; a shared edge/distributed limiter is required before horizontal scaling.
 - Backup/restore, monitoring, TLS termination and operational alerting remain deployment work.
 
-COMMIT_SHA: pending final report commit
+COMMIT_SHA: 63fd2cecd69b07fd84a3daa8cf87f7f777181cd2
