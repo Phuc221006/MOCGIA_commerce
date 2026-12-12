@@ -21,11 +21,12 @@ public class AuthService {
     private final AuthTokens tokens;
     private final PasswordEncoder encoder;
     private final JwtEncoder jwt;
+    private final EmailService mailer;
     private final boolean local;
     private final String dummyHash;
     public record Issued(AuthDtos.Session session, String refreshToken) {}
-    public AuthService(AuthStore store, AuthTokens tokens, PasswordEncoder encoder, JwtEncoder jwt, Environment environment) {
-        this.store=store; this.tokens=tokens; this.encoder=encoder; this.jwt=jwt;
+    public AuthService(AuthStore store, AuthTokens tokens, PasswordEncoder encoder, JwtEncoder jwt, EmailService email, Environment environment) {
+        this.store=store; this.tokens=tokens; this.encoder=encoder; this.jwt=jwt; this.mailer=email;
         this.local=environment.acceptsProfiles(Profiles.of("local"))
                 && environment.getProperty("auth.dev-token-exposure", Boolean.class, false);
         this.dummyHash=encoder.encode(UUID.randomUUID().toString());
@@ -45,6 +46,7 @@ public class AuthService {
         store.jdbc().update("insert into user_role(user_id,role_code) values (?,'CUSTOMER')",id);
         String token=oneTimeToken("email_verification_token",id,Duration.ofHours(24));
         store.audit(id,"REGISTER","SUCCESS",correlation);
+        if (!local) mailer.sendVerification(input.email().strip(), token);
         return new AuthDtos.Registered(store.user(store.byId(id,false)),true,local?token:null);
     }
     public void verify(String token,String correlation) {
@@ -151,8 +153,11 @@ public class AuthService {
             raw=oneTimeToken("password_reset_token",account.id(),Duration.ofMinutes(30));
             store.audit(account.id(),"PASSWORD_RESET_REQUEST","SUCCESS",correlation);
         } else store.audit(null,"PASSWORD_RESET_REQUEST","SUCCESS",correlation);
+        if (raw != null && !local) mailer.sendPasswordReset(emailAddress(account), raw);
         return new AuthDtos.ResetRequested("If this email is registered, password reset instructions will be sent.",local?raw:null);
     }
+
+    private String emailAddress(AuthStore.Account account) { return store.jdbc().queryForObject("select email from app_user where id=?", String.class, account.id()); }
     public void reset(AuthDtos.Reset input,String correlation) {
         tokens.validatePassword(input.newPassword()); UUID user=consume("password_reset_token",input.token(),"PASSWORD_RESET",correlation);
         store.byId(user,true);

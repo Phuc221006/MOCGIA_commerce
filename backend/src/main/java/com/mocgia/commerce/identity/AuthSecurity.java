@@ -33,7 +33,8 @@ public class AuthSecurity {
     }
     @Bean SecretKey jwtKey(Environment environment, @Value("${auth.jwt-secret:}") String secret) {
         if (secret.isBlank()) {
-            if (!environment.acceptsProfiles(org.springframework.core.env.Profiles.of("local")))
+            if (!environment.acceptsProfiles(org.springframework.core.env.Profiles.of("local"))
+                    || environment.acceptsProfiles(org.springframework.core.env.Profiles.of("prod")))
                 throw new IllegalStateException("AUTH_JWT_SECRET is required outside the local profile");
             byte[] bytes = new byte[32]; new java.security.SecureRandom().nextBytes(bytes);
             return new SecretKeySpec(bytes, "HmacSHA256");
@@ -72,6 +73,7 @@ public class AuthSecurity {
             .csrf(c -> c.csrfTokenRepository(csrf).csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
                     .ignoringRequestMatchers(r -> r.getRequestURI().startsWith("/api/v1/account/")))
             .authorizeHttpRequests(a -> a.requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
+                    .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
                     .requestMatchers("/api/v1/auth/csrf","/api/v1/auth/register","/api/v1/auth/verify-email",
                             "/api/v1/auth/login","/api/v1/auth/refresh","/api/v1/auth/logout",
                             "/api/v1/auth/forgot-password","/api/v1/auth/reset-password",

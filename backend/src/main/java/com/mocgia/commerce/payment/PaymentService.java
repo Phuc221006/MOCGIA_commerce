@@ -32,7 +32,9 @@ public class PaymentService {
     private final JdbcTemplate jdbc;private final OrderService orders;private final InventoryService inventory;
     private final AuthTokens tokens;private final boolean demo;
     public PaymentService(JdbcTemplate jdbc,OrderService orders,InventoryService inventory,AuthTokens tokens,Environment environment) {
-        this.jdbc=jdbc;this.orders=orders;this.inventory=inventory;this.tokens=tokens;demo=environment.acceptsProfiles(Profiles.of("qa","demo"));
+        this.jdbc=jdbc;this.orders=orders;this.inventory=inventory;this.tokens=tokens;
+        demo=environment.acceptsProfiles(Profiles.of("qa","demo"))
+                && environment.getProperty("auth.payment-simulator-enabled", Boolean.class, false);
     }
     public void initial(OrderService.Row order){newAttempt(order,"initial");}
     private void newAttempt(OrderService.Row order,String key) {

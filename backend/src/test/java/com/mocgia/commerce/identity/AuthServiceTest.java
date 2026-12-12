@@ -45,7 +45,7 @@ class AuthServiceTest {
         store = spy(new AuthStore(jdbc));
         doNothing().when(store).audit(any(), anyString(), anyString(), anyString());
         service = new AuthService(store, new AuthTokens(), encoder,
-                new NimbusJwtEncoder(new ImmutableSecret<>(key)), new MockEnvironment());
+                new NimbusJwtEncoder(new ImmutableSecret<>(key)), mock(EmailService.class), new MockEnvironment());
     }
 
     @Test
@@ -175,6 +175,6 @@ class AuthServiceTest {
 
     private AuthService newService(MockEnvironment environment) {
         return new AuthService(store, new AuthTokens(), encoder,
-                new NimbusJwtEncoder(new ImmutableSecret<>(key)), environment);
+                new NimbusJwtEncoder(new ImmutableSecret<>(key)), mock(EmailService.class), environment);
     }
 }

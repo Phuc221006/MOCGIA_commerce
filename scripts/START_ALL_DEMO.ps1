@@ -49,7 +49,7 @@ if (-not (docker exec $container pg_isready -U mocgia -d mocgia 2>$null | Select
 $logDir = Join-Path $backendRoot '.coordination\runtime'
 New-Item -ItemType Directory -Force $logDir | Out-Null
 $old = @{}
-foreach ($name in 'JAVA_HOME','SPRING_PROFILES_ACTIVE','SPRING_FLYWAY_LOCATIONS','DB_URL','DB_USERNAME','DB_PASSWORD','AUTH_ALLOWED_ORIGINS','ADMIN_MEDIA_PUBLIC_BASE_URL','SERVER_PORT','NEXT_PUBLIC_API_BASE_URL') { $old[$name] = [Environment]::GetEnvironmentVariable($name) }
+foreach ($name in 'JAVA_HOME','SPRING_PROFILES_ACTIVE','SPRING_FLYWAY_LOCATIONS','DB_URL','DB_USERNAME','DB_PASSWORD','AUTH_ALLOWED_ORIGINS','ADMIN_MEDIA_PUBLIC_BASE_URL','SERVER_PORT','NEXT_PUBLIC_API_BASE_URL','NEXT_PUBLIC_PAYMENT_SIMULATOR_ENABLED') { $old[$name] = [Environment]::GetEnvironmentVariable($name) }
 try {
     $env:JAVA_HOME = $Jdk21Home
     $env:SPRING_PROFILES_ACTIVE = 'local,demo'
@@ -61,6 +61,7 @@ try {
     $env:ADMIN_MEDIA_PUBLIC_BASE_URL = "http://127.0.0.1:$BackendPort/api/v1/admin/media/assets"
     $env:SERVER_PORT = $BackendPort
     $env:NEXT_PUBLIC_API_BASE_URL = "http://127.0.0.1:$BackendPort"
+    $env:NEXT_PUBLIC_PAYMENT_SIMULATOR_ENABLED = 'true'
 
     if (-not (Get-Listener $BackendPort)) {
         $jar = Get-ChildItem (Join-Path $backendRoot 'target\commerce-*.jar') | Where-Object { $_.Name -notmatch '-plain\.jar$' } | Select-Object -First 1

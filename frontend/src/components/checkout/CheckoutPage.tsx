@@ -11,6 +11,7 @@ import { fallbackProductImageSrc, resolveProductImageSrc } from "@/lib/product-m
 
 const empty: Shipping = { fullName: "", phone: "", email: "", address: { line1: "", ward: "", province: "" } };
 const message = (error: unknown) => error instanceof Error ? error.message : "Không thể hoàn tất yêu cầu. Vui lòng thử lại.";
+const simulatorEnabled = process.env.NEXT_PUBLIC_PAYMENT_SIMULATOR_ENABLED !== "false";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -123,6 +124,7 @@ export default function CheckoutPage() {
 
   async function submitOrder() {
     if (!quote || !terms || submitting.current) return;
+    if (!simulatorEnabled && method === "SIMULATOR") setMethod("COD");
     submitting.current = true;
     setBusy(true);
     setError("");
@@ -299,13 +301,13 @@ export default function CheckoutPage() {
                 <div className="checkout-form">
                   <fieldset>
                     <legend>Phương thức thanh toán</legend>
-                    <label className="checkout-choice">
+                    {simulatorEnabled && <label className="checkout-choice">
                       <input type="radio" name="method" checked={method === "COD"} onChange={() => setMethod("COD")} />
                       <span>
                         <strong>Thanh toán khi nhận hàng (COD)</strong>
                         <small className="checkout-choice-hint">Đơn hàng được xác nhận ngay; thanh toán khi nhận hàng.</small>
                       </span>
-                    </label>
+                    </label>}
                     <label className="checkout-choice">
                       <input type="radio" name="method" checked={method === "SIMULATOR"} onChange={() => setMethod("SIMULATOR")} />
                       <span>
