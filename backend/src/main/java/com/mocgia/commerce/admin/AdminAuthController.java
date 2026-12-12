@@ -32,7 +32,10 @@ public class AdminAuthController {
 
     @PostMapping("/login")
     public AuthDtos.Envelope<AdminDtos.Session> login(@Valid @RequestBody AdminDtos.Login input, HttpServletRequest request, HttpServletResponse response) {
-        noStore(response); return new AuthDtos.Envelope<>(service.login(input, AuthController.correlation(request)));
+        noStore(response);
+        var session = service.login(input, AuthController.correlation(request));
+        if ("AUTHENTICATED".equals(session.status())) cookie(response, session, Duration.ofDays(14));
+        return new AuthDtos.Envelope<>(session);
     }
 
     @PostMapping("/mfa/enroll")

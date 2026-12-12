@@ -7,3 +7,4 @@ spring:
     password: ${DB_PASSWORD}
 auth:
   dev-token-exposure: true
+  admin-mfa-required: false

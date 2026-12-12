@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 import org.springframework.core.env.Environment;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -28,11 +29,15 @@ public class AdminAuthService {
     private final MfaCrypto mfa;
     private final AdminAuthorization authorization;
     private final String dummyHash;
+    private final boolean adminMfaRequired;
 
     public AdminAuthService(JdbcTemplate jdbc, AuthTokens tokens, PasswordEncoder encoder, JwtEncoder jwt,
-            MfaCrypto mfa, AdminAuthorization authorization) {
+            MfaCrypto mfa, AdminAuthorization authorization, Environment environment,
+            @Value("${auth.admin-mfa-required:true}") boolean configuredMfaRequired) {
         this.jdbc = jdbc; this.tokens = tokens; this.encoder = encoder; this.jwt = jwt; this.mfa = mfa;
         this.authorization = authorization; this.dummyHash = encoder.encode(UUID.randomUUID().toString());
+        // Production is fail-closed: a local/demo override cannot disable staff MFA there.
+        this.adminMfaRequired = configuredMfaRequired || environment.acceptsProfiles(org.springframework.core.env.Profiles.of("prod"));
     }
 
     public AdminDtos.Session login(AdminDtos.Login input, String correlation) {
@@ -48,6 +53,12 @@ public class AdminAuthService {
         if (roles.stream().noneMatch(AdminAuthorization.STAFF_ROLES::contains)) {
             audit(id, "ADMIN_LOGIN", "DENIED", correlation, "{\"reason\":\"CUSTOMER_ROLE\"}");
             throw new ApiException(HttpStatus.FORBIDDEN, "ADMIN_ACCESS_DENIED", "Staff access is required.");
+        }
+        if (!adminMfaRequired) {
+            UUID family = UUID.randomUUID(); String refresh = newToken();
+            insertRefresh(id, family, refresh);
+            audit(id, "ADMIN_LOGIN", "SUCCESS", correlation, "{\"mfa\":\"not_required\"}");
+            return new AdminDtos.Session(issue(user, roles, family, true), "Bearer", 300, user(id, roles), "AUTHENTICATED", null, List.of(), refresh);
         }
         boolean enabled = Boolean.TRUE.equals(jdbc.queryForObject("select coalesce((select enabled from staff_mfa where user_id=?),false)", Boolean.class, id));
         String purpose = enabled ? "VERIFICATION" : "ENROLLMENT";
