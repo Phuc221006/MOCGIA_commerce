@@ -14,7 +14,7 @@ Status: IMPLEMENTED — awaiting Product Owner review; not deployed and not merg
 
 | Gate | Result |
 |---|---|
-| Backend regression | PASS — 114 tests, 0 failures, 0 errors, 0 skipped; JDK 21; isolated PostgreSQL `mg022_acceptance_20261212b` |
+| Backend regression | PASS — 114 tests, 0 failures, 0 errors, 0 skipped; JDK 21; isolated PostgreSQL `mg022_acceptance_20261212c` |
 | Security policy | PASS — production/unknown JWT-secret fail-closed tests; production MFA override test; refresh/pre-auth coverage retained |
 | Simulator production rejection | PASS — profile/flag unit coverage; `DemoPaymentController` is absent outside `qa,demo`, and service rejects disabled mode |
 | Frontend | PASS — lint and production build, 34 routes, `NEXT_PUBLIC_PAYMENT_SIMULATOR_ENABLED=false` |
@@ -29,4 +29,4 @@ Status: IMPLEMENTED — awaiting Product Owner review; not deployed and not merg
 - Rate limiting is process-local; a shared edge/distributed limiter is required before horizontal scaling.
 - Backup/restore, monitoring, TLS termination and operational alerting remain deployment work.
 
-COMMIT_SHA: 4535cce
+COMMIT_SHA: pending final report commit
