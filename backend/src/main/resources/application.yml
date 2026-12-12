@@ -26,8 +26,13 @@ springdoc:
     path: /swagger-ui.html
 auth:
   dev-token-exposure: false
-  admin-mfa-required: true
+  admin-mfa-required: false
   payment-simulator-enabled: false
+google:
+  oauth:
+    client-id: ${GOOGLE_OAUTH_CLIENT_ID:}
+    client-secret: ${GOOGLE_OAUTH_CLIENT_SECRET:}
+    redirect-uri: ${GOOGLE_OAUTH_REDIRECT_URI:}
 admin:
   media-public-base-url: ${ADMIN_MEDIA_PUBLIC_BASE_URL:http://127.0.0.1:8081/api/v1/admin/media/assets}
   bootstrap-token: ${ADMIN_BOOTSTRAP_TOKEN:}

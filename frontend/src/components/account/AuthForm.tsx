@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { ApiError, authRequest, login } from "@/lib/account-api";
+import { ApiError, authRequest, googleLoginUrl, login } from "@/lib/account-api";
 
 export type AuthPage = "login" | "register" | "forgot-password" | "reset-password" | "verify-email";
 const copy: Record<AuthPage, { title: string; intro: string; button: string }> = {
@@ -76,5 +76,5 @@ export default function AuthForm({ page }: { page: AuthPage }) {
     {error && <p className="auth-alert" role="alert">{error}</p>}{message && <p className="auth-success" role="status">{message}</p>}
     {devToken && <div className="auth-dev" role="status"><strong>Mã kiểm thử trên môi trường phát triển</strong><code>{devToken}</code><Link href={page === "register" ? "/verify-email" : "/reset-password"}>Nhập mã xác nhận →</Link></div>}
     <button className="auth-submit" type="submit" disabled={pending}>{pending ? "Đang xử lý…" : meta.button}<span aria-hidden="true">↗</span></button>
-  </form><div className="auth-switch">{page === "login" ? <>Chưa có tài khoản? <Link href="/register">Đăng ký</Link></> : <>Đã có tài khoản? <Link href="/login">Đăng nhập</Link></>}</div></div></div></main>;
+  </form>{(page === "login" || page === "register") && <a className="auth-submit" href={googleLoginUrl()}>Tiếp tục với Google</a>}<div className="auth-switch">{page === "login" ? <>Chưa có tài khoản? <Link href="/register">Đăng ký</Link></> : <>Đã có tài khoản? <Link href="/login">Đăng nhập</Link></>}</div></div></div></main>;
 }

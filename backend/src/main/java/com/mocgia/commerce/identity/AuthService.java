@@ -83,6 +83,32 @@ public class AuthService {
         store.audit(account.id(),"LOGIN","SUCCESS",correlation);
         return new Issued(access(account,family),refresh);
     }
+    public Issued loginGoogle(String subject, String email, String name, String correlation) {
+        var identity = store.jdbc().queryForList("select user_id from customer_google_identity where subject=?", subject);
+        UUID userId;
+        if (identity.isEmpty()) {
+            // An email match alone never links a Google identity to an existing password account.
+            if (store.byEmail(email, false) != null)
+                throw new ApiException(HttpStatus.CONFLICT, "GOOGLE_ACCOUNT_LINK_REQUIRED", "This email already has an account. Sign in with its existing method.");
+            userId = UUID.randomUUID();
+            var inserted = store.jdbc().queryForList("insert into app_user(id,email,password_hash,full_name,email_verified) "
+                    + "values (?,?,?,?,true) on conflict do nothing returning id", userId, email, encoder.encode(tokens.create()),
+                    name.strip().substring(0, Math.min(120, name.strip().length())));
+            if (inserted.isEmpty())
+                throw new ApiException(HttpStatus.CONFLICT, "GOOGLE_ACCOUNT_LINK_REQUIRED", "This email already has an account. Sign in with its existing method.");
+            store.jdbc().update("insert into user_role(user_id,role_code) values (?,'CUSTOMER')", userId);
+            store.jdbc().update("insert into customer_google_identity(subject,user_id) values (?,?)", subject, userId);
+            store.audit(userId, "GOOGLE_REGISTER", "SUCCESS", correlation);
+        } else userId = (UUID) identity.getFirst().get("user_id");
+        AuthStore.Account account = store.byId(userId, true);
+        if (account == null || !"ACTIVE".equals(account.status()) || !account.verified()
+                || !store.user(account).roles().equals(List.of("CUSTOMER")))
+            throw unauthorized("GOOGLE_ACCOUNT_UNAVAILABLE", "This account cannot sign in with Google.");
+        UUID family = UUID.randomUUID(); String refresh = tokens.create();
+        insertRefresh(userId, UUID.randomUUID(), family, null, refresh);
+        store.audit(userId, "GOOGLE_LOGIN", "SUCCESS", correlation);
+        return new Issued(access(account, family), refresh);
+    }
     private AuthDtos.Session access(AuthStore.Account account,UUID family) {
         Instant now=Instant.now(); AuthDtos.User user=store.user(account);
         var claims=JwtClaimsSet.builder().issuer("mocgia-commerce").subject(account.id().toString()).issuedAt(now)

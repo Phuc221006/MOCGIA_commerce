@@ -1,6 +1,14 @@
 # MG-022 Production Hardening
 
-Status: IMPLEMENTED — awaiting Product Owner review; not deployed and not merged to main.
+Status: MG-022C verified locally — awaiting Product Owner review; not deployed and not merged to main.
+
+## MG-022C authentication policy update (2026-12-12)
+
+The Product Owner superseded mandatory staff MFA for production. Password-only staff login is the default in local and production; such access/refresh sessions carry `admin_mfa=false`. Existing MFA records and optional challenge code remain. Server-side staff roles, account lockout, session revocation and audit remain enforced.
+
+Customer Google sign-in uses a backend authorization-code exchange with state, nonce and S256 PKCE. Google ID tokens are signature-, issuer-, audience-, expiry-, nonce- and verified-email-checked. New identities receive only CUSTOMER; existing password-account email collisions are rejected without linking. Google OAuth credentials are deployment configuration and no real Google client is configured in this repository.
+
+MG-022C acceptance evidence: JDK 21 backend regression **120/120 PASS, 0 skipped** on isolated PostgreSQL `mg022c_final_20261212`; production staff password login, secure cookie, refresh/logout and schema-only migrations checked on separate `mg022c_prod_final_20261212`; mocked Google OIDC flow, replay denial, verified claims, email collision and CUSTOMER-only RBAC checked. Frontend lint and Next.js build PASS (34 routes). Real Google OAuth cannot be exercised until a web client ID/secret and registered redirect URI are provisioned; this remains an external deployment check. The MG-022B statements below are historical evidence for their tested SHA and do not describe the current MG-022C policy.
 
 ## MG-022B follow-up (conditional)
 

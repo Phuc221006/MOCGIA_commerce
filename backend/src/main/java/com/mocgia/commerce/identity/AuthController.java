@@ -20,16 +20,20 @@ import static com.mocgia.commerce.identity.AuthDtos.*;
 public class AuthController {
     private static final String COOKIE="MG_REFRESH";
     private final AuthService service;
+    private final GoogleOidcService google;
     private final AuthRateLimit limits;
     private final AuthStore store;
     private final CsrfTokenRepository csrf;
     private final boolean secure;
     private final Set<String> origins;
-    public AuthController(AuthService service,AuthRateLimit limits,AuthStore store,CsrfTokenRepository csrf,Environment environment,
-            @Value("${auth.allowed-origins:http://localhost:3000}") String allowed) {
-        this.service=service; this.limits=limits; this.store=store; this.csrf=csrf;
+    private final String publicBaseUrl;
+    public AuthController(AuthService service,GoogleOidcService google,AuthRateLimit limits,AuthStore store,CsrfTokenRepository csrf,Environment environment,
+            @Value("${auth.allowed-origins:http://localhost:3000}") String allowed,
+            @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
+        this.service=service; this.google=google; this.limits=limits; this.store=store; this.csrf=csrf;
         this.secure=!environment.acceptsProfiles(Profiles.of("local")) || environment.acceptsProfiles(Profiles.of("prod"));
         this.origins=Set.copyOf(Arrays.asList(allowed.split(",")));
+        this.publicBaseUrl=publicBaseUrl.replaceAll("/$", "");
     }
     @GetMapping("/csrf")
     public Envelope<Map<String,String>> csrf(HttpServletRequest request,HttpServletResponse response) {
@@ -53,6 +57,28 @@ public class AuthController {
         rate(request,"LOGIN",10); var issued=service.login(input,correlation(request));
         cookie(response,issued.refreshToken(),Duration.ofDays(14)); response.setHeader("Cache-Control","no-store");
         return new Envelope<>(issued.session());
+    }
+    @GetMapping("/google/start")
+    public void googleStart(HttpServletRequest request,HttpServletResponse response) throws java.io.IOException {
+        rate(request,"GOOGLE_LOGIN",10);
+        var start=google.start();
+        response.addHeader(HttpHeaders.SET_COOKIE,ResponseCookie.from("MG_GOOGLE_STATE",start.state()).httpOnly(true)
+                .secure(secure).sameSite("Lax").path("/api/v1/auth/google").maxAge(Duration.ofMinutes(5)).build().toString());
+        noStore(response);
+        response.sendRedirect(start.authorizationUrl());
+    }
+    @GetMapping("/google/callback")
+    public void googleCallback(@RequestParam(required=false) String state,@RequestParam(required=false) String code,
+            HttpServletRequest request,HttpServletResponse response) throws java.io.IOException {
+        noStore(response);
+        response.addHeader(HttpHeaders.SET_COOKIE,ResponseCookie.from("MG_GOOGLE_STATE","").httpOnly(true)
+                .secure(secure).sameSite("Lax").path("/api/v1/auth/google").maxAge(Duration.ZERO).build().toString());
+        String cookieState=null;
+        if(request.getCookies()!=null) for(Cookie candidate:request.getCookies())
+            if("MG_GOOGLE_STATE".equals(candidate.getName())) cookieState=candidate.getValue();
+        var issued=google.complete(state,cookieState,code,correlation(request));
+        cookie(response,issued.refreshToken(),Duration.ofDays(14));
+        response.sendRedirect(publicBaseUrl+"/account");
     }
     @PostMapping("/refresh")
     public Envelope<Session> refresh(HttpServletRequest request,HttpServletResponse response) {

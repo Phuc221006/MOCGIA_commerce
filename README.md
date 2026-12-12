@@ -48,7 +48,7 @@ Desktop screenshots (`1440×900`, WebP, captured with clean demo data and no PII
 
 ### Admin Portal
 
-- Staff login with production-enforced TOTP MFA, environment-scoped local/demo policy, recovery codes and session controls.
+- Staff password login with RBAC, session controls and retained optional TOTP/recovery support.
 - Server-side RBAC for `ADMIN`, `OPERATIONS`, `WAREHOUSE` and `CUSTOMER_SERVICE`.
 - Audit event read access and security-sensitive access logging.
 - Product, category, SKU, attribute, media and price management.
@@ -189,7 +189,10 @@ The following variables are read by the current application or startup helpers:
 | `SPRING_PROFILES_ACTIVE` | Spring Boot/helper | `local` for development; `local,demo` only for QA/demo. |
 | `SPRING_FLYWAY_LOCATIONS` | Spring Boot/helper | Schema-only by default; add the demo location explicitly for QA/demo. |
 | `AUTH_JWT_SECRET` | Backend | JWT signing secret; required outside the local profile and must be at least 32 random bytes. |
-| `AUTH_ADMIN_MFA_REQUIRED` | Backend | Server-controlled staff MFA policy; `false` for local/demo, always `true` in production. |
+| `AUTH_ADMIN_MFA_REQUIRED` | Backend | Defaults to `false` in all environments under MG-022C; optional MFA challenge can be enabled by server policy. |
+| `GOOGLE_OAUTH_CLIENT_ID` | Backend | Google web OAuth client ID for customer sign-in. |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | Backend | Google OAuth client secret from a secret store. |
+| `GOOGLE_OAUTH_REDIRECT_URI` | Backend | Registered callback, e.g. `https://shop.example.com/api/v1/auth/google/callback`. |
 | `AUTH_ALLOWED_ORIGINS` | QA/demo helper | Allowed browser origins for the running frontend. |
 | `ADMIN_BOOTSTRAP_TOKEN` | Admin bootstrap | Local/QA bootstrap protection; do not expose or commit. |
 | `ADMIN_MEDIA_PUBLIC_BASE_URL` | Backend/helper | Public URL prefix for managed media assets. |
@@ -212,7 +215,8 @@ The V6 demo catalog contains 30 products, 30 SKUs, 30 prices, inventory balances
 ## Security
 
 - JWT-based API authentication with refresh/revocation controls.
-- Production requires TOTP MFA for every staff role. Local/demo may use password-only staff sessions when the backend property `AUTH_ADMIN_MFA_REQUIRED=false` is active; the client cannot override this policy.
+- Staff may sign in with email/password in local and production under the MG-022C Product Owner decision. Password-only tokens carry `admin_mfa=false`; optional MFA data remains stored for future use. The client cannot choose the policy.
+- Customer Google sign-in uses OIDC authorization code, state, nonce and PKCE. A verified Google identity creates a CUSTOMER account; an email collision with an existing password account is rejected instead of auto-linked. Register a Google web OAuth client and supply its secret outside Git. Existing email/password login remains available.
 - Server-side RBAC and least-privilege permission checks; hiding a menu item is not authorization.
 - Audit events for authentication, staff security changes, sensitive PII access and administrative mutations.
 - CSRF protection for browser mutations and idempotency for order/payment/inventory operations where required.

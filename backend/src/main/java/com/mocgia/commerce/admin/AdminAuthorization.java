@@ -22,7 +22,7 @@ public final class AdminAuthorization {
 
     public void requireFull(Jwt jwt, String... allowed) {
         requireStaff(jwt);
-        if (!Boolean.TRUE.equals(jwt.getClaim("admin_mfa"))) deny("MFA_REQUIRED", "Complete staff MFA before accessing the admin portal.");
+        if (Boolean.TRUE.equals(jwt.getClaim("admin_pre_auth"))) deny("ADMIN_AUTH_INCOMPLETE", "Complete staff sign-in before accessing the admin portal.");
         if (allowed.length > 0 && roles(jwt).stream().noneMatch(Set.of(allowed)::contains)) deny("INSUFFICIENT_PERMISSION", "The staff role is not permitted for this action.");
     }
 

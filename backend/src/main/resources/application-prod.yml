@@ -19,7 +19,7 @@ spring:
     password: ${DB_PASSWORD}
 auth:
   dev-token-exposure: false
-  admin-mfa-required: true
+  admin-mfa-required: false
   payment-simulator-enabled: false
   jwt-secret: ${AUTH_JWT_SECRET}
   allowed-origins: ${AUTH_ALLOWED_ORIGINS}

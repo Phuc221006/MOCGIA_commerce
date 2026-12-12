@@ -51,15 +51,10 @@ public class AuthSecurity {
                 boolean active = store.activeSession(UUID.fromString(jwt.getSubject()),UUID.fromString(jwt.getClaimAsString("sid")),
                         ((Number)jwt.getClaim("uv")).longValue());
                 if (active) {
-                    boolean production = environment.acceptsProfiles(org.springframework.core.env.Profiles.of("prod"));
-                    Object roleClaim = jwt.getClaim("roles");
-                    boolean staff = roleClaim instanceof Collection<?> values && values.stream().anyMatch(value ->
-                            Set.of("ADMIN", "OPERATIONS", "WAREHOUSE", "CUSTOMER_SERVICE").contains(String.valueOf(value)));
-                    if (production && staff && !Boolean.TRUE.equals(jwt.getClaim("admin_pre_auth"))
-                            && !Boolean.TRUE.equals(store.jdbc().queryForObject(
-                                    "select exists(select 1 from staff_mfa_session where family_id=? and user_id=?)",
-                                    Boolean.class, UUID.fromString(jwt.getClaimAsString("sid")), UUID.fromString(jwt.getSubject()))))
-                        return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Staff MFA verification is required", null));
+                    if (Boolean.TRUE.equals(jwt.getClaim("admin_mfa")) && !Boolean.TRUE.equals(store.jdbc().queryForObject(
+                            "select exists(select 1 from staff_mfa_session where family_id=? and user_id=?)",
+                            Boolean.class, UUID.fromString(jwt.getClaimAsString("sid")), UUID.fromString(jwt.getSubject()))))
+                        return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Invalid MFA provenance", null));
                     return OAuth2TokenValidatorResult.success();
                 }
             } catch (IllegalArgumentException | NullPointerException ignored) { }
@@ -88,6 +83,7 @@ public class AuthSecurity {
                     .requestMatchers("/api/v1/auth/csrf","/api/v1/auth/register","/api/v1/auth/verify-email",
                             "/api/v1/auth/login","/api/v1/auth/refresh","/api/v1/auth/logout",
                             "/api/v1/auth/forgot-password","/api/v1/auth/reset-password",
+                            "/api/v1/auth/google/**",
                             "/api/v1/products/**","/api/v1/cart/**","/api/v1/checkout/**","/api/v1/orders/**","/api/v1/demo/payments/**","/v3/api-docs/**","/swagger-ui/**","/swagger-ui.html","/error").permitAll()
                     .requestMatchers("/api/v1/auth/me").authenticated()
                     .requestMatchers("/api/v1/account/**").authenticated()
