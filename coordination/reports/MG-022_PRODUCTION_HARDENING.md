@@ -2,6 +2,18 @@
 
 Status: MG-022C verified locally — awaiting Product Owner review; not deployed and not merged to main.
 
+## MG-022D OAuth startup repair evidence
+
+- Root cause confirmed on Windows PowerShell 5.1.26100: `[Security.Cryptography.ProtectedData]` was unavailable until `System.Security` was explicitly loaded. The file at `%LOCALAPPDATA%\MocGia\Commerce\google-oauth.dpapi.json` was 470 bytes and successfully decrypted for the current Windows user after loading the assembly. Protect/Unprotect used DPAPI `CurrentUser`, null entropy, UTF-8 JSON bytes, and raw byte-array file I/O consistently.
+- Added differentiated errors for assembly/type loading, file read/permissions, truncated/corrupt payload, DPAPI user/scope decryption and JSON validation. Added DPAPI config script, which uses SecureString input and does not print credentials.
+- Dummy DPAPI byte-array round trip PASS; fresh Windows PowerShell process launch `powershell.exe -NoProfile -NonInteractive -File .\scripts\START.ps1` PASS, reporting existing PostgreSQL 5432/backend 8083/frontend 3006. OAuth ID/secret presence was validated without printing values.
+- No actual Google OAuth login after restart was executed in this shell; Product Owner previously confirmed real Google login on localhost. Existing DPAPI credentials were preserved.
+
+## Dependency scan (MG-022D)
+
+- Reverted the non-resolvable Spring Boot 3.5.18 attempt; baseline remains Boot 3.5.16.
+- Exact runtime tree remains Tomcat 10.1.55, Spring Web/Spring MVC 6.2.19, Jackson 2.21.4, PostgreSQL JDBC 42.7.11, Commons Lang 3.17.0, Log4j API 2.24.3. Earlier OSV query identified five CRITICAL advisories across embedded Tomcat and Spring WebMVC, plus HIGH/MODERATE entries listed in the task record. Spring Boot 3.5.16 BOM does not patch those versions. No compatible override has yet passed full regression; this is still an open release gate. The earlier scan is evidence of unresolved findings, not a PASS.
+
 ## MG-022C authentication policy update (2026-12-12)
 
 The Product Owner superseded mandatory staff MFA for production. Password-only staff login is the default in local and production; such access/refresh sessions carry `admin_mfa=false`. Existing MFA records and optional challenge code remain. Server-side staff roles, account lockout, session revocation and audit remain enforced.

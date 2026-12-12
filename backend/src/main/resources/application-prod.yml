@@ -11,6 +11,7 @@ spring:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
+      mail.smtp.localhost: ${SMTP_HELO_HOST}
   flyway:
     locations: classpath:db/migration/schema
   datasource:
