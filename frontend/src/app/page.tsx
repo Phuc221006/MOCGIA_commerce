@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import Header from "@/components/Header";
+import HeroCarousel from "@/components/HeroCarousel";
 import Collection from "@/components/Collection";
 import EditorialMotion from "@/components/EditorialMotion";
 
@@ -37,35 +38,7 @@ export default function Home() {
 
       <Header />
       <main id="main">
-        <section className="hero" id="top" aria-labelledby="hero-title">
-          <div className="hero-photo">
-            <img
-              src="/images/editorial/hero.webp"
-              alt="Không gian phòng khách với nội thất gỗ và gam màu tự nhiên"
-              width={1800}
-              height={1186}
-              fetchPriority="high"
-            />
-          </div>
-          <div className="hero-content wrap">
-            <div className="hero-copy">
-              <p className="eyebrow light">SỐNG CHẬM · SỐNG SÂU</p>
-              <h1 id="hero-title">
-                Một khoảng yên
-                <br />
-                <em>để trở về.</em>
-              </h1>
-              <p>Những đường nét giản dị, chất liệu tự nhiên và vẻ đẹp ở lại cùng năm tháng.</p>
-              <a className="button button-light" href="#collections">
-                Khám phá bộ sưu tập <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-            <div className="hero-footer">
-              <span>THIẾT KẾ CHO NHỮNG ĐIỀU THÂN THUỘC</span>
-              <span>01 — 04</span>
-            </div>
-          </div>
-        </section>
+        <HeroCarousel />
 
         <section className="intro wrap section-pad" id="spaces">
           <div>

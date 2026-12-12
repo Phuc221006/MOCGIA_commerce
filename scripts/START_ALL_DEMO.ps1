@@ -73,6 +73,15 @@ try {
     if ($health.StatusCode -ne 200) { throw "Backend catalog health returned HTTP $($health.StatusCode)." }
 
     if (-not (Get-Listener $FrontendPort)) {
+        # NEXT_PUBLIC_API_BASE_URL is embedded at build time by Next.js. Build
+        # after setting it so a stale bundle cannot fall back to port 8081.
+        Push-Location $frontendRoot
+        try {
+            npm.cmd run build
+            if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
+        } finally {
+            Pop-Location
+        }
         $p = Start-Process -FilePath 'npm.cmd' -ArgumentList 'run','start','--','-p',$FrontendPort -WorkingDirectory $frontendRoot -RedirectStandardOutput (Join-Path $logDir 'frontend.log') -RedirectStandardError (Join-Path $logDir 'frontend.err') -PassThru
         Write-Output "Frontend started: PID $($p.Id)"
     }

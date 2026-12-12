@@ -48,7 +48,7 @@ Desktop screenshots (`1440×900`, WebP, captured with clean demo data and no PII
 
 ### Admin Portal
 
-- Staff login with mandatory TOTP MFA, recovery codes and session controls.
+- Staff login with production-enforced TOTP MFA, environment-scoped local/demo policy, recovery codes and session controls.
 - Server-side RBAC for `ADMIN`, `OPERATIONS`, `WAREHOUSE` and `CUSTOMER_SERVICE`.
 - Audit event read access and security-sensitive access logging.
 - Product, category, SKU, attribute, media and price management.
@@ -179,6 +179,7 @@ The following variables are read by the current application or startup helpers:
 | `SPRING_PROFILES_ACTIVE` | Spring Boot/helper | `local` for development; `local,demo` only for QA/demo. |
 | `SPRING_FLYWAY_LOCATIONS` | Spring Boot/helper | Schema-only by default; add the demo location explicitly for QA/demo. |
 | `AUTH_JWT_SECRET` | Backend | JWT signing secret; required outside the local profile and must be at least 32 random bytes. |
+| `AUTH_ADMIN_MFA_REQUIRED` | Backend | Server-controlled staff MFA policy; `false` for local/demo, always `true` in production. |
 | `AUTH_ALLOWED_ORIGINS` | QA/demo helper | Allowed browser origins for the running frontend. |
 | `ADMIN_BOOTSTRAP_TOKEN` | Admin bootstrap | Local/QA bootstrap protection; do not expose or commit. |
 | `ADMIN_MEDIA_PUBLIC_BASE_URL` | Backend/helper | Public URL prefix for managed media assets. |
@@ -201,7 +202,7 @@ The V6 demo catalog contains 30 products, 30 SKUs, 30 prices, inventory balances
 ## Security
 
 - JWT-based API authentication with refresh/revocation controls.
-- Mandatory TOTP MFA for every staff role; password-only staff sessions cannot access Admin APIs.
+- Production requires TOTP MFA for every staff role. Local/demo may use password-only staff sessions when the backend property `AUTH_ADMIN_MFA_REQUIRED=false` is active; the client cannot override this policy.
 - Server-side RBAC and least-privilege permission checks; hiding a menu item is not authorization.
 - Audit events for authentication, staff security changes, sensitive PII access and administrative mutations.
 - CSRF protection for browser mutations and idempotency for order/payment/inventory operations where required.

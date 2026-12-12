@@ -5,6 +5,7 @@ spring:
     password: ${DB_PASSWORD}
 auth:
   dev-token-exposure: false
+  admin-mfa-required: true
 springdoc:
   api-docs:
     enabled: ${OPENAPI_ENABLED:false}

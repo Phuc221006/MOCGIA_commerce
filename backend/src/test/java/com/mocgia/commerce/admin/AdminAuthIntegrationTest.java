@@ -43,6 +43,7 @@ class AdminAuthIntegrationTest {
         registry.add("spring.flyway.locations", () -> "classpath:db/migration/schema,classpath:db/migration/demo");
         registry.add("auth.jwt-secret", () -> System.getenv("MG_TEST_JWT_SECRET"));
         registry.add("admin.bootstrap-token", () -> System.getenv("MG_TEST_ADMIN_BOOTSTRAP_TOKEN"));
+        registry.add("auth.admin-mfa-required", () -> "true");
     }
 
     @Test
