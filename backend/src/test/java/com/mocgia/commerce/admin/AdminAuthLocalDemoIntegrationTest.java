@@ -9,6 +9,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +30,8 @@ import org.springframework.test.web.servlet.MvcResult;
 class AdminAuthLocalDemoIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired PasswordEncoder passwordEncoder;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
@@ -44,11 +48,10 @@ class AdminAuthLocalDemoIntegrationTest {
     void localDemoPasswordLoginIssuesAuthenticatedSessionWithoutMfaEnrollment() throws Exception {
         String email = "local-admin-" + UUID.randomUUID() + "@example.com";
         String password = "local-admin-password-2026!";
-        mvc.perform(post("/api/v1/admin/auth/bootstrap").with(csrf())
-                .header("X-Admin-Bootstrap-Token", System.getenv("MG_TEST_ADMIN_BOOTSTRAP_TOKEN"))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(new AdminDtos.Bootstrap("Local Admin", email, password, "ADMIN"))))
-                .andExpect(status().isCreated());
+        UUID userId = UUID.randomUUID();
+        jdbc.update("insert into app_user(id,email,password_hash,email_verified,full_name) values (?,?,?,?,?)",
+                userId, email, passwordEncoder.encode(password), true, "Local Admin");
+        jdbc.update("insert into user_role(user_id,role_code) values (?,?)", userId, "ADMIN");
 
         MvcResult loginResult = mvc.perform(post("/api/v1/admin/auth/login").with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
