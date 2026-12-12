@@ -28,7 +28,7 @@ public class AuthController {
     public AuthController(AuthService service,AuthRateLimit limits,AuthStore store,CsrfTokenRepository csrf,Environment environment,
             @Value("${auth.allowed-origins:http://localhost:3000}") String allowed) {
         this.service=service; this.limits=limits; this.store=store; this.csrf=csrf;
-        this.secure=!environment.acceptsProfiles(Profiles.of("local"));
+        this.secure=!environment.acceptsProfiles(Profiles.of("local")) || environment.acceptsProfiles(Profiles.of("prod"));
         this.origins=Set.copyOf(Arrays.asList(allowed.split(",")));
     }
     @GetMapping("/csrf")

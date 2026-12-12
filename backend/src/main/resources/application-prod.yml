@@ -6,7 +6,11 @@ spring:
     password: ${SMTP_PASSWORD}
     properties:
       mail.smtp.auth: true
-      mail.smtp.starttls.enable: ${SMTP_STARTTLS:true}
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
   flyway:
     locations: classpath:db/migration/schema
   datasource:
@@ -19,6 +23,8 @@ auth:
   payment-simulator-enabled: false
   jwt-secret: ${AUTH_JWT_SECRET}
   allowed-origins: ${AUTH_ALLOWED_ORIGINS}
+admin:
+  media-storage-path: ${ADMIN_MEDIA_STORAGE_PATH}
 springdoc:
   api-docs:
     enabled: ${OPENAPI_ENABLED:false}

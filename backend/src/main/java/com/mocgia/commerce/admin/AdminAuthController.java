@@ -27,7 +27,7 @@ public class AdminAuthController {
 
     public AdminAuthController(AdminAuthService service, Environment environment,
             @Value("${admin.bootstrap-token:}") String bootstrapToken) {
-        this.service = service; this.secure = !environment.acceptsProfiles(org.springframework.core.env.Profiles.of("local")); this.bootstrapToken = bootstrapToken;
+        this.service = service; this.secure = !environment.acceptsProfiles(org.springframework.core.env.Profiles.of("local")) || environment.acceptsProfiles(org.springframework.core.env.Profiles.of("prod")); this.bootstrapToken = bootstrapToken;
     }
 
     @PostMapping("/login")

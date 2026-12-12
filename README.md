@@ -124,6 +124,16 @@ scripts/                         Local QA/demo startup and provisioning helpers
 
 ## Local setup
 
+From the repository root, the existing QA/demo runtime can be controlled with:
+
+```powershell
+.\scripts\START.ps1          # start existing build
+.\scripts\START.ps1 -Build   # stop project listeners, rebuild backend, then start
+.\scripts\STOP.ps1           # stop only project processes on ports 8083 and 3006
+```
+
+Production requires a separate database, JWT key and absolute persistent `ADMIN_MEDIA_STORAGE_PATH`; see `backend/.env.example`. These local scripts use the preserved QA database and are not deployment commands.
+
 Prerequisites: Windows PowerShell, JDK 21, Node.js/npm, Docker Desktop or PostgreSQL 17, and Git.
 
 1. Start PostgreSQL. The repository's local helper expects the existing container `mocgia-dev-postgres-1` on port `5432`.

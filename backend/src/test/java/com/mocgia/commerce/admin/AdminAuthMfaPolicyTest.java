@@ -18,7 +18,10 @@ class AdminAuthMfaPolicyTest {
     void productionProfileForcesMfaWhenConfigurationAttemptsToDisableIt() throws Exception {
         assertThat(required(false, "prod")).isTrue();
         assertThat(required(false, "local")).isFalse();
-        assertThat(required(false)).isFalse();
+        assertThat(required(false, "demo")).isFalse();
+        assertThat(required(false)).isTrue();
+        assertThat(required(false, "unknown")).isTrue();
+        assertThat(required(false, "local", "prod")).isTrue();
     }
 
     private boolean required(boolean configured, String... profiles) throws Exception {

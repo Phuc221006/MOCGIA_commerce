@@ -27,7 +27,7 @@ public class AuthService {
     public record Issued(AuthDtos.Session session, String refreshToken) {}
     public AuthService(AuthStore store, AuthTokens tokens, PasswordEncoder encoder, JwtEncoder jwt, EmailService email, Environment environment) {
         this.store=store; this.tokens=tokens; this.encoder=encoder; this.jwt=jwt; this.mailer=email;
-        this.local=environment.acceptsProfiles(Profiles.of("local"))
+        this.local=environment.acceptsProfiles(Profiles.of("local")) && !environment.acceptsProfiles(Profiles.of("prod"))
                 && environment.getProperty("auth.dev-token-exposure", Boolean.class, false);
         this.dummyHash=encoder.encode(UUID.randomUUID().toString());
     }

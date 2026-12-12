@@ -44,13 +44,24 @@ public class AuthSecurity {
         return new SecretKeySpec(bytes,"HmacSHA256");
     }
     @Bean JwtEncoder jwtEncoder(SecretKey key) { return new NimbusJwtEncoder(new ImmutableSecret<>(key)); }
-    @Bean JwtDecoder jwtDecoder(SecretKey key, AuthStore store) {
+    @Bean JwtDecoder jwtDecoder(SecretKey key, AuthStore store, Environment environment) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
         OAuth2TokenValidator<Jwt> session = jwt -> {
             try {
                 boolean active = store.activeSession(UUID.fromString(jwt.getSubject()),UUID.fromString(jwt.getClaimAsString("sid")),
                         ((Number)jwt.getClaim("uv")).longValue());
-                if (active) return OAuth2TokenValidatorResult.success();
+                if (active) {
+                    boolean production = environment.acceptsProfiles(org.springframework.core.env.Profiles.of("prod"));
+                    Object roleClaim = jwt.getClaim("roles");
+                    boolean staff = roleClaim instanceof Collection<?> values && values.stream().anyMatch(value ->
+                            Set.of("ADMIN", "OPERATIONS", "WAREHOUSE", "CUSTOMER_SERVICE").contains(String.valueOf(value)));
+                    if (production && staff && !Boolean.TRUE.equals(jwt.getClaim("admin_pre_auth"))
+                            && !Boolean.TRUE.equals(store.jdbc().queryForObject(
+                                    "select exists(select 1 from staff_mfa_session where family_id=? and user_id=?)",
+                                    Boolean.class, UUID.fromString(jwt.getClaimAsString("sid")), UUID.fromString(jwt.getSubject()))))
+                        return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Staff MFA verification is required", null));
+                    return OAuth2TokenValidatorResult.success();
+                }
             } catch (IllegalArgumentException | NullPointerException ignored) { }
             return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token","Session is no longer valid",null));
         };

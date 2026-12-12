@@ -2,6 +2,16 @@
 
 Status: IMPLEMENTED — awaiting Product Owner review; not deployed and not merged to main.
 
+## MG-022B follow-up (conditional)
+
+- MFA bypass now requires local/demo without production. V11 records session families created only after MFA verification; production JWT validation and refresh both require this provenance. Default and unknown profiles fail closed.
+- Production plus demo rejects Simulator payment events/retry; the order creation controller rejects Simulator before checkout. Existing CheckoutService local edits remain uncommitted.
+- Production media requires an explicit absolute path outside the system temporary directory. Storage reopen test verifies uploaded bytes persist. SMTP production requires STARTTLS and 5-second connection/read/write timeouts.
+- `START.ps1 -Build` stopped only project listeners, rebuilt JDK 21 backend and frontend, and restarted ports 8083/3006. Frontend lint/build PASS. Backend full regression 116/116, 0 failures/errors/skips, isolated PostgreSQL `mg022b_final`.
+- `npm audit --omit=dev --audit-level=high`: 0 vulnerabilities. `git diff --check`: PASS. Auth and order lookup use process-local rate limiting.
+
+Remaining acceptance evidence: an isolated SMTP service with registration/reset link delivery and a fresh production database provisioning plus production cookie/API smoke have not been run. This report does not claim final production PASS.
+
 ## Scope delivered
 
 - Production and unknown profiles fail closed when `AUTH_JWT_SECRET` is absent. A `prod` profile cannot be weakened by `AUTH_ADMIN_MFA_REQUIRED=false`; local/demo remains the only password-only staff mode.
