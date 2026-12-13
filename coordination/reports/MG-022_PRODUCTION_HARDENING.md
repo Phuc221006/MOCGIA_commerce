@@ -68,3 +68,11 @@ Remaining acceptance evidence: an isolated SMTP service with registration/reset 
 - Backup/restore, monitoring, TLS termination and operational alerting remain deployment work.
 
 COMMIT_SHA: 63fd2cecd69b07fd84a3daa8cf87f7f777181cd2
+
+## MG-022 development baseline review — 2026-12-13
+
+- Runtime test environment: existing isolated Docker PostgreSQL service `mocgia-dev-postgres-1` (healthy, PostgreSQL on 5432). Existing QA databases were left intact. Because the previously used full-suite databases contained persistent staff fixtures and the schema-only database intentionally lacked demo migration history, a separate empty QA database `mg022c_closeout_20261213` was created in the same QA service; no database was reset.
+- JDK 21.0.10, `MG_TEST_DB_URL` and `MG_TEST_PROD_DB_URL` were configured. Backend full regression: **120/120 PASS, 0 failures, 0 errors, 0 skipped**. Surefire reports: 31 suites. The suite exercised the schema+demo Flyway locations and the separate production-profile DB tests.
+- Tested source SHA: `7d5432e5c3e21549d37da7723431c9f2ce3c1778`. No source or dependency changes were made for this run. Frontend source was unchanged; prior lint/build evidence remains applicable to this SHA.
+- PR #22 is marked Ready for review for the **development baseline only**. The unresolved dependency report still records 24 OSV findings (7 CRITICAL, 7 HIGH, 10 MODERATE); no dependency scan PASS is claimed. Public production exposure remains blocked until the CRITICAL/HIGH findings are remediated or proven not applicable.
+- Existing uncommitted `backend/src/main/java/com/mocgia/commerce/checkout/CheckoutService.java` and untracked `tkadmin.txt` were preserved and excluded.
