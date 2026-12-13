@@ -22,6 +22,10 @@ The earlier local/demo-only exception and mandatory production MFA rule are supe
 - `PO-DEC-ADM-04`: Apply least privilege, PII masking and audit logging for sensitive personal-data access.
 - `PO-DEC-ADM-05`: Product/SKU hard delete is prohibited; use `ARCHIVE` or disable selling.
 
+### PO-approved amendment MG-ADMIN - 2026-12-14
+
+Product Owner approved a narrow amendment to `PO-DEC-ADM-05`: ADMIN and OPERATIONS may create, update, publish and stop selling products; ADMIN alone may permanently delete only DRAFT products with no SKU or business references. SKU identity and price history remain immutable, business rows are never cascade-deleted, and rejected deletes recommend stopping sales. The API records deletion in the append-only audit log. Pricing writes remain OPERATIONS-only. This does not approve SRS v1.0.
+
 Status: APPROVED FOR MG-017B FOUNDATION SCOPE ONLY. SRS v1.0 remains pending approval. Maker-Checker execution, PII workflows, COD reconciliation and Product Management CRUD remain deferred unless separately implemented and reviewed.
 
 ## MG-POLICY-001 — Single Workspace Policy — 2026-12-07

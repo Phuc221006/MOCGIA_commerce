@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ErrorState } from "@/components/admin/ErrorState";
@@ -12,6 +12,8 @@ import { ProductPriceTab } from "@/components/admin/products/ProductPriceTab";
 import { ProductPublishTab } from "@/components/admin/products/ProductPublishTab";
 import { ProductSkuTab } from "@/components/admin/products/ProductSkuTab";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { useToast } from "@/components/admin/ToastProvider";
 import { type AdminSessionContext } from "@/lib/admin-api";
 import {
   adminProductApi,
@@ -28,6 +30,8 @@ type TabKey = "general" | "skus" | "media" | "pricing" | "publish";
 
 function ProductEditContent({ session }: { session: AdminSessionContext }) {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
+  const { push } = useToast();
   const searchParams = useSearchParams();
   const initialTab = (searchParams.get("tab") as TabKey | null) ?? "general";
   const id = params?.id ?? "";
@@ -41,8 +45,11 @@ function ProductEditContent({ session }: { session: AdminSessionContext }) {
   const [readiness, setReadiness] = useState<PublishReadinessResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const canEdit = session.permissions.includes("admin:catalog:write") || session.roles.includes("OPERATIONS");
+  const canDelete = session.permissions.includes("admin:catalog:delete");
   const canEditPricing = session.permissions.includes("admin:pricing:write") || session.roles.includes("OPERATIONS");
   const canReadPricing =
     session.permissions.includes("admin:pricing:read") ||
@@ -76,6 +83,21 @@ function ProductEditContent({ session }: { session: AdminSessionContext }) {
     }
   }, [id, canReadPricing]);
 
+  const deleteProduct = async () => {
+    if (!product) return;
+    setDeleting(true);
+    try {
+      await adminProductApi.deleteProduct(product.id);
+      push(`Đã xóa sản phẩm nháp "${product.name}".`, "success");
+      router.push("/admin/products");
+    } catch (err) {
+      push(formatCatalogError(err, "Không thể xóa sản phẩm."), "error");
+    } finally {
+      setDeleting(false);
+      setConfirmDelete(false);
+    }
+  };
+
   useEffect(() => {
     let active = true;
     Promise.resolve().then(() => {
@@ -101,10 +123,18 @@ function ProductEditContent({ session }: { session: AdminSessionContext }) {
         description={product ? `Slug: ${product.slug} · Phiên bản v${product.version}` : undefined}
         actions={
           product ? (
+            <div className="flex items-center gap-2">
+              {canDelete && product.status === "DRAFT" && skus.length === 0 ? (
+                <button type="button" onClick={() => setConfirmDelete(true)} className="inline-flex items-center gap-2 rounded-md border border-red-300 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6" /></svg>
+                  Xóa
+                </button>
+              ) : null}
             <StatusBadge
               label={product.status}
               variant={product.status === "PUBLISHED" ? "green" : product.status === "ARCHIVED" ? "red" : "gray"}
             />
+            </div>
           ) : null
         }
       />
@@ -148,6 +178,16 @@ function ProductEditContent({ session }: { session: AdminSessionContext }) {
           onReload={() => void load()}
         />
       )}
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Xóa vĩnh viễn sản phẩm nháp"
+        message={`Xóa vĩnh viễn "${product?.name}"? Chỉ sản phẩm nháp chưa có SKU và dữ liệu nghiệp vụ mới đủ điều kiện. Thao tác không thể hoàn tác.`}
+        confirmLabel="Xóa vĩnh viễn"
+        danger
+        onConfirm={() => void deleteProduct()}
+        onCancel={() => setConfirmDelete(false)}
+        busy={deleting}
+      />
     </div>
   );
 }

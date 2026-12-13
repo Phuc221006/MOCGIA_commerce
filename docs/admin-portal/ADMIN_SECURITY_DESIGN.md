@@ -6,7 +6,7 @@
 - `PO-DEC-ADM-02`: Inventory changes over 20 units or over 50,000,000 VND require Maker-Checker; the requester cannot approve their own request.
 - `PO-DEC-ADM-03`: COD becomes `PAID` only after a separate reconciliation confirms actual receipt; `DELIVERED` alone does not imply `PAID`.
 - `PO-DEC-ADM-04`: Least privilege, PII masking and audit logging apply to sensitive personal-data access.
-- `PO-DEC-ADM-05`: Product/SKU hard delete is prohibited; only archive or disable selling is allowed.
+- `PO-DEC-ADM-05` as amended by Product Owner approval MG-ADMIN (2026-12-14): ADMIN and OPERATIONS may manage catalog products; permanent delete is ADMIN-only and limited to eligible DRAFT products without SKUs or business references. SKU hard delete remains prohibited. Products with SKUs or business history must be stopped from selling instead. Server-side checks and audit logging are mandatory; no business data is cascade-deleted.
 
 These decisions do not approve SRS v1.0 as a whole.
 

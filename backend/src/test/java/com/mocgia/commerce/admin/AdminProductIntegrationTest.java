@@ -71,6 +71,91 @@ class AdminProductIntegrationTest {
         sku=UUID.randomUUID(); jdbc.update("insert into sku(id,product_id,sku_code,status,fulfillment_type,width_mm,depth_mm,height_mm,package_width_mm,package_depth_mm,package_height_mm,weight_grams) values(?,?,?,'ACTIVE','stock',1,1,1,1,1,1,1)",sku,product,"MG018B_"+actor.toString().substring(0,8).toUpperCase()); UUID warehouse=jdbc.queryForObject("select id from warehouse limit 1",UUID.class); jdbc.update("insert into inventory_balance(sku_id,warehouse_id,on_hand) values(?,?,1)",sku,warehouse); jdbc.update("insert into sku_price(id,sku_id,amount,effective_from) values(?,?,1000,now()-interval '1 minute')",UUID.randomUUID(),sku);
         mvc.perform(get("/api/v1/admin/products/"+product+"/publish-readiness").with(req)).andExpect(status().isOk()); mvc.perform(post("/api/v1/admin/products/"+product+"/publish").with(req).with(csrf())).andExpect(status().isOk());
         assertThat(jdbc.queryForObject("select count(*) from security_audit_event where user_id=? and event_type like 'PRODUCT_%'",Integer.class,actor)).isGreaterThan(0);
+        JsonNode publicBeforeArchive=body(mvc.perform(get("/api/v1/products?q=updated")).andExpect(status().isOk()).andReturn());
+        assertThat(publicBeforeArchive.path("data").path("items").toString()).contains(product.toString());
+        mvc.perform(post("/api/v1/admin/products/"+product+"/archive").with(req).with(csrf())).andExpect(status().isOk());
+        JsonNode publicAfterArchive=body(mvc.perform(get("/api/v1/products?q=updated")).andExpect(status().isOk()).andReturn());
+        assertThat(publicAfterArchive.path("data").path("items").toString()).doesNotContain(product.toString());
+    }
+
+    @Test void adminCanManageAndDeleteEligibleDraftWhileOperationsCannotDelete() throws Exception {
+        UUID adminId=UUID.randomUUID();
+        String suffix=actor.toString().replace("-","").substring(0,8);
+        jdbc.update("insert into app_user(id,email,password_hash,email_verified,full_name) values(?,?,?,true,?)",adminId,"admin-delete-"+suffix+"@example.com","$2a$10$7EqJtq98hPqEX7fNZaFWoO5G5hVj3J7L3DqY8H2yQW2Q0xYx8jQ7u","Admin delete test");
+        jdbc.update("insert into user_role(user_id,role_code) values(?,?)",adminId,"ADMIN");
+        category=UUID.randomUUID();
+        jdbc.update("insert into category(id,code,slug,name) values(?,?,?,?)",category,"D"+suffix.toUpperCase(),"delete-test-"+suffix,"Delete test");
+        var admin=jwt().jwt(b->b.subject(adminId.toString()).claim("roles",List.of("ADMIN")).claim("admin_mfa",false).claim("admin_pre_auth",false));
+        var operations=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("OPERATIONS")).claim("admin_mfa",false).claim("admin_pre_auth",false));
+        var customer=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("CUSTOMER")).claim("admin_pre_auth",false));
+        var preAuthAdmin=jwt().jwt(b->b.subject(adminId.toString()).claim("roles",List.of("ADMIN")).claim("admin_pre_auth",true));
+
+        JsonNode permissions=body(mvc.perform(get("/api/v1/admin/auth/permissions").with(admin)).andExpect(status().isOk()).andReturn());
+        assertThat(permissions.path("data").path("permissions").toString()).contains("admin:catalog:write","admin:catalog:delete");
+        JsonNode created=body(mvc.perform(post("/api/v1/admin/products").with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"slug\":\"delete-test-"+suffix+"\",\"name\":\"Draft to delete\",\"categoryId\":\""+category+"\"}"))
+                .andExpect(status().isCreated()).andReturn());
+        product=UUID.fromString(created.path("data").path("id").asText());
+        long version=created.path("data").path("version").asLong();
+        mvc.perform(put("/api/v1/admin/products/"+product).with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"slug\":\"delete-test-"+suffix+"\",\"name\":\"Edited draft\",\"categoryId\":\""+category+"\",\"version\":"+version+"}"))
+                .andExpect(status().isOk());
+        UUID attribute=UUID.randomUUID();
+        jdbc.update("insert into product_attribute(id,code,label) values(?,?,?)",attribute,"delete_attr_"+suffix,"Optional test attribute");
+        jdbc.update("insert into product_attribute_assignment(product_id,attribute_id) values(?,?)",product,attribute);
+        UUID media=UUID.randomUUID();
+        jdbc.update("insert into product_media(id,product_id,url,alt,width,height) values(?,?,?,'draft media',1,1)",media,product,"https://example.com/draft-"+suffix+".png");
+        int ordersBefore=jdbc.queryForObject("select count(*) from order_item",Integer.class);
+        int ledgerBefore=jdbc.queryForObject("select count(*) from inventory_ledger",Integer.class);
+        mvc.perform(delete("/api/v1/admin/products/"+product).with(operations).with(csrf())).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/admin/products/"+product).with(customer).with(csrf())).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/admin/products/"+product).with(preAuthAdmin).with(csrf())).andExpect(status().isForbidden());
+        assertThat(jdbc.queryForObject("select count(*) from product where id=?",Integer.class,product)).isEqualTo(1);
+        MvcResult deletion=mvc.perform(delete("/api/v1/admin/products/"+product).with(admin).with(csrf())).andReturn();
+        assertThat(deletion.getResponse().getStatus()).withFailMessage("delete response: %s",deletion.getResponse().getContentAsString()).isEqualTo(200);
+        assertThat(jdbc.queryForObject("select count(*) from product where id=?",Integer.class,product)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from product_media where id=?",Integer.class,media)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from product_attribute_assignment where product_id=?",Integer.class,product)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from security_audit_event where user_id=? and event_type='PRODUCT_DELETED' and details->>'resource_id'=?",Integer.class,adminId,product.toString())).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from order_item",Integer.class)).isEqualTo(ordersBefore);
+        assertThat(jdbc.queryForObject("select count(*) from inventory_ledger",Integer.class)).isEqualTo(ledgerBefore);
+        JsonNode listing=body(mvc.perform(get("/api/v1/admin/products?page=0&pageSize=20&categoryId="+category).with(admin)).andExpect(status().isOk()).andReturn());
+        assertThat(listing.path("data").path("total").asInt()).isZero();
+    }
+
+    @Test void publishedProductsAndProductsWithInventoryHistoryCannotBeDeleted() throws Exception {
+        UUID adminId=UUID.randomUUID();
+        String suffix=actor.toString().replace("-","").substring(0,8);
+        jdbc.update("insert into app_user(id,email,password_hash,email_verified,full_name) values(?,?,?,true,?)",adminId,"admin-protect-"+suffix+"@example.com","$2a$10$7EqJtq98hPqEX7fNZaFWoO5G5hVj3J7L3DqY8H2yQW2Q0xYx8jQ7u","Admin delete test");
+        jdbc.update("insert into user_role(user_id,role_code) values(?,?)",adminId,"ADMIN");
+        category=UUID.randomUUID();
+        jdbc.update("insert into category(id,code,slug,name) values(?,?,?,?)",category,"P"+suffix.toUpperCase(),"protected-test-"+suffix,"Protected test");
+        var admin=jwt().jwt(b->b.subject(adminId.toString()).claim("roles",List.of("ADMIN")).claim("admin_mfa",true).claim("admin_pre_auth",false));
+        UUID publishedSku=UUID.randomUUID(),warehouse=jdbc.queryForObject("select id from warehouse where active and publicly_sellable limit 1",UUID.class);
+        JsonNode created=body(mvc.perform(post("/api/v1/admin/products").with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"slug\":\"published-"+suffix+"\",\"name\":\"Published test\",\"categoryId\":\""+category+"\"}"))
+                .andExpect(status().isCreated()).andReturn());
+        UUID published=UUID.fromString(created.path("data").path("id").asText());
+        jdbc.update("insert into sku(id,product_id,sku_code,status,fulfillment_type,width_mm,depth_mm,height_mm,package_width_mm,package_depth_mm,package_height_mm,weight_grams) values(?,?,?,'ACTIVE','stock',1,1,1,1,1,1,1)",publishedSku,published,"PUB"+suffix.toUpperCase());
+        jdbc.update("insert into product_media(id,product_id,url,alt,width,height) values(?,?,?,'published test',1,1)",UUID.randomUUID(),published,"https://example.com/published-"+suffix+".png");
+        jdbc.update("insert into inventory_balance(sku_id,warehouse_id,on_hand) values(?,?,1)",publishedSku,warehouse);
+        jdbc.update("insert into sku_price(id,sku_id,amount,effective_from) values(?,?,1000,now()-interval '1 minute')",UUID.randomUUID(),publishedSku);
+        mvc.perform(post("/api/v1/admin/products/"+published+"/publish").with(admin).with(csrf())).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("select status from product where id=?",String.class,published)).isEqualTo("PUBLISHED");
+        MvcResult publishedDelete=mvc.perform(delete("/api/v1/admin/products/"+published).with(admin).with(csrf())).andExpect(status().isConflict()).andReturn();
+        assertThat(publishedDelete.getResponse().getContentAsString()).contains("PRODUCT_DELETE_NOT_ELIGIBLE","ngừng bán");
+        assertThat(jdbc.queryForObject("select count(*) from product where id=?",Integer.class,published)).isEqualTo(1);
+
+        product=UUID.randomUUID(); sku=UUID.randomUUID();
+        jdbc.update("insert into product(id,slug,name,category_id) values(?,?,?,?)",product,"history-test-"+suffix,"Inventory history test",category);
+        jdbc.update("insert into sku(id,product_id,sku_code,fulfillment_type) values(?,?,?,'stock')",sku,product,"H"+suffix.toUpperCase());
+        jdbc.update("insert into inventory_balance(sku_id,warehouse_id,on_hand) values(?,?,1)",sku,warehouse);
+        jdbc.update("insert into inventory_ledger(id,sku_id,warehouse_id,operation_type,quantity_delta,on_hand_before,on_hand_after,reserved_after,blocked_after,available_to_promise_after,reason,actor_user_id,idempotency_key,correlation_id) values(?,?,?,'RECEIPT',1,0,1,0,0,1,'Test receipt',?,?,?)",UUID.randomUUID(),sku,warehouse,actor,"admin-delete-ledger-"+suffix,"delete-test-"+suffix);
+        MvcResult historyDelete=mvc.perform(delete("/api/v1/admin/products/"+product).with(admin).with(csrf())).andExpect(status().isConflict()).andReturn();
+        assertThat(historyDelete.getResponse().getContentAsString()).contains("PRODUCT_DELETE_HAS_HISTORY","ngừng bán");
+        assertThat(jdbc.queryForObject("select count(*) from product where id=?",Integer.class,product)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from sku where id=?",Integer.class,sku)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from inventory_ledger where sku_id=?",Integer.class,sku)).isEqualTo(1);
     }
     @Test void mediaCoverReorderAndSkuGroups() throws Exception {
         product=UUID.randomUUID(); sku=UUID.randomUUID();

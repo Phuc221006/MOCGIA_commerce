@@ -12,10 +12,15 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 @Transactional
 public class AdminProductService {
+    private static final Logger log=LoggerFactory.getLogger(AdminProductService.class);
     private final JdbcTemplate jdbc; private final AdminAuthorization auth; private final AdminMediaStorage storage; private final String mediaBase;
     public AdminProductService(JdbcTemplate jdbc, AdminAuthorization auth, AdminMediaStorage storage, @Value("${admin.media-public-base-url:http://127.0.0.1:8081/api/v1/admin/media/assets}") String mediaBase) { this.jdbc=jdbc; this.auth=auth; this.storage=storage; this.mediaBase=mediaBase; }
 
@@ -43,6 +48,50 @@ public class AdminProductService {
     public void publish(Jwt jwt,UUID id,String c){ auth.requireCatalogWrite(jwt); Map<String,Object> r=one("select p.id,p.status,exists(select 1 from category c where c.id=p.category_id and c.status='ACTIVE') cat,exists(select 1 from sku s join sku_price pr on pr.sku_id=s.id and pr.effective_from<=now() and (pr.effective_to is null or pr.effective_to>now()) join inventory_balance ib on ib.sku_id=s.id join warehouse w on w.id=ib.warehouse_id and w.active and w.publicly_sellable where s.product_id=p.id and s.status='ACTIVE') ready,exists(select 1 from product_media m where m.product_id=p.id) media from product p where p.id=?",id,"PRODUCT_NOT_FOUND"); if(!Boolean.TRUE.equals(r.get("cat"))||!Boolean.TRUE.equals(r.get("ready"))||!Boolean.TRUE.equals(r.get("media"))) throw conflict("PUBLISH_NOT_READY","Active category, SKU with current price and inventory, and media are required."); try { jdbc.update("update product set status='PUBLISHED',published_at=coalesce(published_at,now()),version=version+1,updated_at=now() where id=? and status='DRAFT'",id); } catch(DataIntegrityViolationException e){ throw conflict("PUBLISH_NOT_READY","Product publish validation failed."); } audit(jwt,"PRODUCT_PUBLISHED",id,c); }
     @Transactional(readOnly=true) public Map<String,Object> publishReadiness(Jwt jwt,UUID id){ auth.requireCatalogRead(jwt); Map<String,Object> r=jdbc.queryForMap("select exists(select 1 from product p join category c on c.id=p.category_id and c.status='ACTIVE' where p.id=?) category_ok,exists(select 1 from sku s where s.product_id=? and s.status='ACTIVE') sku_ok,exists(select 1 from sku s join sku_price pr on pr.sku_id=s.id and pr.effective_from<=now() and (pr.effective_to is null or pr.effective_to>now()) join inventory_balance ib on ib.sku_id=s.id join warehouse w on w.id=ib.warehouse_id and w.active and w.publicly_sellable where s.product_id=? and s.status='ACTIVE') stock_ok,exists(select 1 from product_media where product_id=?) media_ok",id,id,id,id); boolean ready=Boolean.TRUE.equals(r.get("category_ok"))&&Boolean.TRUE.equals(r.get("sku_ok"))&&Boolean.TRUE.equals(r.get("stock_ok"))&&Boolean.TRUE.equals(r.get("media_ok")); return Map.of("ready",ready,"checks",List.of(Map.of("code","CATEGORY","passed",r.get("category_ok")),Map.of("code","SKU","passed",r.get("sku_ok")),Map.of("code","PRICE_AND_INVENTORY","passed",r.get("stock_ok")),Map.of("code","MEDIA","passed",r.get("media_ok")))); }
     public void archiveProduct(Jwt jwt,UUID id,String c){ auth.requireCatalogWrite(jwt); if(jdbc.update("update product set status='ARCHIVED',version=version+1,updated_at=now() where id=? and status<>'ARCHIVED'",id)==0) throw notFound("PRODUCT_NOT_FOUND"); audit(jwt,"PRODUCT_ARCHIVED",id,c); }
+
+    public void deleteProduct(Jwt jwt,UUID id,String c){
+        auth.requireCatalogDelete(jwt);
+        Map<String,Object> product=one("select id,status from product where id=? for update",id,"PRODUCT_NOT_FOUND");
+        if(!"DRAFT".equals(product.get("status"))) throw conflict("PRODUCT_DELETE_NOT_ELIGIBLE","Chỉ sản phẩm nháp chưa phát sinh nghiệp vụ mới được xóa. Hãy ngừng bán sản phẩm để bảo toàn lịch sử.");
+        boolean hasBusinessData=Boolean.TRUE.equals(jdbc.queryForObject("""
+                select exists(select 1 from sku s join order_item oi on oi.sku_id=s.id where s.product_id=?)
+                    or exists(select 1 from sku s join cart_item ci on ci.sku_id=s.id where s.product_id=?)
+                    or exists(select 1 from sku s join inventory_reservation r on r.sku_id=s.id where s.product_id=?)
+                    or exists(select 1 from sku s join inventory_balance b on b.sku_id=s.id where s.product_id=?)
+                    or exists(select 1 from sku s join inventory_ledger l on l.sku_id=s.id where s.product_id=?)
+                    or exists(select 1 from sku s join inventory_adjustment_request a on a.sku_id=s.id where s.product_id=?)
+                    or exists(select 1 from sku s join sku_price p on p.sku_id=s.id where s.product_id=?)
+                """,Boolean.class,id,id,id,id,id,id,id));
+        if(hasBusinessData) throw conflict("PRODUCT_DELETE_HAS_HISTORY","Sản phẩm đã có đơn hàng, giỏ hàng, tồn kho, giao dịch kho, giá hoặc phiếu giữ hàng. Hãy ngừng bán để bảo toàn dữ liệu.");
+        if(exists("select exists(select 1 from sku where product_id=?)",id)) throw conflict("PRODUCT_DELETE_HAS_SKUS","Sản phẩm đã có SKU và mã SKU được bảo vệ không thể xóa. Hãy ngừng bán sản phẩm.");
+        List<String> managedFiles=jdbc.queryForList("select url from product_media where product_id=?",String.class,id).stream().map(this::managedFilename).filter(Objects::nonNull).toList();
+        try {
+            jdbc.update("delete from product_media where product_id=?",id);
+            jdbc.update("delete from product_attribute_assignment where product_id=?",id);
+            int deleted=jdbc.update("delete from product where id=? and status='DRAFT'",id);
+            if(deleted==0) throw conflict("PRODUCT_DELETE_NOT_ELIGIBLE","Sản phẩm không còn ở trạng thái nháp. Hãy ngừng bán để bảo toàn dữ liệu.");
+        } catch(DataIntegrityViolationException e) {
+            throw conflict("PRODUCT_DELETE_RESTRICTED","Sản phẩm còn dữ liệu liên quan cần được bảo toàn. Hãy ngừng bán thay vì xóa.");
+        }
+        cleanupManagedFilesAfterCommit(managedFiles);
+        audit(jwt,"PRODUCT_DELETED",id,c);
+    }
+
+    private String managedFilename(String url){
+        String prefix=mediaBase.replaceAll("/+$","")+"/";
+        if(url==null||!url.startsWith(prefix))return null;
+        String filename=url.substring(prefix.length());
+        return filename.matches("[0-9a-f-]+\\.(jpeg|png|webp)")?filename:null;
+    }
+
+    private void cleanupManagedFilesAfterCommit(List<String> filenames){
+        if(filenames.isEmpty()||!TransactionSynchronizationManager.isSynchronizationActive())return;
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization(){
+            @Override public void afterCommit(){
+                for(String filename:filenames)try{storage.deleteManagedAsset(filename);}catch(RuntimeException e){log.warn("Could not remove managed media asset {} after product deletion",filename);}
+            }
+        });
+    }
 
     @Transactional(readOnly=true) public List<Map<String,Object>> skus(Jwt jwt,UUID product){ auth.requireCatalogRead(jwt); return jdbc.queryForList("select id,product_id,sku_code,status,fulfillment_type,version,width_mm,depth_mm,height_mm,package_width_mm,package_depth_mm,package_height_mm,weight_grams,lead_time_min_days,lead_time_max_days,max_per_order from sku where product_id=? order by id",product).stream().map(this::dto).toList(); }
     public Map<String,Object> createSku(Jwt jwt,UUID product,Map<String,Object> in,String c){ auth.requireCatalogWrite(jwt); if(!exists("select exists(select 1 from product where id=? and status<>'ARCHIVED')",product)) throw notFound("PRODUCT_NOT_FOUND"); UUID id=UUID.randomUUID(); try { jdbc.update("insert into sku(id,product_id,sku_code,fulfillment_type,width_mm,depth_mm,height_mm,package_width_mm,package_depth_mm,package_height_mm,weight_grams,lead_time_min_days,lead_time_max_days,max_per_order) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",id,product,text(in,"skuCode"),text(in,"fulfillmentType"),integerObj(in,"widthMm"),integerObj(in,"depthMm"),integerObj(in,"heightMm"),integerObj(in,"packageWidthMm"),integerObj(in,"packageDepthMm"),integerObj(in,"packageHeightMm"),integerObj(in,"weightGrams"),integerObj(in,"leadTimeMinDays"),integerObj(in,"leadTimeMaxDays"),integerObj(in,"maxPerOrder")); audit(jwt,"SKU_CREATED",id,c); return dto(one("select * from sku where id=?",id,"SKU_NOT_FOUND")); } catch(DataIntegrityViolationException e){ throw conflict("SKU_INVALID_OR_DUPLICATE","SKU code or variant is invalid/duplicate."); } }

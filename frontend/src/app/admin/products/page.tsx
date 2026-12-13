@@ -42,10 +42,11 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
   const [page, setPage] = useState(1); // UI 1-based; API is 0-based
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [confirmTarget, setConfirmTarget] = useState<{ item: AdminProductSummary; action: "publish" | "archive" } | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<{ item: AdminProductSummary; action: "publish" | "archive" | "delete" } | null>(null);
   const [busy, setBusy] = useState(false);
 
   const canWrite = session.permissions.includes("admin:catalog:write") || session.roles.includes("OPERATIONS");
+  const canDelete = session.permissions.includes("admin:catalog:delete");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -85,12 +86,16 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
       if (confirmTarget.action === "publish") {
         await adminProductApi.publishProduct(confirmTarget.item.id);
         push(`Đã xuất bản sản phẩm "${confirmTarget.item.name}".`, "success");
-      } else {
+      } else if (confirmTarget.action === "archive") {
         await adminProductApi.archiveProduct(confirmTarget.item.id);
-        push(`Đã lưu trữ sản phẩm "${confirmTarget.item.name}".`, "success");
+        push(`Đã ngừng bán sản phẩm "${confirmTarget.item.name}".`, "success");
+      } else {
+        await adminProductApi.deleteProduct(confirmTarget.item.id);
+        push(`Đã xóa sản phẩm nháp "${confirmTarget.item.name}".`, "success");
       }
       setConfirmTarget(null);
-      void load();
+      if (confirmTarget.action === "delete" && data?.items.length === 1 && page > 1) setPage(page - 1);
+      else void load();
     } catch (err) {
       push(formatCatalogError(err, "Thao tác thất bại."), "error");
     } finally {
@@ -164,8 +169,14 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
             </button>
           ) : null}
           {canWrite && r.status !== "ARCHIVED" ? (
-            <button type="button" onClick={() => setConfirmTarget({ item: r, action: "archive" })} className="rounded border border-red-200 px-2 py-1 text-xs text-red-700 hover:bg-red-50">
-              Lưu trữ
+            <button type="button" onClick={() => setConfirmTarget({ item: r, action: "archive" })} className="rounded border border-amber-200 px-2 py-1 text-xs text-amber-800 hover:bg-amber-50">
+              Ngừng bán
+            </button>
+          ) : null}
+          {canDelete && r.status === "DRAFT" && (r.skuCount ?? 0) === 0 ? (
+            <button type="button" aria-label={`Xóa sản phẩm ${r.name}`} onClick={() => setConfirmTarget({ item: r, action: "delete" })} className="inline-flex items-center gap-1 rounded border border-red-300 px-2 py-1 text-xs text-red-700 hover:bg-red-50">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6" /></svg>
+              Xóa
             </button>
           ) : null}
         </div>
@@ -177,7 +188,7 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
     <div>
       <PageHeader
         title="Danh sách sản phẩm"
-        description="Quản lý danh mục sản phẩm Mộc Gia. Chỉ hỗ trợ Lưu trữ (ARCHIVE), không xóa cứng sản phẩm."
+        description="Quản lý danh mục sản phẩm Mộc Gia. Sản phẩm nháp đủ điều kiện có thể xóa; sản phẩm đã có SKU hoặc dữ liệu nghiệp vụ cần ngừng bán để giữ lịch sử."
         actions={
           <PermissionGuard session={session} requiredPermission="admin:catalog:write">
             <Link href="/admin/products/new" className="rounded-md bg-[#7c4d2b] px-4 py-2 text-sm font-semibold text-white hover:bg-[#633c20]">
@@ -239,12 +250,16 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
 
       <ConfirmDialog
         open={Boolean(confirmTarget)}
-        title={confirmTarget?.action === "publish" ? "Xuất bản sản phẩm" : "Lưu trữ sản phẩm"}
+        title={confirmTarget?.action === "publish" ? "Xuất bản sản phẩm" : confirmTarget?.action === "delete" ? "Xóa vĩnh viễn sản phẩm nháp" : "Ngừng bán sản phẩm"}
         message={
           confirmTarget?.action === "publish"
             ? `Xuất bản "${confirmTarget.item.name}" lên Storefront?`
-            : `Lưu trữ "${confirmTarget?.item.name}"? Sản phẩm sẽ ẩn khỏi Storefront nhưng giữ nguyên dữ liệu đơn hàng cũ.`
+            : confirmTarget?.action === "delete"
+              ? `Xóa vĩnh viễn "${confirmTarget?.item.name}"? Chỉ sản phẩm nháp chưa có SKU và dữ liệu nghiệp vụ mới đủ điều kiện. Thao tác không thể hoàn tác.`
+              : `Ngừng bán "${confirmTarget?.item.name}"? Sản phẩm sẽ ẩn khỏi Storefront và lịch sử nghiệp vụ được giữ nguyên.`
         }
+        confirmLabel={confirmTarget?.action === "delete" ? "Xóa vĩnh viễn" : undefined}
+        danger={confirmTarget?.action === "delete"}
         onConfirm={() => void runAction()}
         onCancel={() => setConfirmTarget(null)}
         busy={busy}

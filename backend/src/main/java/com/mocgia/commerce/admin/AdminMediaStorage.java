@@ -43,4 +43,8 @@ public class AdminMediaStorage {
     private ApiException invalid(String code){return new ApiException(HttpStatus.BAD_REQUEST,code,"Only valid JPG, PNG or WebP images up to 10 MB are accepted.");}
     public record Stored(String filename,String type,int width,int height) {}
     public Path path(String filename){Path p=root.resolve(filename).normalize(); if(!p.getParent().equals(root)||!p.getFileName().toString().matches("[0-9a-f-]+\\.(jpeg|png|webp)"))throw new ApiException(HttpStatus.NOT_FOUND,"MEDIA_NOT_FOUND","Media was not found."); return p;}
+    public void deleteManagedAsset(String filename) {
+        try { Files.deleteIfExists(path(filename)); }
+        catch (IOException e) { throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR,"MEDIA_STORAGE_ERROR","Managed media cleanup failed."); }
+    }
 }

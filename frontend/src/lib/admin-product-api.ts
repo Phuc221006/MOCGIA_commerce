@@ -129,6 +129,10 @@ const ERROR_TEXT: Record<string, string> = {
   CATEGORY_IN_USE: "Không thể lưu trữ danh mục đang có sản phẩm PUBLISHED sử dụng (409).",
   CATEGORY_DUPLICATE: "Mã danh mục hoặc slug đã tồn tại (409).",
   PRODUCT_DUPLICATE: "Slug sản phẩm đã tồn tại hoặc không hợp lệ (409).",
+  PRODUCT_DELETE_NOT_ELIGIBLE: "Chỉ sản phẩm nháp đủ điều kiện mới được xóa. Hãy dùng Ngừng bán để bảo toàn lịch sử.",
+  PRODUCT_DELETE_HAS_HISTORY: "Sản phẩm đã phát sinh dữ liệu đơn hàng, giỏ hàng, tồn kho hoặc giao dịch. Hãy dùng Ngừng bán.",
+  PRODUCT_DELETE_HAS_SKUS: "Sản phẩm đã có SKU được bảo vệ. Hãy dùng Ngừng bán để bảo toàn mã SKU.",
+  PRODUCT_DELETE_RESTRICTED: "Sản phẩm còn dữ liệu liên quan cần được bảo toàn. Hãy dùng Ngừng bán.",
   SKU_INVALID_OR_DUPLICATE: "Mã SKU đã tồn tại hoặc dữ liệu biến thể không hợp lệ (409).",
   SKU_IDENTITY_IMMUTABLE: "Mã SKU không thể thay đổi sau khi tạo.",
   SKU_NOT_READY: "SKU chưa đủ điều kiện kích hoạt: cần nhập đầy đủ kích thước và trọng lượng (409).",
@@ -201,6 +205,10 @@ export const adminProductApi = {
 
   archiveProduct(id: string) {
     return adminRequest<{ status: string }>(`/products/${id}/archive`, { method: "POST" });
+  },
+
+  deleteProduct(id: string) {
+    return adminRequest<{ status: "DELETED" }>(`/products/${id}`, { method: "DELETE" });
   },
 
   listCategories(q = "", includeArchived = true) {
