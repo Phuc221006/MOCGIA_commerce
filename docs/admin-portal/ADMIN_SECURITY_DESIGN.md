@@ -2,7 +2,7 @@
 
 ## Approved policy decisions
 
-- `PO-DEC-ADM-01`: TOTP MFA is mandatory for every staff account.
+- `PO-DEC-ADM-01` was superseded by the Product Owner in MG-022C: staff may sign in with email and password in all environments. MFA remains available as an optional future policy.
 - `PO-DEC-ADM-02`: Inventory changes over 20 units or over 50,000,000 VND require Maker-Checker; the requester cannot approve their own request.
 - `PO-DEC-ADM-03`: COD becomes `PAID` only after a separate reconciliation confirms actual receipt; `DELIVERED` alone does not imply `PAID`.
 - `PO-DEC-ADM-04`: Least privilege, PII masking and audit logging apply to sensitive personal-data access.
@@ -12,9 +12,9 @@ These decisions do not approve SRS v1.0 as a whole.
 
 ## Authentication state machine
 
-`PASSWORD_OK → PRE_AUTH → MFA_ENROLLMENT_REQUIRED or MFA_REQUIRED → AUTHENTICATED`
+Default: `PASSWORD_OK → AUTHENTICATED`. Optional MFA policy: `PASSWORD_OK → PRE_AUTH → MFA_ENROLLMENT_REQUIRED or MFA_REQUIRED → AUTHENTICATED`.
 
-Password success alone yields a five-minute, challenge-bound pre-auth JWT. Only the MFA enrollment/verification endpoints accept that token. The full admin API requires `admin_mfa=true`, active account state, current session version and an unrevoked refresh-token family. Access JWTs expire after five minutes; refresh tokens are rotated and revoked on logout, password reset, role/session invalidation or account disablement.
+Password-only sessions carry `admin_mfa=false` and `admin_pre_auth=false`; full admin API access still requires a staff role, active account state, current session version and an unrevoked refresh-token family. Optional MFA challenges use a five-minute pre-auth JWT that cannot enter admin APIs. Access JWTs expire after five minutes; refresh tokens rotate and are revoked on logout, password reset, role/session invalidation or account disablement.
 
 ## Secret handling
 

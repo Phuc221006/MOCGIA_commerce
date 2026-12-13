@@ -8,3 +8,7 @@ spring:
 auth:
   dev-token-exposure: true
   admin-mfa-required: false
+  payment-simulator-enabled: true
+app:
+  mail:
+    enabled: false

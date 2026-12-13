@@ -34,6 +34,7 @@ import org.springframework.test.web.servlet.MockMvc;
 class AuthControllerWebTest {
     @Autowired MockMvc mvc;
     @MockitoBean AuthService service;
+    @MockitoBean GoogleOidcService google;
     @MockitoBean AuthRateLimit limits;
     @MockitoBean AuthStore store;
 

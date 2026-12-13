@@ -33,7 +33,8 @@ public class AuthSecurity {
     }
     @Bean SecretKey jwtKey(Environment environment, @Value("${auth.jwt-secret:}") String secret) {
         if (secret.isBlank()) {
-            if (!environment.acceptsProfiles(org.springframework.core.env.Profiles.of("local")))
+            if (!environment.acceptsProfiles(org.springframework.core.env.Profiles.of("local"))
+                    || environment.acceptsProfiles(org.springframework.core.env.Profiles.of("prod")))
                 throw new IllegalStateException("AUTH_JWT_SECRET is required outside the local profile");
             byte[] bytes = new byte[32]; new java.security.SecureRandom().nextBytes(bytes);
             return new SecretKeySpec(bytes, "HmacSHA256");
@@ -43,13 +44,19 @@ public class AuthSecurity {
         return new SecretKeySpec(bytes,"HmacSHA256");
     }
     @Bean JwtEncoder jwtEncoder(SecretKey key) { return new NimbusJwtEncoder(new ImmutableSecret<>(key)); }
-    @Bean JwtDecoder jwtDecoder(SecretKey key, AuthStore store) {
+    @Bean JwtDecoder jwtDecoder(SecretKey key, AuthStore store, Environment environment) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
         OAuth2TokenValidator<Jwt> session = jwt -> {
             try {
                 boolean active = store.activeSession(UUID.fromString(jwt.getSubject()),UUID.fromString(jwt.getClaimAsString("sid")),
                         ((Number)jwt.getClaim("uv")).longValue());
-                if (active) return OAuth2TokenValidatorResult.success();
+                if (active) {
+                    if (Boolean.TRUE.equals(jwt.getClaim("admin_mfa")) && !Boolean.TRUE.equals(store.jdbc().queryForObject(
+                            "select exists(select 1 from staff_mfa_session where family_id=? and user_id=?)",
+                            Boolean.class, UUID.fromString(jwt.getClaimAsString("sid")), UUID.fromString(jwt.getSubject()))))
+                        return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Invalid MFA provenance", null));
+                    return OAuth2TokenValidatorResult.success();
+                }
             } catch (IllegalArgumentException | NullPointerException ignored) { }
             return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token","Session is no longer valid",null));
         };
@@ -72,9 +79,11 @@ public class AuthSecurity {
             .csrf(c -> c.csrfTokenRepository(csrf).csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
                     .ignoringRequestMatchers(r -> r.getRequestURI().startsWith("/api/v1/account/")))
             .authorizeHttpRequests(a -> a.requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
+                    .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
                     .requestMatchers("/api/v1/auth/csrf","/api/v1/auth/register","/api/v1/auth/verify-email",
                             "/api/v1/auth/login","/api/v1/auth/refresh","/api/v1/auth/logout",
                             "/api/v1/auth/forgot-password","/api/v1/auth/reset-password",
+                            "/api/v1/auth/google/**",
                             "/api/v1/products/**","/api/v1/cart/**","/api/v1/checkout/**","/api/v1/orders/**","/api/v1/demo/payments/**","/v3/api-docs/**","/swagger-ui/**","/swagger-ui.html","/error").permitAll()
                     .requestMatchers("/api/v1/auth/me").authenticated()
                     .requestMatchers("/api/v1/account/**").authenticated()

@@ -15,10 +15,14 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 
 class AdminAuthMfaPolicyTest {
     @Test
-    void productionProfileForcesMfaWhenConfigurationAttemptsToDisableIt() throws Exception {
-        assertThat(required(false, "prod")).isTrue();
+    void passwordOnlyStaffLoginIsDefaultInEveryEnvironment() throws Exception {
+        assertThat(required(false, "prod")).isFalse();
         assertThat(required(false, "local")).isFalse();
+        assertThat(required(false, "demo")).isFalse();
         assertThat(required(false)).isFalse();
+        assertThat(required(false, "unknown")).isFalse();
+        assertThat(required(false, "local", "prod")).isFalse();
+        assertThat(required(true, "prod")).isTrue();
     }
 
     private boolean required(boolean configured, String... profiles) throws Exception {

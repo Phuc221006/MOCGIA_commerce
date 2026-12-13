@@ -32,6 +32,7 @@ class AdminAuthLocalDemoIntegrationTest {
     @Autowired ObjectMapper json;
     @Autowired JdbcTemplate jdbc;
     @Autowired PasswordEncoder passwordEncoder;
+    @Autowired org.springframework.security.oauth2.jwt.JwtDecoder jwtDecoder;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
@@ -61,10 +62,12 @@ class AdminAuthLocalDemoIntegrationTest {
         assertThat(login.path("data").path("status").asText()).isEqualTo("AUTHENTICATED");
         assertThat(login.path("data").path("accessToken").asText()).isNotBlank();
         assertThat(login.path("data").path("preAuthToken").isNull()).isTrue();
+        assertThat((Boolean) jwtDecoder.decode(login.path("data").path("accessToken").asText()).getClaim("admin_mfa")).isFalse();
         Cookie refresh = loginResult.getResponse().getCookie("MG_ADMIN_REFRESH");
         assertThat(refresh).isNotNull();
-        mvc.perform(post("/api/v1/admin/auth/refresh").with(csrf()).cookie(refresh))
-                .andExpect(status().isOk());
+        JsonNode refreshed = body(mvc.perform(post("/api/v1/admin/auth/refresh").with(csrf()).cookie(refresh))
+                .andExpect(status().isOk()).andReturn());
+        assertThat((Boolean) jwtDecoder.decode(refreshed.path("data").path("accessToken").asText()).getClaim("admin_mfa")).isFalse();
     }
 
     private JsonNode body(MvcResult result) throws Exception { return json.readTree(result.getResponse().getContentAsString()); }

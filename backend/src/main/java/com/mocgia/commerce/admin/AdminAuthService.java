@@ -36,16 +36,29 @@ public class AdminAuthService {
             @Value("${auth.admin-mfa-required:true}") boolean configuredMfaRequired) {
         this.jdbc = jdbc; this.tokens = tokens; this.encoder = encoder; this.jwt = jwt; this.mfa = mfa;
         this.authorization = authorization; this.dummyHash = encoder.encode(UUID.randomUUID().toString());
-        // Production is fail-closed: a local/demo override cannot disable staff MFA there.
-        this.adminMfaRequired = configuredMfaRequired || environment.acceptsProfiles(org.springframework.core.env.Profiles.of("prod"));
+        // PO-DEC-ADM-01 (MG-022C): password-only staff sessions are permitted in every profile.
+        // The flag retains the optional MFA challenge flow for a future explicit activation.
+        this.adminMfaRequired = configuredMfaRequired;
     }
 
     public AdminDtos.Session login(AdminDtos.Login input, String correlation) {
         Map<String, Object> user = userByEmail(input.email());
         String hash = user == null ? dummyHash : (String) user.get("password_hash");
         boolean passwordOk = encoder.matches(input.password(), hash);
-        if (user == null || !passwordOk) { audit(null, "ADMIN_LOGIN", "FAILURE", correlation, "{}"); throw unauthorized("INVALID_CREDENTIALS", "Email or password is incorrect."); }
+        if (user == null) { audit(null, "ADMIN_LOGIN", "FAILURE", correlation, "{}"); throw unauthorized("INVALID_CREDENTIALS", "Email or password is incorrect."); }
         UUID id = (UUID) user.get("id");
+        Timestamp lockedUntil = (Timestamp) user.get("locked_until");
+        if (lockedUntil != null && lockedUntil.toInstant().isAfter(Instant.now())) {
+            audit(id, "ADMIN_LOGIN", "DENIED", correlation, "{\"reason\":\"LOCKED\"}");
+            throw unauthorized("INVALID_CREDENTIALS", "Email or password is incorrect.");
+        }
+        if (!passwordOk) {
+            int failed = ((Number) user.get("failed_login_attempts")).intValue() + 1;
+            jdbc.update("update app_user set failed_login_attempts=?,locked_until=?,updated_at=now() where id=?", failed,
+                    failed >= 5 ? Timestamp.from(Instant.now().plus(Duration.ofMinutes(Math.min(30, failed - 4)))) : null, id);
+            audit(id, "ADMIN_LOGIN", "FAILURE", correlation, "{}");
+            throw unauthorized("INVALID_CREDENTIALS", "Email or password is incorrect.");
+        }
         if (!"ACTIVE".equals(user.get("status")) || !Boolean.TRUE.equals(user.get("email_verified"))) {
             audit(id, "ADMIN_LOGIN", "DENIED", correlation, "{}"); throw unauthorized("INVALID_CREDENTIALS", "Email or password is incorrect.");
         }
@@ -54,11 +67,12 @@ public class AdminAuthService {
             audit(id, "ADMIN_LOGIN", "DENIED", correlation, "{\"reason\":\"CUSTOMER_ROLE\"}");
             throw new ApiException(HttpStatus.FORBIDDEN, "ADMIN_ACCESS_DENIED", "Staff access is required.");
         }
+        jdbc.update("update app_user set failed_login_attempts=0,locked_until=null where id=?", id);
         if (!adminMfaRequired) {
             UUID family = UUID.randomUUID(); String refresh = newToken();
             insertRefresh(id, family, refresh);
             audit(id, "ADMIN_LOGIN", "SUCCESS", correlation, "{\"mfa\":\"not_required\"}");
-            return new AdminDtos.Session(issue(user, roles, family, true), "Bearer", 300, user(id, roles), "AUTHENTICATED", null, List.of(), refresh);
+            return new AdminDtos.Session(issue(user, roles, family, false), "Bearer", 300, user(id, roles), "AUTHENTICATED", null, List.of(), refresh);
         }
         boolean enabled = Boolean.TRUE.equals(jdbc.queryForObject("select coalesce((select enabled from staff_mfa where user_id=?),false)", Boolean.class, id));
         String purpose = enabled ? "VERIFICATION" : "ENROLLMENT";
@@ -106,6 +120,7 @@ public class AdminAuthService {
         jdbc.update("update refresh_token set revoked_at=coalesce(revoked_at,now()) where family_id=?", challengeId);
         jdbc.update("update staff_mfa set enabled=true,enrolled_at=coalesce(enrolled_at,now()),failed_attempts=0,locked_until=null,last_verified_step=?,updated_at=now() where user_id=?", step, userId);
         Map<String, Object> user = userById(userId); List<String> roles = roles(userId); UUID family = UUID.randomUUID(); String refresh = newToken();
+        jdbc.update("insert into staff_mfa_session(family_id,user_id) values (?,?)", family, userId);
         insertRefresh(userId, family, refresh);
         audit(userId, "MFA_VERIFICATION", "SUCCESS", correlation, "{}");
         return new AdminDtos.Session(issue(user, roles, family, true), "Bearer", 300, user(userId, roles), "AUTHENTICATED", null, List.of(), refresh);
@@ -145,10 +160,13 @@ public class AdminAuthService {
         if (user == null || !"ACTIVE".equals(user.get("status")) || roles.stream().noneMatch(AdminAuthorization.STAFF_ROLES::contains)) throw unauthorized("SESSION_EXPIRED", "Please sign in again.");
         if (Boolean.TRUE.equals(jdbc.queryForObject("select exists(select 1 from admin_auth_challenge where id=? and user_id=?)", Boolean.class, token.get("family_id"), userId)))
             throw unauthorized("MFA_REQUIRED", "Complete staff MFA before refreshing the admin session.");
+        if (adminMfaRequired && !Boolean.TRUE.equals(jdbc.queryForObject("select exists(select 1 from staff_mfa_session where family_id=? and user_id=?)", Boolean.class, token.get("family_id"), userId)))
+            throw unauthorized("MFA_REQUIRED", "Complete staff MFA before refreshing the admin session.");
         jdbc.update("update refresh_token set revoked_at=now(),rotated_at=now() where id=?", token.get("id"));
         UUID family = (UUID) token.get("family_id"); String next = newToken(); insertRefresh(userId, family, next);
         audit(userId, "ADMIN_REFRESH", "SUCCESS", correlation, "{}");
-        return new AdminDtos.Session(issue(user, roles, family, true), "Bearer", 300, user(userId, roles), "AUTHENTICATED", null, List.of(), next);
+        boolean mfaVerified = Boolean.TRUE.equals(jdbc.queryForObject("select exists(select 1 from staff_mfa_session where family_id=? and user_id=?)", Boolean.class, family, userId));
+        return new AdminDtos.Session(issue(user, roles, family, mfaVerified), "Bearer", 300, user(userId, roles), "AUTHENTICATED", null, List.of(), next);
     }
 
     public void logout(String raw, String correlation) { if (raw != null && raw.length() <= 200) { var row = jdbc.queryForList("select user_id,family_id from refresh_token where token_hash=?", tokens.hash(raw)).stream().findFirst().orElse(null); if (row != null) { jdbc.update("update refresh_token set revoked_at=coalesce(revoked_at,now()) where family_id=?", row.get("family_id")); audit((UUID) row.get("user_id"), "ADMIN_LOGOUT", "SUCCESS", correlation, "{}"); } } }
@@ -202,7 +220,7 @@ public class AdminAuthService {
 
     private AdminDtos.Staff staff(UUID id) { Map<String,Object> u=userById(id); return new AdminDtos.Staff(id,(String)u.get("email"),(String)u.get("full_name"),(String)u.get("status"),roles(id),Boolean.TRUE.equals(jdbc.queryForObject("select coalesce((select enabled from staff_mfa where user_id=?),false)",Boolean.class,id))); }
     private AdminDtos.Staff staff(java.sql.ResultSet rs) throws java.sql.SQLException { UUID id=rs.getObject("id",UUID.class); return new AdminDtos.Staff(id,rs.getString("email"),rs.getString("full_name"),rs.getString("status"),roles(id),rs.getBoolean("mfa_enabled")); }
-    private Map<String,Object> userByEmail(String email) { return jdbc.queryForList("select * from app_user where email_normalized=?", email.strip().toLowerCase(Locale.ROOT)).stream().findFirst().orElse(null); }
+    private Map<String,Object> userByEmail(String email) { return jdbc.queryForList("select * from app_user where email_normalized=? for update", email.strip().toLowerCase(Locale.ROOT)).stream().findFirst().orElse(null); }
     private Map<String,Object> userById(UUID id) { return jdbc.queryForList("select * from app_user where id=?", id).stream().findFirst().orElse(null); }
     private List<String> roles(UUID id) { return jdbc.queryForList("select role_code from user_role where user_id=? order by role_code", String.class, id); }
     private AuthDtos.User user(UUID id, List<String> roles) { Map<String,Object> row=userById(id); return new AuthDtos.User(id,(String)row.get("email"),Boolean.TRUE.equals(row.get("email_verified")),(String)row.get("full_name"),(String)row.get("phone"),(java.time.LocalDate)row.get("birth_date"),roles); }

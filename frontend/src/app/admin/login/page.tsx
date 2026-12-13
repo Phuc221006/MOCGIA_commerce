@@ -74,7 +74,7 @@ export default function AdminLoginPage() {
           <div className="text-xs font-bold uppercase tracking-wider text-[#7c4d2b]">Mộc Gia Commerce</div>
           <h1 className="mt-1 text-xl font-bold text-[#18181b]">Đăng nhập Cổng Quản trị</h1>
           <p className="mt-1 text-xs text-[#71717a]">
-            Dành riêng cho nhân sự nội bộ (ADMIN, OPERATIONS, WAREHOUSE, CUSTOMER_SERVICE). Bắt buộc xác thực MFA.
+            Dành riêng cho nhân sự nội bộ (ADMIN, OPERATIONS, WAREHOUSE, CUSTOMER_SERVICE).
           </p>
         </div>
 

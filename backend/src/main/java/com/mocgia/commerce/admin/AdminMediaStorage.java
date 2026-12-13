@@ -8,6 +8,8 @@ import java.util.Locale;
 import java.util.UUID;
 import javax.imageio.ImageIO;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -16,7 +18,15 @@ import org.springframework.web.multipart.MultipartFile;
 public class AdminMediaStorage {
     private static final long MAX_BYTES = 10L * 1024 * 1024;
     private final Path root;
-    public AdminMediaStorage(@Value("${admin.media-storage-path:${java.io.tmpdir}/mocgia-media}") String path) { root=Paths.get(path).toAbsolutePath().normalize(); try { Files.createDirectories(root); } catch(IOException e) { throw new IllegalStateException("Cannot initialize media storage",e); } }
+    public AdminMediaStorage(@Value("${admin.media-storage-path:}") String path, Environment environment) {
+        boolean production=environment.acceptsProfiles(Profiles.of("prod"));
+        if (production && (path.isBlank() || !Paths.get(path).isAbsolute()))
+            throw new IllegalStateException("Production requires an absolute ADMIN_MEDIA_STORAGE_PATH");
+        root=Paths.get(path.isBlank() ? System.getProperty("java.io.tmpdir") + "/mocgia-media" : path).toAbsolutePath().normalize();
+        if (production && root.startsWith(Paths.get(System.getProperty("java.io.tmpdir")).toAbsolutePath().normalize()))
+            throw new IllegalStateException("Production media storage cannot use the temporary directory");
+        try { Files.createDirectories(root); } catch(IOException e) { throw new IllegalStateException("Cannot initialize media storage",e); }
+    }
 
     public Stored save(MultipartFile file) {
         if (file==null || file.isEmpty() || file.getSize()>MAX_BYTES) throw invalid("MEDIA_SIZE_INVALID");

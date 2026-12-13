@@ -2,6 +2,7 @@ package com.mocgia.commerce.admin;
 
 import com.mocgia.commerce.identity.AuthController;
 import com.mocgia.commerce.identity.AuthDtos;
+import com.mocgia.commerce.identity.AuthRateLimit;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -22,17 +23,19 @@ import org.springframework.web.bind.annotation.*;
 public class AdminAuthController {
     private static final String COOKIE = "MG_ADMIN_REFRESH";
     private final AdminAuthService service;
+    private final AuthRateLimit limits;
     private final boolean secure;
     private final String bootstrapToken;
 
-    public AdminAuthController(AdminAuthService service, Environment environment,
+    public AdminAuthController(AdminAuthService service, AuthRateLimit limits, Environment environment,
             @Value("${admin.bootstrap-token:}") String bootstrapToken) {
-        this.service = service; this.secure = !environment.acceptsProfiles(org.springframework.core.env.Profiles.of("local")); this.bootstrapToken = bootstrapToken;
+        this.service = service; this.limits = limits; this.secure = !environment.acceptsProfiles(org.springframework.core.env.Profiles.of("local")) || environment.acceptsProfiles(org.springframework.core.env.Profiles.of("prod")); this.bootstrapToken = bootstrapToken;
     }
 
     @PostMapping("/login")
     public AuthDtos.Envelope<AdminDtos.Session> login(@Valid @RequestBody AdminDtos.Login input, HttpServletRequest request, HttpServletResponse response) {
         noStore(response);
+        limits.check("ADMIN_LOGIN:" + request.getRemoteAddr(), 10);
         var session = service.login(input, AuthController.correlation(request));
         if ("AUTHENTICATED".equals(session.status())) cookie(response, session, Duration.ofDays(14));
         return new AuthDtos.Envelope<>(session);

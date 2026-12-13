@@ -1,13 +1,47 @@
 spring:
+  mail:
+    host: ${SMTP_HOST}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME}
+    password: ${SMTP_PASSWORD}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+      mail.smtp.localhost: ${SMTP_HELO_HOST}
+  flyway:
+    locations: classpath:db/migration/schema
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME:mocgia}
     password: ${DB_PASSWORD}
 auth:
   dev-token-exposure: false
-  admin-mfa-required: true
+  admin-mfa-required: false
+  payment-simulator-enabled: false
+  jwt-secret: ${AUTH_JWT_SECRET}
+  allowed-origins: ${AUTH_ALLOWED_ORIGINS}
+admin:
+  media-storage-path: ${ADMIN_MEDIA_STORAGE_PATH}
 springdoc:
   api-docs:
     enabled: ${OPENAPI_ENABLED:false}
   swagger-ui:
     enabled: ${OPENAPI_ENABLED:false}
+app:
+  mail:
+    enabled: true
+    from: ${SMTP_FROM}
+  public-base-url: ${PUBLIC_BASE_URL}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

@@ -17,6 +17,7 @@ function apiBase(): string {
   return `${configuredBase}/api/v1`;
 }
 const base = apiBase();
+export function googleLoginUrl(): string { return `${apiBase()}/auth/google/start`; }
 let accessToken: string | null = null;
 let refreshPromise: Promise<Session> | null = null;
 let cartSessionChecked = false;

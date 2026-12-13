@@ -21,12 +21,13 @@ public class AuthService {
     private final AuthTokens tokens;
     private final PasswordEncoder encoder;
     private final JwtEncoder jwt;
+    private final EmailService mailer;
     private final boolean local;
     private final String dummyHash;
     public record Issued(AuthDtos.Session session, String refreshToken) {}
-    public AuthService(AuthStore store, AuthTokens tokens, PasswordEncoder encoder, JwtEncoder jwt, Environment environment) {
-        this.store=store; this.tokens=tokens; this.encoder=encoder; this.jwt=jwt;
-        this.local=environment.acceptsProfiles(Profiles.of("local"))
+    public AuthService(AuthStore store, AuthTokens tokens, PasswordEncoder encoder, JwtEncoder jwt, EmailService email, Environment environment) {
+        this.store=store; this.tokens=tokens; this.encoder=encoder; this.jwt=jwt; this.mailer=email;
+        this.local=environment.acceptsProfiles(Profiles.of("local")) && !environment.acceptsProfiles(Profiles.of("prod"))
                 && environment.getProperty("auth.dev-token-exposure", Boolean.class, false);
         this.dummyHash=encoder.encode(UUID.randomUUID().toString());
     }
@@ -45,6 +46,7 @@ public class AuthService {
         store.jdbc().update("insert into user_role(user_id,role_code) values (?,'CUSTOMER')",id);
         String token=oneTimeToken("email_verification_token",id,Duration.ofHours(24));
         store.audit(id,"REGISTER","SUCCESS",correlation);
+        if (!local) mailer.sendVerification(input.email().strip(), token);
         return new AuthDtos.Registered(store.user(store.byId(id,false)),true,local?token:null);
     }
     public void verify(String token,String correlation) {
@@ -80,6 +82,32 @@ public class AuthService {
         insertRefresh(account.id(),UUID.randomUUID(),family,null,refresh);
         store.audit(account.id(),"LOGIN","SUCCESS",correlation);
         return new Issued(access(account,family),refresh);
+    }
+    public Issued loginGoogle(String subject, String email, String name, String correlation) {
+        var identity = store.jdbc().queryForList("select user_id from customer_google_identity where subject=?", subject);
+        UUID userId;
+        if (identity.isEmpty()) {
+            // An email match alone never links a Google identity to an existing password account.
+            if (store.byEmail(email, false) != null)
+                throw new ApiException(HttpStatus.CONFLICT, "GOOGLE_ACCOUNT_LINK_REQUIRED", "This email already has an account. Sign in with its existing method.");
+            userId = UUID.randomUUID();
+            var inserted = store.jdbc().queryForList("insert into app_user(id,email,password_hash,full_name,email_verified) "
+                    + "values (?,?,?,?,true) on conflict do nothing returning id", userId, email, encoder.encode(tokens.create()),
+                    name.strip().substring(0, Math.min(120, name.strip().length())));
+            if (inserted.isEmpty())
+                throw new ApiException(HttpStatus.CONFLICT, "GOOGLE_ACCOUNT_LINK_REQUIRED", "This email already has an account. Sign in with its existing method.");
+            store.jdbc().update("insert into user_role(user_id,role_code) values (?,'CUSTOMER')", userId);
+            store.jdbc().update("insert into customer_google_identity(subject,user_id) values (?,?)", subject, userId);
+            store.audit(userId, "GOOGLE_REGISTER", "SUCCESS", correlation);
+        } else userId = (UUID) identity.getFirst().get("user_id");
+        AuthStore.Account account = store.byId(userId, true);
+        if (account == null || !"ACTIVE".equals(account.status()) || !account.verified()
+                || !store.user(account).roles().equals(List.of("CUSTOMER")))
+            throw unauthorized("GOOGLE_ACCOUNT_UNAVAILABLE", "This account cannot sign in with Google.");
+        UUID family = UUID.randomUUID(); String refresh = tokens.create();
+        insertRefresh(userId, UUID.randomUUID(), family, null, refresh);
+        store.audit(userId, "GOOGLE_LOGIN", "SUCCESS", correlation);
+        return new Issued(access(account, family), refresh);
     }
     private AuthDtos.Session access(AuthStore.Account account,UUID family) {
         Instant now=Instant.now(); AuthDtos.User user=store.user(account);
@@ -151,8 +179,11 @@ public class AuthService {
             raw=oneTimeToken("password_reset_token",account.id(),Duration.ofMinutes(30));
             store.audit(account.id(),"PASSWORD_RESET_REQUEST","SUCCESS",correlation);
         } else store.audit(null,"PASSWORD_RESET_REQUEST","SUCCESS",correlation);
+        if (raw != null && !local) mailer.sendPasswordReset(emailAddress(account), raw);
         return new AuthDtos.ResetRequested("If this email is registered, password reset instructions will be sent.",local?raw:null);
     }
+
+    private String emailAddress(AuthStore.Account account) { return store.jdbc().queryForObject("select email from app_user where id=?", String.class, account.id()); }
     public void reset(AuthDtos.Reset input,String correlation) {
         tokens.validatePassword(input.newPassword()); UUID user=consume("password_reset_token",input.token(),"PASSWORD_RESET",correlation);
         store.byId(user,true);

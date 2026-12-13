@@ -14,9 +14,9 @@ No new decision is recorded here without the authorized decision maker's approva
 
 The Product Owner explicitly approved the following bounded Admin Foundation policies:
 
-- `PO-DEC-ADM-01`: TOTP MFA is mandatory for all staff accounts.
+- `PO-DEC-ADM-01` (superseded by MG-022C): Staff may sign in with email and password in local and production. MFA enrollment and verification remain available for optional future activation; password-only sessions must carry `admin_mfa=false`. Approved by the Product Owner on 2026-12-12.
 
-Environment policy clarification approved by the Product Owner on 2026-12-12: `AUTH_ADMIN_MFA_REQUIRED=false` is permitted only for local/demo staff login convenience. Production remains fail-closed and forces MFA regardless of configuration overrides. MFA tables, secrets, recovery codes, RBAC, JWT/session controls and audit logging remain unchanged.
+The earlier local/demo-only exception and mandatory production MFA rule are superseded. Existing MFA tables, secrets, recovery codes, RBAC, JWT/session controls and audit logging are retained. This does not approve SRS v1.0.
 - `PO-DEC-ADM-02`: Inventory adjustments over 20 units or 50,000,000 VND require Maker-Checker; the requester cannot approve their own request.
 - `PO-DEC-ADM-03`: COD is marked `PAID` only after separate reconciliation confirms actual receipt; `DELIVERED` does not imply `PAID`.
 - `PO-DEC-ADM-04`: Apply least privilege, PII masking and audit logging for sensitive personal-data access.

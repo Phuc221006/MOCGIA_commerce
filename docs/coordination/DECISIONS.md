@@ -432,7 +432,7 @@ These entries record task authorization, configuration and proposals separately.
 
 ### MG-017B Product Owner decisions - 2026-12-04
 
-- `PO-DEC-ADM-01`: TOTP MFA is mandatory for all staff accounts.
+- `PO-DEC-ADM-01` (superseded by MG-022C, Product Owner approval 2026-12-12): Staff password-only login is permitted in local and production. MFA records and optional challenge support remain, while password-only sessions carry `admin_mfa=false`. This is a bounded authentication decision, not SRS v1.0 approval.
 - `PO-DEC-ADM-02`: Inventory adjustments over 20 units or 50,000,000 VND require Maker-Checker; the requester cannot approve their own request.
 - `PO-DEC-ADM-03`: COD is marked `PAID` only after separate reconciliation confirms actual receipt; `DELIVERED` does not imply `PAID`.
 - `PO-DEC-ADM-04`: Apply least privilege, PII masking and audit logging for sensitive personal-data access.
