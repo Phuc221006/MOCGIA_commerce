@@ -14,6 +14,14 @@ Status: MG-022C verified locally — awaiting Product Owner review; not deployed
 - Reverted the non-resolvable Spring Boot 3.5.18 attempt; baseline remains Boot 3.5.16.
 - Exact runtime tree remains Tomcat 10.1.55, Spring Web/Spring MVC 6.2.19, Jackson 2.21.4, PostgreSQL JDBC 42.7.11, Commons Lang 3.17.0, Log4j API 2.24.3. Earlier OSV query identified five CRITICAL advisories across embedded Tomcat and Spring WebMVC, plus HIGH/MODERATE entries listed in the task record. Spring Boot 3.5.16 BOM does not patch those versions. No compatible override has yet passed full regression; this is still an open release gate. The earlier scan is evidence of unresolved findings, not a PASS.
 
+## MG-022 baseline closeout (2026-12-13)
+
+- Reverted only unverified dependency version overrides; `backend/pom.xml` is restored to the last working Spring Boot 3.5.16 configuration.
+- `coordination/reports/MG-022_DEPENDENCY_DEBT.md` lists all 24 OSV findings, their advisory IDs, CVE aliases, affected resolved versions, fixed versions, and severity. Count: 7 CRITICAL, 7 HIGH, 10 MODERATE. Any unresolved CRITICAL/HIGH is a production go-live blocker. No security scan PASS is claimed.
+- Backend package on JDK 21: PASS. Frontend lint and production build: PASS (34 routes).
+- Full backend integration regression could not be run: Docker engine/QA PostgreSQL on 5432 was unavailable and no `MG_TEST_DB_*` variables were configured. The full suite relies on those variables for integration classes; no zero-skip result is claimed. Local project runtime ports were not listening at verification time.
+- Therefore this is a development-baseline checkpoint only; production exposure remains blocked pending remediation/applicability review and full regression.
+
 ## MG-022C authentication policy update (2026-12-12)
 
 The Product Owner superseded mandatory staff MFA for production. Password-only staff login is the default in local and production; such access/refresh sessions carry `admin_mfa=false`. Existing MFA records and optional challenge code remain. Server-side staff roles, account lockout, session revocation and audit remain enforced.
