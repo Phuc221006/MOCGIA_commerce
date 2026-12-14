@@ -21,17 +21,31 @@ public class AdminProductService {
 
     @Transactional(readOnly=true) public List<Map<String,Object>> categories(Jwt jwt, String search, boolean archived) {
         auth.requireCatalogRead(jwt); String q=search==null?"":search.strip();
-        return jdbc.queryForList("select id,code,slug,name,parent_id,status,display_order from category where (? or status='ACTIVE') and (?='' or lower(name) like lower(? ) or lower(code) like lower(?)) order by display_order,id", archived,q,"%"+q+"%","%"+q+"%").stream().map(this::dto).toList();
+        return jdbc.queryForList("select id,code,slug,name,parent_id,status,display_order from category where (? or status='ACTIVE') and (?='' or lower(name) like lower(?) or lower(code) like lower(?) or lower(slug) like lower(?)) order by display_order,id", archived,q,"%"+q+"%","%"+q+"%","%"+q+"%").stream().map(this::dto).toList();
     }
     @Transactional(readOnly=true) public Map<String,Object> category(Jwt jwt, UUID id) { auth.requireCatalogRead(jwt); return dto(one("select id,code,slug,name,parent_id,status,display_order from category where id=?",id,"CATEGORY_NOT_FOUND")); }
     public Map<String,Object> createCategory(Jwt jwt, Map<String,Object> in, String c) { auth.requireCatalogWrite(jwt); UUID id=UUID.randomUUID(); UUID p=uuid(in,"parentId"); ensureParent(p); try { jdbc.update("insert into category(id,code,slug,name,parent_id,display_order) values(?,?,?,?,?,?)",id,text(in,"code"),text(in,"slug"),text(in,"name"),p,integer(in,"displayOrder",0)); audit(jwt,"CATEGORY_CREATED",id,c); return category(jwt,id); } catch(DataIntegrityViolationException e){ throw conflict("CATEGORY_DUPLICATE","Category code or slug already exists."); } }
     public Map<String,Object> updateCategory(Jwt jwt, UUID id, Map<String,Object> in, String c) { auth.requireCatalogWrite(jwt); UUID p=uuid(in,"parentId"); if(id.equals(p)||p!=null&&reaches(p,id)) throw conflict("CATEGORY_CYCLE","Category parent would create a cycle."); ensureParent(p); try { int n=jdbc.update("update category set code=?,slug=?,name=?,parent_id=?,display_order=? where id=?",text(in,"code"),text(in,"slug"),text(in,"name"),p,integer(in,"displayOrder",0),id); if(n==0) throw notFound("CATEGORY_NOT_FOUND"); audit(jwt,"CATEGORY_UPDATED",id,c); return category(jwt,id); } catch(DataIntegrityViolationException e){ throw conflict("CATEGORY_DUPLICATE","Category code or slug already exists."); } }
     public void archiveCategory(Jwt jwt, UUID id, String c) { auth.requireCatalogWrite(jwt); if(jdbc.queryForObject("select count(*) from product where category_id=? and status='PUBLISHED'",Integer.class,id)>0) throw conflict("CATEGORY_IN_USE","Published products still use this category."); if(jdbc.update("update category set status='ARCHIVED' where id=?",id)==0) throw notFound("CATEGORY_NOT_FOUND"); audit(jwt,"CATEGORY_ARCHIVED",id,c); }
+    public void deleteCategory(Jwt jwt, UUID id, String c) {
+        auth.requireCatalogDelete(jwt);
+        one("select id from category where id=? for update", id, "CATEGORY_NOT_FOUND");
+        if (exists("select exists(select 1 from product where category_id=?)", id)
+                || exists("select exists(select 1 from category where parent_id=?)", id)) {
+            throw conflict("CATEGORY_DELETE_IN_USE", "Danh mục đang có sản phẩm hoặc danh mục con. Hãy ngừng sử dụng danh mục để bảo toàn dữ liệu.");
+        }
+        try {
+            if (jdbc.update("delete from category where id=?", id) == 0) throw notFound("CATEGORY_NOT_FOUND");
+        } catch (DataIntegrityViolationException e) {
+            throw conflict("CATEGORY_DELETE_RESTRICTED", "Danh mục còn dữ liệu tham chiếu cần được bảo toàn; không có dữ liệu nào bị xóa dây chuyền.");
+        }
+        audit(jwt, "CATEGORY_DELETED", id, c);
+    }
 
     @Transactional(readOnly=true) public Map<String,Object> products(Jwt jwt,int page,int size,String search,String status,UUID categoryId){
         auth.requireCatalogRead(jwt); int s=Math.min(Math.max(size,1),100),p=Math.max(page,0); String q=search==null?"":search.strip(),st=status==null?"":status;
         StringBuilder where=new StringBuilder(" where 1=1"); List<Object> args=new ArrayList<>();
-        if(!st.isEmpty()){where.append(" and p.status=?");args.add(st);} if(categoryId!=null){where.append(" and p.category_id=?");args.add(categoryId);} if(!q.isEmpty()){where.append(" and (lower(p.name) like lower(?) or lower(p.slug) like lower(?))");args.add("%"+q+"%");args.add("%"+q+"%");}
+        if("NON_ARCHIVED".equals(st)){where.append(" and p.status<>'ARCHIVED'");}else if(!st.isEmpty()&&!"ALL".equals(st)){where.append(" and p.status=?");args.add(st);} if(categoryId!=null){where.append(" and p.category_id=?");args.add(categoryId);} if(!q.isEmpty()){where.append(" and (lower(p.name) like lower(?) or lower(p.slug) like lower(?))");args.add("%"+q+"%");args.add("%"+q+"%");}
         List<Object> pageArgs=new ArrayList<>(args); pageArgs.add(s); pageArgs.add(p*s);
         List<Map<String,Object>> rows=jdbc.queryForList("select p.id,p.slug,p.name,p.description,p.category_id,c.name category_name,p.status,p.version,p.default_sku_id,p.updated_at,(select count(*) from sku s where s.product_id=p.id) sku_count,(select min(pr.amount) from sku s join sku_price pr on pr.sku_id=s.id and pr.effective_from<=now() and (pr.effective_to is null or pr.effective_to>now()) where s.product_id=p.id) min_price_vnd,(select max(pr.amount) from sku s join sku_price pr on pr.sku_id=s.id and pr.effective_from<=now() and (pr.effective_to is null or pr.effective_to>now()) where s.product_id=p.id) max_price_vnd,(select m.url from product_media m where m.product_id=p.id order by m.display_order,m.id limit 1) thumbnail_url from product p left join category c on c.id=p.category_id"+where+" order by p.created_at desc,p.id limit ? offset ?",pageArgs.toArray()).stream().map(this::dto).toList();
         Integer total=jdbc.queryForObject("select count(*) from product p"+where,args.toArray(),Integer.class); int published=jdbc.queryForObject("select count(*) from product where status='PUBLISHED'",Integer.class); int draft=jdbc.queryForObject("select count(*) from product where status='DRAFT'",Integer.class); int archived=jdbc.queryForObject("select count(*) from product where status='ARCHIVED'",Integer.class);
@@ -43,6 +57,32 @@ public class AdminProductService {
     public void publish(Jwt jwt,UUID id,String c){ auth.requireCatalogWrite(jwt); Map<String,Object> r=one("select p.id,p.status,exists(select 1 from category c where c.id=p.category_id and c.status='ACTIVE') cat,exists(select 1 from sku s join sku_price pr on pr.sku_id=s.id and pr.effective_from<=now() and (pr.effective_to is null or pr.effective_to>now()) join inventory_balance ib on ib.sku_id=s.id join warehouse w on w.id=ib.warehouse_id and w.active and w.publicly_sellable where s.product_id=p.id and s.status='ACTIVE') ready,exists(select 1 from product_media m where m.product_id=p.id) media from product p where p.id=?",id,"PRODUCT_NOT_FOUND"); if(!Boolean.TRUE.equals(r.get("cat"))||!Boolean.TRUE.equals(r.get("ready"))||!Boolean.TRUE.equals(r.get("media"))) throw conflict("PUBLISH_NOT_READY","Active category, SKU with current price and inventory, and media are required."); try { jdbc.update("update product set status='PUBLISHED',published_at=coalesce(published_at,now()),version=version+1,updated_at=now() where id=? and status='DRAFT'",id); } catch(DataIntegrityViolationException e){ throw conflict("PUBLISH_NOT_READY","Product publish validation failed."); } audit(jwt,"PRODUCT_PUBLISHED",id,c); }
     @Transactional(readOnly=true) public Map<String,Object> publishReadiness(Jwt jwt,UUID id){ auth.requireCatalogRead(jwt); Map<String,Object> r=jdbc.queryForMap("select exists(select 1 from product p join category c on c.id=p.category_id and c.status='ACTIVE' where p.id=?) category_ok,exists(select 1 from sku s where s.product_id=? and s.status='ACTIVE') sku_ok,exists(select 1 from sku s join sku_price pr on pr.sku_id=s.id and pr.effective_from<=now() and (pr.effective_to is null or pr.effective_to>now()) join inventory_balance ib on ib.sku_id=s.id join warehouse w on w.id=ib.warehouse_id and w.active and w.publicly_sellable where s.product_id=? and s.status='ACTIVE') stock_ok,exists(select 1 from product_media where product_id=?) media_ok",id,id,id,id); boolean ready=Boolean.TRUE.equals(r.get("category_ok"))&&Boolean.TRUE.equals(r.get("sku_ok"))&&Boolean.TRUE.equals(r.get("stock_ok"))&&Boolean.TRUE.equals(r.get("media_ok")); return Map.of("ready",ready,"checks",List.of(Map.of("code","CATEGORY","passed",r.get("category_ok")),Map.of("code","SKU","passed",r.get("sku_ok")),Map.of("code","PRICE_AND_INVENTORY","passed",r.get("stock_ok")),Map.of("code","MEDIA","passed",r.get("media_ok")))); }
     public void archiveProduct(Jwt jwt,UUID id,String c){ auth.requireCatalogWrite(jwt); if(jdbc.update("update product set status='ARCHIVED',version=version+1,updated_at=now() where id=? and status<>'ARCHIVED'",id)==0) throw notFound("PRODUCT_NOT_FOUND"); audit(jwt,"PRODUCT_ARCHIVED",id,c); }
+
+    public void deleteProduct(Jwt jwt,UUID id,String c){
+        auth.requireCatalogDelete(jwt);
+        Map<String,Object> product=one("select id,status from product where id=? for update",id,"PRODUCT_NOT_FOUND");
+        if(!"DRAFT".equals(product.get("status"))) throw conflict("PRODUCT_DELETE_NOT_ELIGIBLE","Chỉ sản phẩm nháp chưa phát sinh nghiệp vụ mới được xóa. Hãy ngừng bán sản phẩm để bảo toàn lịch sử.");
+        boolean hasBusinessData=Boolean.TRUE.equals(jdbc.queryForObject("""
+                select exists(select 1 from sku s join order_item oi on oi.sku_id=s.id where s.product_id=?)
+                    or exists(select 1 from sku s join cart_item ci on ci.sku_id=s.id where s.product_id=?)
+                    or exists(select 1 from sku s join inventory_reservation r on r.sku_id=s.id where s.product_id=?)
+                    or exists(select 1 from sku s join inventory_balance b on b.sku_id=s.id where s.product_id=?)
+                    or exists(select 1 from sku s join inventory_ledger l on l.sku_id=s.id where s.product_id=?)
+                    or exists(select 1 from sku s join inventory_adjustment_request a on a.sku_id=s.id where s.product_id=?)
+                    or exists(select 1 from sku s join sku_price p on p.sku_id=s.id where s.product_id=?)
+                """,Boolean.class,id,id,id,id,id,id,id));
+        if(hasBusinessData) throw conflict("PRODUCT_DELETE_HAS_HISTORY","Sản phẩm đã có đơn hàng, giỏ hàng, tồn kho, giao dịch kho, giá hoặc phiếu giữ hàng. Hãy ngừng bán để bảo toàn dữ liệu.");
+        if(exists("select exists(select 1 from sku where product_id=?)",id)) throw conflict("PRODUCT_DELETE_HAS_SKUS","Sản phẩm đã có SKU và mã SKU được bảo vệ không thể xóa. Hãy ngừng bán sản phẩm.");
+        try {
+            jdbc.update("delete from product_media where product_id=?",id);
+            jdbc.update("delete from product_attribute_assignment where product_id=?",id);
+            int deleted=jdbc.update("delete from product where id=? and status='DRAFT'",id);
+            if(deleted==0) throw conflict("PRODUCT_DELETE_NOT_ELIGIBLE","Sản phẩm không còn ở trạng thái nháp. Hãy ngừng bán để bảo toàn dữ liệu.");
+        } catch(DataIntegrityViolationException e) {
+            throw conflict("PRODUCT_DELETE_RESTRICTED","Sản phẩm còn dữ liệu liên quan cần được bảo toàn. Hãy ngừng bán thay vì xóa.");
+        }
+        audit(jwt,"PRODUCT_DELETED",id,c);
+    }
 
     @Transactional(readOnly=true) public List<Map<String,Object>> skus(Jwt jwt,UUID product){ auth.requireCatalogRead(jwt); return jdbc.queryForList("select id,product_id,sku_code,status,fulfillment_type,version,width_mm,depth_mm,height_mm,package_width_mm,package_depth_mm,package_height_mm,weight_grams,lead_time_min_days,lead_time_max_days,max_per_order from sku where product_id=? order by id",product).stream().map(this::dto).toList(); }
     public Map<String,Object> createSku(Jwt jwt,UUID product,Map<String,Object> in,String c){ auth.requireCatalogWrite(jwt); if(!exists("select exists(select 1 from product where id=? and status<>'ARCHIVED')",product)) throw notFound("PRODUCT_NOT_FOUND"); UUID id=UUID.randomUUID(); try { jdbc.update("insert into sku(id,product_id,sku_code,fulfillment_type,width_mm,depth_mm,height_mm,package_width_mm,package_depth_mm,package_height_mm,weight_grams,lead_time_min_days,lead_time_max_days,max_per_order) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",id,product,text(in,"skuCode"),text(in,"fulfillmentType"),integerObj(in,"widthMm"),integerObj(in,"depthMm"),integerObj(in,"heightMm"),integerObj(in,"packageWidthMm"),integerObj(in,"packageDepthMm"),integerObj(in,"packageHeightMm"),integerObj(in,"weightGrams"),integerObj(in,"leadTimeMinDays"),integerObj(in,"leadTimeMaxDays"),integerObj(in,"maxPerOrder")); audit(jwt,"SKU_CREATED",id,c); return dto(one("select * from sku where id=?",id,"SKU_NOT_FOUND")); } catch(DataIntegrityViolationException e){ throw conflict("SKU_INVALID_OR_DUPLICATE","SKU code or variant is invalid/duplicate."); } }

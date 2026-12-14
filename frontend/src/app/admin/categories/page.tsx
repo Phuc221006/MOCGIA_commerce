@@ -28,6 +28,7 @@ function CategoriesBody({ session }: { session: AdminSessionContext }) {
   const { push } = useToast();
   const [items, setItems] = useState<AdminCategory[]>([]);
   const [q, setQ] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"ACTIVE" | "ARCHIVED" | "ALL">("ACTIVE");
   const [editing, setEditing] = useState<AdminCategory | null>(null);
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
@@ -39,14 +40,16 @@ function CategoriesBody({ session }: { session: AdminSessionContext }) {
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<AdminCategory | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminCategory | null>(null);
 
   const canEdit = session.permissions.includes("admin:catalog:write") || session.roles.includes("OPERATIONS");
+  const canDelete = session.permissions.includes("admin:catalog:delete");
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await adminProductApi.listCategories(q);
+      const res = await adminProductApi.listCategories(q, true);
       setItems(res);
     } catch (err) {
       setError(err instanceof AdminApiError ? err.message : "Không thể tải danh mục.");
@@ -136,7 +139,25 @@ function CategoriesBody({ session }: { session: AdminSessionContext }) {
     }
   };
 
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setBusy(true);
+    try {
+      await adminProductApi.deleteCategory(deleteTarget.id);
+      push(`Đã xóa danh mục "${deleteTarget.name}".`, "success");
+      setDeleteTarget(null);
+      await load();
+    } catch (err) {
+      push(formatCatalogError(err, "Không thể xóa danh mục. Hãy kiểm tra sản phẩm, danh mục con hoặc dữ liệu đang tham chiếu."), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const nameById = new Map(items.map((c) => [c.id, c.name]));
+  const activeCount = items.filter((c) => c.status === "ACTIVE").length;
+  const archivedCount = items.filter((c) => c.status === "ARCHIVED").length;
+  const visibleItems = items.filter((c) => (statusFilter === "ALL" ? true : c.status === statusFilter));
 
   const columns: Column<AdminCategory>[] = [
     { key: "name", header: "Tên danh mục", render: (r) => <b>{r.name}</b> },
@@ -154,6 +175,9 @@ function CategoriesBody({ session }: { session: AdminSessionContext }) {
             {r.status === "ACTIVE" ? (
               <button type="button" onClick={() => setArchiveTarget(r)} className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-700 hover:bg-red-50">Lưu trữ</button>
             ) : null}
+            {canDelete ? (
+              <button type="button" onClick={() => setDeleteTarget(r)} aria-label={`Xóa danh mục ${r.name}`} className="rounded border border-red-300 px-2.5 py-1 text-xs text-red-800 hover:bg-red-50">🗑 Xóa</button>
+            ) : null}
           </div>
         ) : (
           "—"
@@ -165,6 +189,34 @@ function CategoriesBody({ session }: { session: AdminSessionContext }) {
     <div className="space-y-5">
       <PageHeader title="Quản lý danh mục" description="Hỗ trợ phân cấp cha/con, chặn vòng lặp và bảo vệ danh mục đang sử dụng." />
 
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" role="group" aria-label="Lọc danh mục theo trạng thái">
+        {(
+          [
+            { key: "ALL", label: "Tất cả", count: items.length, textClass: "text-[#18181b]" },
+            { key: "ACTIVE", label: "Đang hoạt động", count: activeCount, textClass: "text-emerald-700" },
+            { key: "ARCHIVED", label: "Lưu trữ", count: archivedCount, textClass: "text-red-700" },
+          ] as const
+        ).map((card) => {
+          const selected = statusFilter === card.key;
+          return (
+            <button
+              key={card.key}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => setStatusFilter(card.key)}
+              className={`cursor-pointer rounded-lg border p-3 text-left transition-all duration-150 ${
+                selected
+                  ? "border-[#7c4d2b] bg-[#faf5f0] ring-2 ring-[#7c4d2b]/20"
+                  : "border-[#e5e2dc] bg-white hover:border-[#7c4d2b]/50 hover:bg-[#faf8f5]"
+              }`}
+            >
+              <div className="text-xs font-medium text-[#71717a]">{card.label}</div>
+              <div className={`text-lg font-bold ${card.textClass}`}>{card.count}</div>
+            </button>
+          );
+        })}
+      </div>
+
       <FilterBar>
         <SearchInput value={q} onChange={setQ} placeholder="Tìm theo tên hoặc slug..." />
       </FilterBar>
@@ -173,10 +225,10 @@ function CategoriesBody({ session }: { session: AdminSessionContext }) {
         <LoadingState />
       ) : error ? (
         <ErrorState message={error} onRetry={() => void load()} />
-      ) : items.length === 0 ? (
-        <EmptyState title="Chưa có danh mục" />
+      ) : visibleItems.length === 0 ? (
+        <EmptyState title={statusFilter === "ARCHIVED" ? "Chưa có danh mục lưu trữ" : "Chưa có danh mục"} />
       ) : (
-        <DataTable columns={columns} rows={items} rowKey={(r) => r.id} />
+        <DataTable columns={columns} rows={visibleItems} rowKey={(r) => r.id} />
       )}
 
       {canEdit ? (
@@ -194,7 +246,7 @@ function CategoriesBody({ session }: { session: AdminSessionContext }) {
             <FormField id="cat-parent" label="Danh mục cha">
               <select id="cat-parent" value={parentId} onChange={(e) => setParentId(e.target.value)} className="w-full rounded-md border border-[#e5e2dc] px-3 py-2 text-sm">
                 <option value="">Không có (Gốc)</option>
-                {items.filter((c) => !editing || c.id !== editing.id).map((c) => (
+                {items.filter((c) => c.status === "ACTIVE" && (!editing || c.id !== editing.id)).map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
@@ -216,6 +268,16 @@ function CategoriesBody({ session }: { session: AdminSessionContext }) {
         onConfirm={() => void confirmArchive()}
         onCancel={() => setArchiveTarget(null)}
         busy={busy}
+      />
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Xóa danh mục vĩnh viễn"
+        message={`Xóa danh mục "${deleteTarget?.name}"? Chỉ danh mục không có sản phẩm, danh mục con hoặc dữ liệu tham chiếu mới được xóa.`}
+        confirmLabel="Xóa danh mục"
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => setDeleteTarget(null)}
+        busy={busy}
+        danger
       />
     </div>
   );

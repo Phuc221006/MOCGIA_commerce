@@ -11,6 +11,7 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
   busy = false,
+  danger = false,
 }: {
   open: boolean;
   title: string;
@@ -20,6 +21,7 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
   busy?: boolean;
+  danger?: boolean;
 }) {
   if (!open) return null;
   return (
@@ -40,7 +42,7 @@ export function ConfirmDialog({
             type="button"
             disabled={busy}
             onClick={onConfirm}
-            className="rounded-md bg-[#7c4d2b] px-4 py-2 text-sm font-medium text-white hover:bg-[#633c20] disabled:opacity-60"
+            className={`rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-60 ${danger ? "bg-red-700 hover:bg-red-800" : "bg-[#7c4d2b] hover:bg-[#633c20]"}`}
           >
             {busy ? "Đang xử lý..." : confirmLabel}
           </button>

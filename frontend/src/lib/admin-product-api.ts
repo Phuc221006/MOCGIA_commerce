@@ -123,12 +123,18 @@ export type PublishReadinessResponse = {
 };
 
 const ERROR_TEXT: Record<string, string> = {
+  CATEGORY_DELETE_IN_USE: "Không thể xóa danh mục đang có sản phẩm hoặc danh mục con. Hãy ngừng sử dụng danh mục để bảo toàn dữ liệu.",
+  CATEGORY_DELETE_RESTRICTED: "Danh mục còn dữ liệu tham chiếu cần được bảo toàn; không có dữ liệu nào bị xóa dây chuyền.",
   VERSION_CONFLICT: "Dữ liệu đã được người khác cập nhật hoặc đã lưu trữ (409). Vui lòng tải lại trước khi lưu.",
   PRICE_OVERLAP: "Khoảng thời gian hiệu lực giá bị chồng lấn với mức giá khác (409).",
   CATEGORY_CYCLE: "Không thể chọn danh mục cha tạo thành vòng lặp (409).",
   CATEGORY_IN_USE: "Không thể lưu trữ danh mục đang có sản phẩm PUBLISHED sử dụng (409).",
   CATEGORY_DUPLICATE: "Mã danh mục hoặc slug đã tồn tại (409).",
   PRODUCT_DUPLICATE: "Slug sản phẩm đã tồn tại hoặc không hợp lệ (409).",
+  PRODUCT_DELETE_NOT_ELIGIBLE: "Chỉ sản phẩm nháp đủ điều kiện mới được xóa. Hãy dùng Ngừng bán để bảo toàn lịch sử.",
+  PRODUCT_DELETE_HAS_HISTORY: "Sản phẩm đã phát sinh dữ liệu đơn hàng, giỏ hàng, tồn kho hoặc giao dịch. Hãy dùng Ngừng bán.",
+  PRODUCT_DELETE_HAS_SKUS: "Sản phẩm đã có SKU được bảo vệ. Hãy dùng Ngừng bán để bảo toàn mã SKU.",
+  PRODUCT_DELETE_RESTRICTED: "Sản phẩm còn dữ liệu liên quan cần được bảo toàn. Hãy dùng Ngừng bán.",
   SKU_INVALID_OR_DUPLICATE: "Mã SKU đã tồn tại hoặc dữ liệu biến thể không hợp lệ (409).",
   SKU_IDENTITY_IMMUTABLE: "Mã SKU không thể thay đổi sau khi tạo.",
   SKU_NOT_READY: "SKU chưa đủ điều kiện kích hoạt: cần nhập đầy đủ kích thước và trọng lượng (409).",
@@ -203,6 +209,10 @@ export const adminProductApi = {
     return adminRequest<{ status: string }>(`/products/${id}/archive`, { method: "POST" });
   },
 
+  deleteProduct(id: string) {
+    return adminRequest<{ status: "DELETED" }>(`/products/${id}`, { method: "DELETE" });
+  },
+
   listCategories(q = "", includeArchived = true) {
     const qs = new URLSearchParams();
     if (q.trim()) qs.set("q", q.trim());
@@ -233,6 +243,10 @@ export const adminProductApi = {
 
   archiveCategory(id: string) {
     return adminRequest<{ status: string }>(`/categories/${id}/archive`, { method: "POST" });
+  },
+
+  deleteCategory(id: string) {
+    return adminRequest<{ status: "DELETED" }>(`/categories/${id}`, { method: "DELETE" });
   },
 
   listAttributes() {
