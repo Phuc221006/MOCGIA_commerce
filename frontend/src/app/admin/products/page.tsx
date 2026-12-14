@@ -54,7 +54,7 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
     try {
       const [listRes, catRes] = await Promise.all([
         adminProductApi.listProducts({ page: page - 1, pageSize: 20, q, status, categoryId: categoryId || undefined }),
-        adminProductApi.listCategories("", true),
+        adminProductApi.listCategories("", false),
       ]);
       setData(listRes);
       setCategories(catRes);
