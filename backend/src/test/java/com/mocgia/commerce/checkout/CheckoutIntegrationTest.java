@@ -120,7 +120,9 @@ class CheckoutIntegrationTest {
         assertThat(jdbc.queryForObject("select payment_status from commerce_order where order_number=?",String.class,order.orderNumber())).isEqualTo("FAILED");
     }
     @Test void stockCannotBecomeNegativeAndUnavailableCartLeavesNoOrder() {
-        jdbc.update("update inventory_balance set on_hand=1,reserved=0,blocked=0 where sku_id=?",SKU);String first=guest(),second=guest();Quote quoted=checkout.quote(null,second,contact());
+        jdbc.update("update inventory_balance set on_hand=0,reserved=0,blocked=0 where sku_id=?",SKU);
+        jdbc.update("update inventory_balance set on_hand=1 where sku_id=? and warehouse_id=(select id from warehouse where code='MOCGIA-DEFAULT')",SKU);
+        String first=guest(),second=guest();Quote quoted=checkout.quote(null,second,contact());
         create(first,"COD");assertThatThrownBy(()->checkout.create(null,second,"stock-loser-key",new CreateInput(quoted.quoteId(),"COD",true))).extracting(e->((ApiException)e).code()).isEqualTo("CHECKOUT_UNAVAILABLE");
         assertThat(jdbc.queryForObject("select count(*) from inventory_balance where on_hand-reserved-blocked<0",Long.class)).isZero();assertThat(jdbc.queryForObject("select count(*) from commerce_order where idempotency_key='stock-loser-key'",Long.class)).isZero();
     }

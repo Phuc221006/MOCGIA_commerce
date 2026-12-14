@@ -173,6 +173,34 @@ class AdminProductIntegrationTest {
         assertThat(response.path("data").path("items").size()).isEqualTo(expected);
     }
 
+    @Test void creatingSkuInitializesZeroBalanceInDefaultWarehouseAndStockReceiptUsesInventoryApi() throws Exception {
+        String suffix=actor.toString().replace("-","").substring(0,8);
+        JsonNode categoryResponse=body(mvc.perform(post("/api/v1/admin/categories").with(jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("OPERATIONS")).claim("admin_pre_auth",false))).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\":\"WH"+suffix.toUpperCase()+"\",\"slug\":\"wh-"+suffix+"\",\"name\":\"Warehouse test\"}"))
+                .andExpect(status().isCreated()).andReturn());
+        UUID categoryId=UUID.fromString(categoryResponse.path("data").path("id").asText());
+        var operations=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("OPERATIONS")).claim("admin_pre_auth",false));
+        JsonNode productResponse=body(mvc.perform(post("/api/v1/admin/products").with(operations).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"slug\":\"warehouse-test-"+suffix+"\",\"name\":\"Warehouse test product\",\"categoryId\":\""+categoryId+"\"}"))
+                .andExpect(status().isCreated()).andReturn());
+        UUID productId=UUID.fromString(productResponse.path("data").path("id").asText());
+        JsonNode skuResponse=body(mvc.perform(post("/api/v1/admin/products/"+productId+"/skus").with(operations).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"skuCode\":\"WH-"+suffix.toUpperCase()+"\",\"fulfillmentType\":\"stock\"}"))
+                .andExpect(status().isOk()).andReturn());
+        UUID skuId=UUID.fromString(skuResponse.path("data").path("id").asText());
+        UUID warehouseId=jdbc.queryForObject("select id from warehouse where code='MOCGIA-DEFAULT' and active",UUID.class);
+        assertThat(jdbc.queryForObject("select on_hand from inventory_balance where sku_id=? and warehouse_id=?",Long.class,skuId,warehouseId)).isZero();
+        UUID warehouseActor=UUID.randomUUID();
+        jdbc.update("insert into app_user(id,email,password_hash,email_verified,full_name) values(?,?,?,true,?)",warehouseActor,"warehouse-"+suffix+"@example.com","$2a$10$7EqJtq98hPqEX7fNZaFWoO5G5hVj3J7L3DqY8H2yQW2Q0xYx8jQ7u","Warehouse test");
+        jdbc.update("insert into user_role(user_id,role_code) values(?,?)",warehouseActor,"WAREHOUSE");
+        var warehouseStaff=jwt().jwt(b->b.subject(warehouseActor.toString()).claim("roles",List.of("WAREHOUSE")).claim("admin_pre_auth",false));
+        mvc.perform(post("/api/v1/admin/inventory/receipts").with(warehouseStaff).with(csrf()).header("Idempotency-Key","mg023a-receipt-"+suffix)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"skuId\":\""+skuId+"\",\"warehouseId\":\""+warehouseId+"\",\"quantity\":7,\"reason\":\"MG-023A default warehouse receipt test\"}"))
+                .andExpect(status().isCreated());
+        assertThat(jdbc.queryForObject("select on_hand from inventory_balance where sku_id=? and warehouse_id=?",Long.class,skuId,warehouseId)).isEqualTo(7L);
+        assertThat(jdbc.queryForObject("select count(*) from inventory_ledger where sku_id=? and warehouse_id=? and operation_type='RECEIPT'",Integer.class,skuId,warehouseId)).isEqualTo(1);
+    }
+
     @Test void adminCanManageAndDeleteEligibleDraftWhileOperationsCannotDelete() throws Exception {
         UUID adminId=UUID.randomUUID();
         String suffix=actor.toString().replace("-","").substring(0,8);
