@@ -51,11 +51,19 @@ class AdminCreatedCheckoutIntegrationTest {
         assertThat(jdbc.queryForObject("select is_demo from product where id=?",Boolean.class,productId)).isFalse();
         JsonNode sku=body(mvc.perform(post("/api/v1/admin/products/"+productId+"/skus").with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(java.util.Map.of("skuCode","CHECKOUT_"+suffix.toUpperCase(),"fulfillmentType","stock","widthMm",100,"depthMm",100,"heightMm",100,"packageWidthMm",110,"packageDepthMm",110,"packageHeightMm",110,"weightGrams",1000,"maxPerOrder",2)))).andExpect(status().isOk()).andReturn());
         UUID skuId=UUID.fromString(sku.path("data").path("id").asText());
+        UUID warehouseId=jdbc.queryForObject("select id from warehouse where code='MOCGIA-DEFAULT' and active and publicly_sellable",UUID.class);
+        assertThat(jdbc.queryForObject("select on_hand from inventory_balance where sku_id=? and warehouse_id=?",Long.class,skuId,warehouseId)).isZero();
+        UUID warehouseStaffId=UUID.randomUUID();
+        jdbc.update("insert into app_user(id,email,password_hash,email_verified,full_name) values(?,?,?,true,?)",warehouseStaffId,warehouseStaffId+"@test.example","$2a$10$7EqJtq98hPqEX7fNZaFWoO5G5hVj3J7L3DqY8H2yQW2Q0xYx8jQ7u","Warehouse test");
+        jdbc.update("insert into user_role(user_id,role_code) values(?,'WAREHOUSE')",warehouseStaffId);
+        JwtRequestPostProcessor warehouseOperator=jwt().jwt(b->b.subject(warehouseStaffId.toString()).claim("roles",List.of("WAREHOUSE")).claim("admin_mfa",true).claim("admin_pre_auth",false));
+        mvc.perform(post("/api/v1/admin/inventory/receipts").with(warehouseOperator).with(csrf()).header("Idempotency-Key","checkout-receipt-"+suffix)
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(java.util.Map.of("skuId",skuId,"warehouseId",warehouseId,"quantity",3,"reason","Admin publication QA receipt"))))
+                .andExpect(status().isCreated());
+        assertThat(jdbc.queryForObject("select on_hand from inventory_balance where sku_id=? and warehouse_id=?",Long.class,skuId,warehouseId)).isEqualTo(3L);
         mvc.perform(post("/api/v1/admin/skus/"+skuId+"/activate").with(admin).with(csrf())).andExpect(status().isOk());
         mvc.perform(post("/api/v1/admin/products/"+productId+"/media").with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"url\":\"https://example.com/checkout.png\",\"alt\":\"Checkout image\",\"width\":100,\"height\":100}")).andExpect(status().isOk());
         mvc.perform(post("/api/v1/admin/skus/"+skuId+"/prices").with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"amount\":\"100000\",\"effectiveFrom\":\"2026-01-01T00:00:00Z\"}")).andExpect(status().isOk());
-        UUID warehouse=jdbc.queryForObject("select id from warehouse where active and publicly_sellable limit 1",UUID.class);
-        jdbc.update("insert into inventory_balance(sku_id,warehouse_id,on_hand) values(?,?,3)",skuId,warehouse);
         mvc.perform(post("/api/v1/admin/products/"+productId+"/publish").with(admin).with(csrf())).andExpect(status().isOk());
         assertThat(jdbc.queryForObject("select is_demo from product where id=?",Boolean.class,productId)).isFalse();
         mvc.perform(get("/api/v1/products/"+slug)).andExpect(status().isOk()).andExpect(jsonPath("$.data.slug").value(slug));
@@ -64,6 +72,15 @@ class AdminCreatedCheckoutIntegrationTest {
         String cod=order(buyer,skuId,"COD");
         assertThat(jdbc.queryForObject("select payment_status from commerce_order where order_number=?",String.class,cod)).isEqualTo("UNPAID");
         assertThat(jdbc.queryForObject("select sum(on_hand) from inventory_balance where sku_id=?",Long.class,skuId)).isEqualTo(2);
+        mvc.perform(post("/api/v1/admin/orders/"+cod+"/fulfillment").with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"PREPARING\"}")).andExpect(status().isOk());
+        mvc.perform(post("/api/v1/admin/orders/"+cod+"/fulfillment").with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"SHIPPING\"}")).andExpect(status().isOk());
+        mvc.perform(post("/api/v1/admin/orders/"+cod+"/fulfillment").with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"DELIVERED\"}")).andExpect(status().isOk());
+        mvc.perform(post("/api/v1/admin/orders/"+cod+"/cod-reconciliation").with(admin).with(csrf()).header("Idempotency-Key","checkout-cod-reconcile-"+suffix)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"receivedAmount\":150000,\"note\":\"COD received in staging workflow test\"}"))
+                .andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("select payment_status from commerce_order where order_number=?",String.class,cod)).isEqualTo("PAID");
+        assertThat(jdbc.queryForObject("select fulfillment_status from commerce_order where order_number=?",String.class,cod)).isEqualTo("DELIVERED");
+        assertThat(jdbc.queryForObject("select count(*) from cod_reconciliation r join commerce_order o on o.id=r.order_id where o.order_number=?",Integer.class,cod)).isEqualTo(1);
         String simulator=order(buyer,skuId,"SIMULATOR");
         JsonNode attempt=body(mvc.perform(get("/api/v1/orders/"+simulator).with(buyer)).andExpect(status().isOk()).andReturn()).path("data").path("paymentAttempt");
         UUID attemptId=UUID.fromString(attempt.path("id").asText());

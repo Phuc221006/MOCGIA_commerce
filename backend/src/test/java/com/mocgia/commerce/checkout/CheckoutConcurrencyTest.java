@@ -84,8 +84,10 @@ class CheckoutConcurrencyTest {
                 assertThat(results.stream().filter(Created.class::isInstance).count()).isEqualTo(1);assertThat(results.stream().filter(ApiException.class::isInstance).count()).isEqualTo(1);
                 assertThat(created.peek().order().paymentMethod()).isEqualTo("COD");assertThat(created.peek().order().orderStatus()).isEqualTo("CONFIRMED");assertThat(created.peek().order().paymentStatus()).isEqualTo("UNPAID");
                 assertThat(jdbc.queryForObject("select min(available_to_promise) from inventory_balance",Long.class)).isGreaterThanOrEqualTo(0);
-                assertThat(jdbc.queryForObject("select sum(on_hand) from inventory_balance where sku_id=?",Long.class,SKU)).isEqualTo(((Number)before.get(0).get("on_hand")).longValue()-available);
-                assertThat(jdbc.queryForObject("select sum(reserved) from inventory_balance where sku_id=?",Long.class,SKU)).isEqualTo(((Number)before.get(0).get("reserved")).longValue());
+                long onHandBefore=before.stream().mapToLong(row->((Number)row.get("on_hand")).longValue()).sum();
+                long reservedBefore=before.stream().mapToLong(row->((Number)row.get("reserved")).longValue()).sum();
+                assertThat(jdbc.queryForObject("select sum(on_hand) from inventory_balance where sku_id=?",Long.class,SKU)).isEqualTo(onHandBefore-available);
+                assertThat(jdbc.queryForObject("select sum(reserved) from inventory_balance where sku_id=?",Long.class,SKU)).isEqualTo(reservedBefore);
             } finally {start.countDown();executor.shutdownNow();assertThat(executor.awaitTermination(10,TimeUnit.SECONDS)).isTrue();}
         } finally {
             for(var row:before)jdbc.update("update inventory_balance set on_hand=?,reserved=?,blocked=?,version=version+1 where sku_id=? and warehouse_id=?",row.get("on_hand"),row.get("reserved"),row.get("blocked"),SKU,row.get("warehouse_id"));

@@ -176,6 +176,30 @@ $env:MG018B_QA_DB_PASSWORD = '<local-qa-secret>'
 
 The helper validates JDK 21, starts the existing PostgreSQL container if needed, launches the built backend JAR and starts the frontend. It does not recreate the container or database. Build the backend JAR with `backend\mvnw.cmd -f backend\pom.xml package` and the frontend with `npm run build` before using the production-style helper.
 
+### Isolated Docker staging
+
+Docker staging runs in its own Compose project and does not connect to `mg018b_qa4` or the existing local PostgreSQL container. The first startup creates `.env.staging` with random, untracked database/JWT/bootstrap secrets and restricts the file to the current Windows user. The stack uses a schema-only database and a local Mailpit SMTP sink. Caddy binds to loopback by default; only Caddy publishes ports, while the backend and PostgreSQL have no host ports. Browser API requests use same-origin `/api/v1`; server-rendered catalog requests use the private Compose network. The payment simulator is disabled in both the frontend build and production backend profile.
+
+```powershell
+.\scripts\START_DOCKER.ps1
+.\scripts\STOP_DOCKER.ps1
+```
+
+The default staging URL is `https://localhost:8443` (Caddy uses a local internal certificate; the browser may require trusting its local CA). HTTP on `http://localhost:8088` is only a health/redirect listener. Mailpit's local-only UI is `http://127.0.0.1:8029`. PostgreSQL and managed media persist in the named volumes `mocgia_mg023a_postgres` and `mocgia_mg023a_media`. Shutdown retains volumes. Use `.env.docker.example` as a deployment variable reference; never copy its placeholders to a live service. For Google sign-in on this staging origin, register the exact authorized redirect URI `https://localhost:8443/api/v1/auth/google/callback` in the Google OAuth web client and configure its client ID/secret using the existing DPAPI-backed local helper; credentials must not be committed. Production must use a real SMTP provider with authenticated STARTTLS and an external secret manager or protected environment file.
+
+On a fresh schema-only staging database, provision the first staff account once through `POST /api/v1/admin/auth/bootstrap` over the loopback HTTPS origin. Obtain the bootstrap token from the access-controlled local `.env.staging` file and send it only in `X-Admin-Bootstrap-Token`. Supply the staff email, name, role `ADMIN`, and a strong password using a trusted local client that does not persist request history or print the request body. The endpoint rejects bootstrap after any staff role exists. Keep the token private, remove it from the local environment after bootstrap, then sign in through `/admin/login`. Do not create a fixed/default credential or use this bootstrap procedure on a public endpoint.
+
+To provision the fixed staging-only `warehouse.qa@mocgia.local` account after an ADMIN already exists, run `scripts\PROVISION_STAGING_WAREHOUSE.ps1` in an interactive PowerShell terminal. It launches a non-web CLI against only the `mocgia_staging` database, prompts for a password without echoing it, refuses to alter an existing account, and records `STAFF_PROVISIONED` in the audit log. This is not an HTTP endpoint and is not enabled in local, demo, QA, or production-only profiles. Keep the password in an approved local secret store; never send it through chat or commit it.
+
+Fresh schema-only setup creates exactly one active default warehouse and initializes zero-quantity balances for any existing SKUs; it does not seed products or positive stock. Create a category/product/SKU in Admin, receive stock through `POST /api/v1/admin/inventory/receipts` as a WAREHOUSE staff member with an idempotency key, add managed product media and an effective price, then publish after readiness checks pass. Never add stock by editing database rows.
+
+```powershell
+.\scripts\BACKUP_DOCKER.ps1
+.\scripts\RESTORE_DOCKER.ps1 -BackupDirectory "$env:USERPROFILE\Documents\MocGiaBackups\<backup-folder>"
+```
+
+Backups are written outside the repository and contain a PostgreSQL custom-format dump, managed media archive and SHA-256 manifest. Restore requires typing an explicit confirmation and is limited to the isolated `mocgia_staging` database and media volume. It does not restore secrets or modify the existing local runtime.
+
 ## Environment configuration
 
 The following variables are read by the current application or startup helpers:
@@ -198,6 +222,12 @@ The following variables are read by the current application or startup helpers:
 | `ADMIN_MEDIA_PUBLIC_BASE_URL` | Backend/helper | Public URL prefix for managed media assets. |
 | `NEXT_PUBLIC_API_BASE_URL` | Next.js | Browser-visible API base URL, such as `http://127.0.0.1:8081`. |
 | `MG018B_QA_DB_PASSWORD` | `scripts/START_ALL_DEMO.ps1` and provisioning helper | Local QA password input; may alternatively be read from the ignored temp password file. |
+| `POSTGRES_DB` | Docker staging | Isolated Compose database name; defaults to `mocgia_staging`. |
+| `ADMIN_MEDIA_STORAGE_PATH` | Docker backend | Persistent managed-media mount inside the backend container. |
+| `API_INTERNAL_BASE_URL` | Next.js server | Private backend URL used for server-side API requests; never sent to the browser. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Docker backend | Staging Mailpit or authenticated production SMTP connection. |
+| `CADDY_SITE_ADDRESS`, `STAGING_BIND`, `STAGING_HTTP_PORT`, `STAGING_HTTPS_PORT` | Docker Compose/Caddy | Caddy host binding and site address; staging defaults to loopback. |
+| `OPENAPI_ENABLED` | Production backend | Defaults to false; keep disabled on a public deployment. |
 
 Production must use an external secret manager or process environment. Do not place secrets in `.env` files committed to the repository.
 
