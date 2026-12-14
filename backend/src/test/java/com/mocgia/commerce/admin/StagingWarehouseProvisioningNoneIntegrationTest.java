@@ -78,9 +78,14 @@ class StagingWarehouseProvisioningNoneIntegrationTest {
     static class StagingProvisioningTestConfig {
         @Bean
         @Order(0)
-        ApplicationRunner createStagingAdminFixture(AdminAuthService service) {
-            return args -> service.bootstrap(new AdminDtos.Bootstrap("Isolated Staging Admin", "admin.qa@mocgia.local",
-                    "IsolatedAdminPass!2026", "ADMIN"), "test-bootstrap-token", "test-bootstrap-token", "MG-023A-TEST-ADMIN");
+        ApplicationRunner createStagingAdminFixture(AdminAuthService service, JdbcTemplate jdbc) {
+            return args -> {
+                int activeAdmins = jdbc.queryForObject("select count(*) from app_user u join user_role r on r.user_id=u.id where r.role_code='ADMIN' and u.status='ACTIVE'", Integer.class);
+                if (activeAdmins == 0) {
+                    service.bootstrap(new AdminDtos.Bootstrap("Isolated Staging Admin", "admin.qa@mocgia.local",
+                            "IsolatedAdminPass!2026", "ADMIN"), "test-bootstrap-token", "test-bootstrap-token", "MG-023A-TEST-ADMIN");
+                }
+            };
         }
 
         @Bean
