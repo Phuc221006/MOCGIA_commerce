@@ -42,6 +42,50 @@ class AdminProductIntegrationTest {
     @BeforeEach void fixture(){ actor=UUID.randomUUID(); category=UUID.randomUUID(); jdbc.update("insert into app_user(id,email,password_hash,email_verified,full_name) values(?,?,?,true,?)",actor,"mg018b-"+actor+"@example.com","$2a$10$7EqJtq98hPqEX7fNZaFWoO5G5hVj3J7L3DqY8H2yQW2Q0xYx8jQ7u","MG-018B Test"); jdbc.update("insert into user_role(user_id,role_code) values(?,?)",actor,"OPERATIONS"); }
     @AfterEach void cleanupUploadedMediaFixtures(){ uploadedMediaFixtures.forEach(mediaStorage::deleteManagedAsset); uploadedMediaFixtures.clear(); }
     private String trackUploadedMedia(JsonNode upload){ String url=upload.path("data").path("url").asText(); String filename=url.substring(url.lastIndexOf('/')+1); uploadedMediaFixtures.add(filename); return url; }
+    @Test void adminCanDeleteOnlyAnEmptyLeafCategoryAndAuditIt() throws Exception {
+        UUID adminId=UUID.randomUUID(); String suffix=actor.toString().replace("-","").substring(0,8);
+        jdbc.update("insert into app_user(id,email,password_hash,email_verified,full_name) values(?,?,?,true,?)",adminId,"admin-category-delete-"+suffix+"@example.com","$2a$10$7EqJtq98hPqEX7fNZaFWoO5G5hVj3J7L3DqY8H2yQW2Q0xYx8jQ7u","Admin category delete test");
+        jdbc.update("insert into user_role(user_id,role_code) values(?,?)",adminId,"ADMIN");
+        UUID candidate=UUID.randomUUID(); String code="QADEL"+suffix.toUpperCase();
+        jdbc.update("insert into category(id,code,slug,name) values(?,?,?,?)",candidate,code,"qa-del-"+suffix,"Empty leaf category");
+        var admin=jwt().jwt(b->b.subject(adminId.toString()).claim("roles",List.of("ADMIN")).claim("admin_pre_auth",false));
+        var operations=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("OPERATIONS")).claim("admin_pre_auth",false));
+        var customer=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("CUSTOMER")));
+        var preAuth=jwt().jwt(b->b.subject(adminId.toString()).claim("roles",List.of("ADMIN")).claim("admin_pre_auth",true));
+        mvc.perform(delete("/api/v1/admin/categories/"+candidate).with(operations).with(csrf())).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/admin/categories/"+candidate).with(customer).with(csrf())).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/admin/categories/"+candidate).with(preAuth).with(csrf())).andExpect(status().isForbidden());
+        assertThat(jdbc.queryForObject("select count(*) from category where id=?",Integer.class,candidate)).isEqualTo(1);
+
+        mvc.perform(delete("/api/v1/admin/categories/"+candidate).with(admin).with(csrf()))
+                .andExpect(status().isOk()).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("{\"data\":{\"status\":\"DELETED\"}}"));
+        assertThat(jdbc.queryForObject("select count(*) from category where id=?",Integer.class,candidate)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from security_audit_event where user_id=? and event_type='CATEGORY_DELETED' and details->>'resource_id'=?",Integer.class,adminId,candidate.toString())).isEqualTo(1);
+        JsonNode refreshed=body(mvc.perform(get("/api/v1/admin/categories?q="+code).with(admin)).andExpect(status().isOk()).andReturn());
+        assertThat(refreshed.path("data")).isEmpty();
+        mvc.perform(delete("/api/v1/admin/categories/"+candidate).with(admin).with(csrf())).andExpect(status().isNotFound());
+    }
+
+    @Test void categoryDeleteNeverCascadesProductsOrChildCategories() throws Exception {
+        UUID adminId=UUID.randomUUID(); String suffix=actor.toString().replace("-","").substring(0,8);
+        jdbc.update("insert into app_user(id,email,password_hash,email_verified,full_name) values(?,?,?,true,?)",adminId,"admin-category-guard-"+suffix+"@example.com","$2a$10$7EqJtq98hPqEX7fNZaFWoO5G5hVj3J7L3DqY8H2yQW2Q0xYx8jQ7u","Admin category guard test");
+        jdbc.update("insert into user_role(user_id,role_code) values(?,?)",adminId,"ADMIN");
+        UUID parent=UUID.randomUUID(), child=UUID.randomUUID(), productId=UUID.randomUUID();
+        jdbc.update("insert into category(id,code,slug,name) values(?,?,?,?)",parent,"QAP"+suffix,"qa-parent-"+suffix,"QA parent");
+        jdbc.update("insert into category(id,code,slug,name,parent_id) values(?,?,?,?,?)",child,"QAC"+suffix,"qa-child-"+suffix,"QA child",parent);
+        UUID productCategory=UUID.randomUUID();
+        jdbc.update("insert into category(id,code,slug,name) values(?,?,?,?)",productCategory,"QAPRO"+suffix,"qa-product-cat-"+suffix,"QA product category");
+        jdbc.update("insert into product(id,slug,name,category_id,status) values(?,?,?,?,'ARCHIVED')",productId,"qa-product-"+suffix,"QA archived product",productCategory);
+        var admin=jwt().jwt(b->b.subject(adminId.toString()).claim("roles",List.of("ADMIN")).claim("admin_pre_auth",false));
+        String parentBody=mvc.perform(delete("/api/v1/admin/categories/"+parent).with(admin).with(csrf())).andExpect(status().isConflict()).andReturn().getResponse().getContentAsString();
+        assertThat(parentBody).contains("CATEGORY_DELETE_IN_USE");
+        String productBody=mvc.perform(delete("/api/v1/admin/categories/"+productCategory).with(admin).with(csrf())).andExpect(status().isConflict()).andReturn().getResponse().getContentAsString();
+        assertThat(productBody).contains("CATEGORY_DELETE_IN_USE");
+        assertThat(jdbc.queryForObject("select count(*) from category where id in (?,?)",Integer.class,parent,child)).isEqualTo(2);
+        assertThat(jdbc.queryForObject("select count(*) from product where id=? and category_id=?",Integer.class,productId,productCategory)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from security_audit_event where event_type='CATEGORY_DELETED' and details->>'resource_id' in (?,?)",Integer.class,parent.toString(),productCategory.toString())).isZero();
+    }
+
     @Test void attributesSupportsNullableSwatchAndPreservesRbac() throws Exception {
         UUID nullable=UUID.randomUUID(), colored=UUID.randomUUID(), empty=UUID.randomUUID();
         String suffix=actor.toString().replace("-","").substring(0,8);

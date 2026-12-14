@@ -27,6 +27,20 @@ public class AdminProductService {
     public Map<String,Object> createCategory(Jwt jwt, Map<String,Object> in, String c) { auth.requireCatalogWrite(jwt); UUID id=UUID.randomUUID(); UUID p=uuid(in,"parentId"); ensureParent(p); try { jdbc.update("insert into category(id,code,slug,name,parent_id,display_order) values(?,?,?,?,?,?)",id,text(in,"code"),text(in,"slug"),text(in,"name"),p,integer(in,"displayOrder",0)); audit(jwt,"CATEGORY_CREATED",id,c); return category(jwt,id); } catch(DataIntegrityViolationException e){ throw conflict("CATEGORY_DUPLICATE","Category code or slug already exists."); } }
     public Map<String,Object> updateCategory(Jwt jwt, UUID id, Map<String,Object> in, String c) { auth.requireCatalogWrite(jwt); UUID p=uuid(in,"parentId"); if(id.equals(p)||p!=null&&reaches(p,id)) throw conflict("CATEGORY_CYCLE","Category parent would create a cycle."); ensureParent(p); try { int n=jdbc.update("update category set code=?,slug=?,name=?,parent_id=?,display_order=? where id=?",text(in,"code"),text(in,"slug"),text(in,"name"),p,integer(in,"displayOrder",0),id); if(n==0) throw notFound("CATEGORY_NOT_FOUND"); audit(jwt,"CATEGORY_UPDATED",id,c); return category(jwt,id); } catch(DataIntegrityViolationException e){ throw conflict("CATEGORY_DUPLICATE","Category code or slug already exists."); } }
     public void archiveCategory(Jwt jwt, UUID id, String c) { auth.requireCatalogWrite(jwt); if(jdbc.queryForObject("select count(*) from product where category_id=? and status='PUBLISHED'",Integer.class,id)>0) throw conflict("CATEGORY_IN_USE","Published products still use this category."); if(jdbc.update("update category set status='ARCHIVED' where id=?",id)==0) throw notFound("CATEGORY_NOT_FOUND"); audit(jwt,"CATEGORY_ARCHIVED",id,c); }
+    public void deleteCategory(Jwt jwt, UUID id, String c) {
+        auth.requireCatalogDelete(jwt);
+        one("select id from category where id=? for update", id, "CATEGORY_NOT_FOUND");
+        if (exists("select exists(select 1 from product where category_id=?)", id)
+                || exists("select exists(select 1 from category where parent_id=?)", id)) {
+            throw conflict("CATEGORY_DELETE_IN_USE", "Danh mục đang có sản phẩm hoặc danh mục con. Hãy ngừng sử dụng danh mục để bảo toàn dữ liệu.");
+        }
+        try {
+            if (jdbc.update("delete from category where id=?", id) == 0) throw notFound("CATEGORY_NOT_FOUND");
+        } catch (DataIntegrityViolationException e) {
+            throw conflict("CATEGORY_DELETE_RESTRICTED", "Danh mục còn dữ liệu tham chiếu cần được bảo toàn; không có dữ liệu nào bị xóa dây chuyền.");
+        }
+        audit(jwt, "CATEGORY_DELETED", id, c);
+    }
 
     @Transactional(readOnly=true) public Map<String,Object> products(Jwt jwt,int page,int size,String search,String status,UUID categoryId){
         auth.requireCatalogRead(jwt); int s=Math.min(Math.max(size,1),100),p=Math.max(page,0); String q=search==null?"":search.strip(),st=status==null?"":status;

@@ -18,7 +18,9 @@ Successful responses use the existing `Envelope` wrapper. DTO fields are camelCa
 
 ## Categories
 
-`GET /api/v1/admin/categories?q=&search=&includeArchived=false`, `GET /api/v1/admin/categories/{id}`, `POST /api/v1/admin/categories`, `PUT /api/v1/admin/categories/{id}`, `POST /api/v1/admin/categories/{id}/reorder`, and `POST /api/v1/admin/categories/{id}/archive`.
+`GET /api/v1/admin/categories?q=&search=&includeArchived=false`, `GET /api/v1/admin/categories/{id}`, `POST /api/v1/admin/categories`, `PUT /api/v1/admin/categories/{id}`, `POST /api/v1/admin/categories/{id}/reorder`, `POST /api/v1/admin/categories/{id}/archive`, and `DELETE /api/v1/admin/categories/{id}`.
+
+Permanent category deletion is ADMIN-only (`admin:catalog:delete`). It is allowed only when the category has no products in any lifecycle state and no child categories. The service locks the category row, checks those references, and relies on database foreign keys as a final guard against other references and concurrent inserts. It never cascades product or business data. In-use or otherwise referenced categories return HTTP 409 (`CATEGORY_DELETE_IN_USE` or `CATEGORY_DELETE_RESTRICTED`); a successful delete returns `{ "status": "DELETED" }` and writes a `CATEGORY_DELETED` audit event with actor, category ID, timestamp, and request correlation ID.
 
 Requests use `{code, slug, name, parentId, displayOrder}`. Code and slug are unique; parent cycles and archiving a category referenced by a published product are rejected.
 

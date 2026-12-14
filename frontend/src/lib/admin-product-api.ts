@@ -123,6 +123,8 @@ export type PublishReadinessResponse = {
 };
 
 const ERROR_TEXT: Record<string, string> = {
+  CATEGORY_DELETE_IN_USE: "Không thể xóa danh mục đang có sản phẩm hoặc danh mục con. Hãy ngừng sử dụng danh mục để bảo toàn dữ liệu.",
+  CATEGORY_DELETE_RESTRICTED: "Danh mục còn dữ liệu tham chiếu cần được bảo toàn; không có dữ liệu nào bị xóa dây chuyền.",
   VERSION_CONFLICT: "Dữ liệu đã được người khác cập nhật hoặc đã lưu trữ (409). Vui lòng tải lại trước khi lưu.",
   PRICE_OVERLAP: "Khoảng thời gian hiệu lực giá bị chồng lấn với mức giá khác (409).",
   CATEGORY_CYCLE: "Không thể chọn danh mục cha tạo thành vòng lặp (409).",
@@ -241,6 +243,10 @@ export const adminProductApi = {
 
   archiveCategory(id: string) {
     return adminRequest<{ status: string }>(`/categories/${id}/archive`, { method: "POST" });
+  },
+
+  deleteCategory(id: string) {
+    return adminRequest<{ status: "DELETED" }>(`/categories/${id}`, { method: "DELETE" });
   },
 
   listAttributes() {

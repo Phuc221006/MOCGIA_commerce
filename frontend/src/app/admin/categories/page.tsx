@@ -39,8 +39,10 @@ function CategoriesBody({ session }: { session: AdminSessionContext }) {
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<AdminCategory | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminCategory | null>(null);
 
   const canEdit = session.permissions.includes("admin:catalog:write") || session.roles.includes("OPERATIONS");
+  const canDelete = session.permissions.includes("admin:catalog:delete");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -136,6 +138,21 @@ function CategoriesBody({ session }: { session: AdminSessionContext }) {
     }
   };
 
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setBusy(true);
+    try {
+      await adminProductApi.deleteCategory(deleteTarget.id);
+      push(`Đã xóa danh mục "${deleteTarget.name}".`, "success");
+      setDeleteTarget(null);
+      await load();
+    } catch (err) {
+      push(formatCatalogError(err, "Không thể xóa danh mục. Hãy kiểm tra sản phẩm, danh mục con hoặc dữ liệu đang tham chiếu."), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const nameById = new Map(items.map((c) => [c.id, c.name]));
 
   const columns: Column<AdminCategory>[] = [
@@ -153,6 +170,9 @@ function CategoriesBody({ session }: { session: AdminSessionContext }) {
             <button type="button" onClick={() => startEdit(r)} className="rounded border border-[#e5e2dc] px-2.5 py-1 text-xs hover:bg-stone-50">Sửa</button>
             {r.status === "ACTIVE" ? (
               <button type="button" onClick={() => setArchiveTarget(r)} className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-700 hover:bg-red-50">Lưu trữ</button>
+            ) : null}
+            {canDelete ? (
+              <button type="button" onClick={() => setDeleteTarget(r)} aria-label={`Xóa danh mục ${r.name}`} className="rounded border border-red-300 px-2.5 py-1 text-xs text-red-800 hover:bg-red-50">🗑 Xóa</button>
             ) : null}
           </div>
         ) : (
@@ -216,6 +236,16 @@ function CategoriesBody({ session }: { session: AdminSessionContext }) {
         onConfirm={() => void confirmArchive()}
         onCancel={() => setArchiveTarget(null)}
         busy={busy}
+      />
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Xóa danh mục vĩnh viễn"
+        message={`Xóa danh mục "${deleteTarget?.name}"? Chỉ danh mục không có sản phẩm, danh mục con hoặc dữ liệu tham chiếu mới được xóa.`}
+        confirmLabel="Xóa danh mục"
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => setDeleteTarget(null)}
+        busy={busy}
+        danger
       />
     </div>
   );
