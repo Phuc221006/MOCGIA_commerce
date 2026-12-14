@@ -73,6 +73,9 @@ class AdminPasswordProductionIntegrationTest {
         Cookie refresh = login.getResponse().getCookie("MG_ADMIN_REFRESH");
         assertThat(refresh).isNotNull();
         assertThat(refresh.getSecure()).isTrue();
+        // CSRF denials occur before the refresh service and must not consume or revoke the cookie.
+        mvc.perform(post("/api/v1/admin/auth/refresh").cookie(refresh)).andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/admin/auth/refresh").cookie(refresh)).andExpect(status().isForbidden());
         MvcResult renewed = mvc.perform(post("/api/v1/admin/auth/refresh").with(csrf()).cookie(refresh))
                 .andExpect(status().isOk()).andReturn();
         String nextAccess = json.readTree(renewed.getResponse().getContentAsString()).path("data").path("accessToken").asText();

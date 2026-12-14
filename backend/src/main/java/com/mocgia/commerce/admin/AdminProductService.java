@@ -12,15 +12,10 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Service
 @Transactional
 public class AdminProductService {
-    private static final Logger log=LoggerFactory.getLogger(AdminProductService.class);
     private final JdbcTemplate jdbc; private final AdminAuthorization auth; private final AdminMediaStorage storage; private final String mediaBase;
     public AdminProductService(JdbcTemplate jdbc, AdminAuthorization auth, AdminMediaStorage storage, @Value("${admin.media-public-base-url:http://127.0.0.1:8081/api/v1/admin/media/assets}") String mediaBase) { this.jdbc=jdbc; this.auth=auth; this.storage=storage; this.mediaBase=mediaBase; }
 
@@ -64,7 +59,6 @@ public class AdminProductService {
                 """,Boolean.class,id,id,id,id,id,id,id));
         if(hasBusinessData) throw conflict("PRODUCT_DELETE_HAS_HISTORY","Sản phẩm đã có đơn hàng, giỏ hàng, tồn kho, giao dịch kho, giá hoặc phiếu giữ hàng. Hãy ngừng bán để bảo toàn dữ liệu.");
         if(exists("select exists(select 1 from sku where product_id=?)",id)) throw conflict("PRODUCT_DELETE_HAS_SKUS","Sản phẩm đã có SKU và mã SKU được bảo vệ không thể xóa. Hãy ngừng bán sản phẩm.");
-        List<String> managedFiles=jdbc.queryForList("select url from product_media where product_id=?",String.class,id).stream().map(this::managedFilename).filter(Objects::nonNull).toList();
         try {
             jdbc.update("delete from product_media where product_id=?",id);
             jdbc.update("delete from product_attribute_assignment where product_id=?",id);
@@ -73,24 +67,7 @@ public class AdminProductService {
         } catch(DataIntegrityViolationException e) {
             throw conflict("PRODUCT_DELETE_RESTRICTED","Sản phẩm còn dữ liệu liên quan cần được bảo toàn. Hãy ngừng bán thay vì xóa.");
         }
-        cleanupManagedFilesAfterCommit(managedFiles);
         audit(jwt,"PRODUCT_DELETED",id,c);
-    }
-
-    private String managedFilename(String url){
-        String prefix=mediaBase.replaceAll("/+$","")+"/";
-        if(url==null||!url.startsWith(prefix))return null;
-        String filename=url.substring(prefix.length());
-        return filename.matches("[0-9a-f-]+\\.(jpeg|png|webp)")?filename:null;
-    }
-
-    private void cleanupManagedFilesAfterCommit(List<String> filenames){
-        if(filenames.isEmpty()||!TransactionSynchronizationManager.isSynchronizationActive())return;
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization(){
-            @Override public void afterCommit(){
-                for(String filename:filenames)try{storage.deleteManagedAsset(filename);}catch(RuntimeException e){log.warn("Could not remove managed media asset {} after product deletion",filename);}
-            }
-        });
     }
 
     @Transactional(readOnly=true) public List<Map<String,Object>> skus(Jwt jwt,UUID product){ auth.requireCatalogRead(jwt); return jdbc.queryForList("select id,product_id,sku_code,status,fulfillment_type,version,width_mm,depth_mm,height_mm,package_width_mm,package_depth_mm,package_height_mm,weight_grams,lead_time_min_days,lead_time_max_days,max_per_order from sku where product_id=? order by id",product).stream().map(this::dto).toList(); }

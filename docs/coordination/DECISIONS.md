@@ -442,14 +442,16 @@ These entries record task authorization, configuration and proposals separately.
 
 Product Owner approved a narrow amendment to `PO-DEC-ADM-05`:
 
-- `ADMIN` and `OPERATIONS` may create, update, publish and stop selling products. `admin:catalog:write` is available to both roles; pricing writes remain OPERATIONS-only.
+- `ADMIN` and `OPERATIONS` may create, update, publish and stop selling products, and may read/write product pricing through the product-management workflow. `admin:catalog:write` and `admin:pricing:write` are available to both roles.
 - Only `ADMIN` may permanently delete a product, and only while it is `DRAFT`, has no SKU and has no order/cart reference, reservation, inventory balance/transaction/adjustment, or price history.
 - SKU identity and price history remain immutable. Products with SKUs or business data must be stopped from selling. No business records are cascade-deleted.
 - Product deletion is transaction-guarded, checks database references, and records an append-only audit event. Rejected deletion returns a clear reason and recommends stopping sales.
 
 This amendment is limited to product management and does not approve SRS v1.0 or hard deletion of SKUs.
 
-Status: APPROVED FOR MG-017B FOUNDATION SCOPE ONLY. SRS v1.0 remains pending approval; other policies remain proposed or deferred.
+Product Owner final permission clarification (2026-12-14): ADMIN and OPERATIONS may read and write product pricing in the same product-management workflow. This does not grant unrelated inventory, staff, order, or audit permissions.
+
+Status: APPROVED FOR PRODUCT MANAGEMENT SCOPE ONLY. SRS v1.0 remains pending approval; other policies remain proposed or deferred.
 
 ### ADM-06 Dashboard RBAC - 2026-12-08
 

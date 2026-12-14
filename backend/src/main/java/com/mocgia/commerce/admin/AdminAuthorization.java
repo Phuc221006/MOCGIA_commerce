@@ -30,7 +30,7 @@ public final class AdminAuthorization {
     public void requireCatalogWrite(Jwt jwt) { requireFull(jwt, "ADMIN", "OPERATIONS"); }
     public void requireCatalogDelete(Jwt jwt) { requireFull(jwt, "ADMIN"); }
     public void requirePricingRead(Jwt jwt) { requireFull(jwt, "ADMIN", "OPERATIONS", "CUSTOMER_SERVICE"); }
-    public void requirePricingWrite(Jwt jwt) { requireFull(jwt, "OPERATIONS"); }
+    public void requirePricingWrite(Jwt jwt) { requireFull(jwt, "ADMIN", "OPERATIONS"); }
     public void requireInventoryRead(Jwt jwt) { requireFull(jwt, "ADMIN", "OPERATIONS", "WAREHOUSE"); }
     public void requireInventoryWrite(Jwt jwt) { requireFull(jwt, "WAREHOUSE"); }
     public void requireInventoryApprove(Jwt jwt) { requireFull(jwt, "ADMIN"); }

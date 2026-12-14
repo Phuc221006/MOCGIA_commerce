@@ -30,8 +30,9 @@ import org.springframework.mock.web.MockMultipartFile;
 @SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("local") @Transactional
 @EnabledIfEnvironmentVariable(named="MG_TEST_DB_URL",matches=".+")
 class AdminProductIntegrationTest {
-    @Autowired MockMvc mvc; @Autowired ObjectMapper json; @Autowired JdbcTemplate jdbc; @Autowired AdminProductService service;
+    @Autowired MockMvc mvc; @Autowired ObjectMapper json; @Autowired JdbcTemplate jdbc; @Autowired AdminProductService service; @Autowired AdminMediaStorage mediaStorage;
     UUID actor,category,product,sku;
+    final List<String> uploadedMediaFixtures=new ArrayList<>();
 
     @DynamicPropertySource static void database(DynamicPropertyRegistry r){
         r.add("spring.datasource.url",()->System.getenv("MG_TEST_DB_URL")); r.add("spring.datasource.username",()->System.getenv("MG_TEST_DB_USERNAME")); r.add("spring.datasource.password",()->System.getenv("MG_TEST_DB_PASSWORD"));
@@ -39,6 +40,8 @@ class AdminProductIntegrationTest {
     }
 
     @BeforeEach void fixture(){ actor=UUID.randomUUID(); category=UUID.randomUUID(); jdbc.update("insert into app_user(id,email,password_hash,email_verified,full_name) values(?,?,?,true,?)",actor,"mg018b-"+actor+"@example.com","$2a$10$7EqJtq98hPqEX7fNZaFWoO5G5hVj3J7L3DqY8H2yQW2Q0xYx8jQ7u","MG-018B Test"); jdbc.update("insert into user_role(user_id,role_code) values(?,?)",actor,"OPERATIONS"); }
+    @AfterEach void cleanupUploadedMediaFixtures(){ uploadedMediaFixtures.forEach(mediaStorage::deleteManagedAsset); uploadedMediaFixtures.clear(); }
+    private String trackUploadedMedia(JsonNode upload){ String url=upload.path("data").path("url").asText(); String filename=url.substring(url.lastIndexOf('/')+1); uploadedMediaFixtures.add(filename); return url; }
     @Test void attributesSupportsNullableSwatchAndPreservesRbac() throws Exception {
         UUID nullable=UUID.randomUUID(), colored=UUID.randomUUID(), empty=UUID.randomUUID();
         String suffix=actor.toString().replace("-","").substring(0,8);
@@ -67,7 +70,7 @@ class AdminProductIntegrationTest {
         Map<String,Object> metadata=new LinkedHashMap<>(Map.of("slug","mg018b-"+actor.toString().substring(0,8),"name","updated","categoryId",category.toString(),"version",version,"roomIds",List.of("living-room"),"styleIds",List.of("modern"),"warranty","24 months","careInstructions",List.of("Keep dry"),"requiredAttributeIds",List.of(attribute.toString())));
         JsonNode updated=body(mvc.perform(put("/api/v1/admin/products/"+product).with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(metadata))).andExpect(status().isOk()).andReturn()); assertThat(updated.path("data").path("roomIds").get(0).asText()).isEqualTo("living-room"); assertThat(updated.path("data").path("warranty").asText()).isEqualTo("24 months"); assertThat(updated.path("data").path("requiredAttributeIds").get(0).asText()).isEqualTo(attribute.toString());
         mvc.perform(put("/api/v1/admin/products/"+product).with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"slug\":\"mg018b-"+actor.toString().substring(0,8)+"\",\"name\":\"stale\",\"categoryId\":\""+category+"\",\"version\":"+version+"}" )).andExpect(status().isConflict());
-        byte[] png=Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="); JsonNode uploaded=body(mvc.perform(multipart("/api/v1/admin/products/"+product+"/media").file(new MockMultipartFile("file","x.png","image/png",png)).param("alt","test").with(req).with(csrf())).andExpect(status().isCreated()).andReturn()); String asset=uploaded.path("data").path("url").asText(); mvc.perform(get(URI.create(asset).getPath())).andExpect(status().isOk());
+        byte[] png=Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="); JsonNode uploaded=body(mvc.perform(multipart("/api/v1/admin/products/"+product+"/media").file(new MockMultipartFile("file","x.png","image/png",png)).param("alt","test").with(req).with(csrf())).andExpect(status().isCreated()).andReturn()); String asset=trackUploadedMedia(uploaded); mvc.perform(get(URI.create(asset).getPath())).andExpect(status().isOk());
         sku=UUID.randomUUID(); jdbc.update("insert into sku(id,product_id,sku_code,status,fulfillment_type,width_mm,depth_mm,height_mm,package_width_mm,package_depth_mm,package_height_mm,weight_grams) values(?,?,?,'ACTIVE','stock',1,1,1,1,1,1,1)",sku,product,"MG018B_"+actor.toString().substring(0,8).toUpperCase()); UUID warehouse=jdbc.queryForObject("select id from warehouse limit 1",UUID.class); jdbc.update("insert into inventory_balance(sku_id,warehouse_id,on_hand) values(?,?,1)",sku,warehouse); jdbc.update("insert into sku_price(id,sku_id,amount,effective_from) values(?,?,1000,now()-interval '1 minute')",UUID.randomUUID(),sku);
         mvc.perform(get("/api/v1/admin/products/"+product+"/publish-readiness").with(req)).andExpect(status().isOk()); mvc.perform(post("/api/v1/admin/products/"+product+"/publish").with(req).with(csrf())).andExpect(status().isOk());
         assertThat(jdbc.queryForObject("select count(*) from security_audit_event where user_id=? and event_type like 'PRODUCT_%'",Integer.class,actor)).isGreaterThan(0);
@@ -157,6 +160,78 @@ class AdminProductIntegrationTest {
         assertThat(jdbc.queryForObject("select count(*) from sku where id=?",Integer.class,sku)).isEqualTo(1);
         assertThat(jdbc.queryForObject("select count(*) from inventory_ledger where sku_id=?",Integer.class,sku)).isEqualTo(1);
     }
+
+    @Test void deletingOneDraftRetainsManagedMediaSharedByAnotherProduct() throws Exception {
+        UUID adminId=UUID.randomUUID(); String suffix=actor.toString().replace("-","").substring(0,8);
+        jdbc.update("insert into app_user(id,email,password_hash,email_verified,full_name) values(?,?,?,true,?)",adminId,"admin-media-"+suffix+"@example.com","$2a$10$7EqJtq98hPqEX7fNZaFWoO5G5hVj3J7L3DqY8H2yQW2Q0xYx8jQ7u","Admin media test");
+        jdbc.update("insert into user_role(user_id,role_code) values(?,?)",adminId,"ADMIN");
+        category=UUID.randomUUID(); jdbc.update("insert into category(id,code,slug,name) values(?,?,?,?)",category,"M"+suffix.toUpperCase(),"shared-media-"+suffix,"Shared media");
+        var admin=jwt().jwt(b->b.subject(adminId.toString()).claim("roles",List.of("ADMIN")).claim("admin_pre_auth",false));
+        JsonNode first=body(mvc.perform(post("/api/v1/admin/products").with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"slug\":\"shared-media-a-"+suffix+"\",\"name\":\"Shared media A\",\"categoryId\":\""+category+"\"}"))
+                .andExpect(status().isCreated()).andReturn());
+        UUID firstId=UUID.fromString(first.path("data").path("id").asText());
+        byte[] png=Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=");
+        JsonNode upload=body(mvc.perform(multipart("/api/v1/admin/products/"+firstId+"/media").file(new MockMultipartFile("file","shared.png","image/png",png)).param("alt","shared cover").with(admin).with(csrf()))
+                .andExpect(status().isCreated()).andReturn());
+        String sharedUrl=upload.path("data").path("url").asText(); String filename=sharedUrl.substring(sharedUrl.lastIndexOf('/')+1);
+        trackUploadedMedia(upload);
+        JsonNode second=body(mvc.perform(post("/api/v1/admin/products").with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"slug\":\"shared-media-b-"+suffix+"\",\"name\":\"Shared media B\",\"categoryId\":\""+category+"\"}"))
+                    .andExpect(status().isCreated()).andReturn());
+        UUID secondId=UUID.fromString(second.path("data").path("id").asText());
+        jdbc.update("insert into product_media(id,product_id,url,alt,width,height,display_order) values(?,?,?,'shared cover',1,1,0)",UUID.randomUUID(),secondId,sharedUrl);
+
+        mvc.perform(delete("/api/v1/admin/products/"+firstId).with(admin).with(csrf())).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("select count(*) from product_media where product_id=? and url=?",Integer.class,secondId,sharedUrl)).isEqualTo(1);
+        MvcResult retained=mvc.perform(get("/api/v1/admin/media/assets/"+filename)).andExpect(status().isOk()).andReturn();
+        assertThat(retained.getResponse().getContentAsByteArray()).containsExactly(png);
+    }
+
+    @Test void adminCanCreatePriceAndPublishProductWhileOtherRolesKeepTheirPricingLimits() throws Exception {
+        UUID adminId=UUID.randomUUID(); String suffix=actor.toString().replace("-","").substring(0,8);
+        jdbc.update("insert into app_user(id,email,password_hash,email_verified,full_name) values(?,?,?,true,?)",adminId,"admin-price-"+suffix+"@example.com","$2a$10$7EqJtq98hPqEX7fNZaFWoO5G5hVj3J7L3DqY8H2yQW2Q0xYx8jQ7u","Admin pricing test");
+        jdbc.update("insert into user_role(user_id,role_code) values(?,?)",adminId,"ADMIN");
+        category=UUID.randomUUID(); jdbc.update("insert into category(id,code,slug,name) values(?,?,?,?)",category,"R"+suffix.toUpperCase(),"admin-pricing-"+suffix,"Admin pricing");
+        var admin=jwt().jwt(b->b.subject(adminId.toString()).claim("roles",List.of("ADMIN")).claim("admin_pre_auth",false));
+        var operations=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("OPERATIONS")).claim("admin_pre_auth",false));
+        var warehouse=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("WAREHOUSE")).claim("admin_pre_auth",false));
+        JsonNode permissions=body(mvc.perform(get("/api/v1/admin/auth/permissions").with(admin)).andExpect(status().isOk()).andReturn());
+        assertThat(permissions.path("data").path("permissions").toString()).contains("admin:pricing:read","admin:pricing:write","admin:catalog:write","admin:catalog:delete");
+        JsonNode operationsPermissions=body(mvc.perform(get("/api/v1/admin/auth/permissions").with(operations)).andExpect(status().isOk()).andReturn());
+        assertThat(operationsPermissions.path("data").path("permissions").toString()).contains("admin:pricing:write").doesNotContain("admin:catalog:delete");
+        JsonNode created=body(mvc.perform(post("/api/v1/admin/products").with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"slug\":\"admin-pricing-"+suffix+"\",\"name\":\"Admin managed product\",\"categoryId\":\""+category+"\"}"))
+                .andExpect(status().isCreated()).andReturn());
+        product=UUID.fromString(created.path("data").path("id").asText());
+        String skuCode="ADM"+suffix.toUpperCase();
+        JsonNode createdSku=body(mvc.perform(post("/api/v1/admin/products/"+product+"/skus").with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"skuCode\":\""+skuCode+"\",\"fulfillmentType\":\"stock\",\"widthMm\":100,\"depthMm\":100,\"heightMm\":100,\"packageWidthMm\":110,\"packageDepthMm\":110,\"packageHeightMm\":110,\"weightGrams\":1000}"))
+                .andExpect(status().isOk()).andReturn());
+        sku=UUID.fromString(createdSku.path("data").path("id").asText());
+        mvc.perform(post("/api/v1/admin/skus/"+sku+"/activate").with(admin).with(csrf())).andExpect(status().isOk());
+        String priceRequest=json.writeValueAsString(Map.of("amount",18500000,"effectiveFrom",java.time.Instant.now().minusSeconds(60).toString()));
+        JsonNode price=body(mvc.perform(post("/api/v1/admin/skus/"+sku+"/prices").with(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(priceRequest)).andExpect(status().isOk()).andReturn());
+        assertThat(price.path("data").path("amount").decimalValue()).isEqualByComparingTo("18500000");
+        assertThat(body(mvc.perform(get("/api/v1/admin/skus/"+sku+"/prices").with(admin)).andExpect(status().isOk()).andReturn()).path("data").size()).isEqualTo(1);
+        mvc.perform(get("/api/v1/admin/skus/"+sku+"/prices").with(warehouse)).andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/admin/skus/"+sku+"/prices").with(warehouse).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(priceRequest)).andExpect(status().isForbidden());
+        JsonNode operationsSku=body(mvc.perform(post("/api/v1/admin/products/"+product+"/skus").with(operations).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"skuCode\":\"OPS"+suffix.toUpperCase()+"\",\"fulfillmentType\":\"stock\"}"))
+                .andExpect(status().isOk()).andReturn());
+        UUID operationsSkuId=UUID.fromString(operationsSku.path("data").path("id").asText());
+        mvc.perform(post("/api/v1/admin/skus/"+operationsSkuId+"/prices").with(operations).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(priceRequest)).andExpect(status().isOk());
+
+        byte[] png=Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=");
+        JsonNode media=body(mvc.perform(multipart("/api/v1/admin/products/"+product+"/media").file(new MockMultipartFile("file","admin.png","image/png",png)).param("alt","Admin product image").with(admin).with(csrf())).andExpect(status().isCreated()).andReturn());
+        trackUploadedMedia(media);
+        UUID warehouseId=jdbc.queryForObject("select id from warehouse where active and publicly_sellable limit 1",UUID.class);
+        jdbc.update("insert into inventory_balance(sku_id,warehouse_id,on_hand) values(?,?,2)",sku,warehouseId);
+        mvc.perform(post("/api/v1/admin/products/"+product+"/publish").with(admin).with(csrf())).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("select status from product where id=?",String.class,product)).isEqualTo("PUBLISHED");
+        assertThat(media.path("data").path("url").asText()).contains("/api/v1/admin/media/assets/");
+        assertThat(jdbc.queryForObject("select count(*) from security_audit_event where user_id=? and event_type='PRICE_CHANGED'",Integer.class,adminId)).isEqualTo(1);
+    }
     @Test void mediaCoverReorderAndSkuGroups() throws Exception {
         product=UUID.randomUUID(); sku=UUID.randomUUID();
         jdbc.update("insert into category(id,code,slug,name) values(?,?,?,?)",UUID.randomUUID(),"C"+actor.toString().substring(0,8).toUpperCase(),"c-"+actor.toString().substring(0,8),"Media test");
@@ -166,8 +241,8 @@ class AdminProductIntegrationTest {
         var req=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("OPERATIONS")).claim("admin_mfa",true).claim("admin_pre_auth",false));
         byte[] png=Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=");
         List<UUID> productIds=new ArrayList<>(), skuIds=new ArrayList<>();
-        for(int i=0;i<3;i++) productIds.add(UUID.fromString(body(mvc.perform(multipart("/api/v1/admin/products/"+product+"/media").file(new MockMultipartFile("file","x.png","image/png",png)).param("alt","product "+i).with(req).with(csrf())).andExpect(status().isCreated()).andReturn()).path("data").path("id").asText()));
-        for(int i=0;i<2;i++) skuIds.add(UUID.fromString(body(mvc.perform(multipart("/api/v1/admin/products/"+product+"/media").file(new MockMultipartFile("file","x.png","image/png",png)).param("alt","sku "+i).param("skuId",sku.toString()).with(req).with(csrf())).andExpect(status().isCreated()).andReturn()).path("data").path("id").asText()));
+        for(int i=0;i<3;i++){ JsonNode item=body(mvc.perform(multipart("/api/v1/admin/products/"+product+"/media").file(new MockMultipartFile("file","x.png","image/png",png)).param("alt","product "+i).with(req).with(csrf())).andExpect(status().isCreated()).andReturn()); trackUploadedMedia(item); productIds.add(UUID.fromString(item.path("data").path("id").asText())); }
+        for(int i=0;i<2;i++){ JsonNode item=body(mvc.perform(multipart("/api/v1/admin/products/"+product+"/media").file(new MockMultipartFile("file","x.png","image/png",png)).param("alt","sku "+i).param("skuId",sku.toString()).with(req).with(csrf())).andExpect(status().isCreated()).andReturn()); trackUploadedMedia(item); skuIds.add(UUID.fromString(item.path("data").path("id").asText())); }
         mvc.perform(post("/api/v1/admin/media/"+productIds.get(2)+"/cover").with(req).with(csrf())).andExpect(status().isOk());
         assertThat(jdbc.queryForObject("select display_order from product_media where id=?",Integer.class,productIds.get(2))).isZero();
         mvc.perform(post("/api/v1/admin/media/"+skuIds.get(1)+"/reorder").with(req).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"displayOrder\":0}")).andExpect(status().isOk());

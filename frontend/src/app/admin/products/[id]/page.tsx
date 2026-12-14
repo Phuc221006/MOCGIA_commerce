@@ -50,7 +50,7 @@ function ProductEditContent({ session }: { session: AdminSessionContext }) {
 
   const canEdit = session.permissions.includes("admin:catalog:write") || session.roles.includes("OPERATIONS");
   const canDelete = session.permissions.includes("admin:catalog:delete");
-  const canEditPricing = session.permissions.includes("admin:pricing:write") || session.roles.includes("OPERATIONS");
+  const canEditPricing = session.permissions.includes("admin:pricing:write");
   const canReadPricing =
     session.permissions.includes("admin:pricing:read") ||
     session.roles.includes("ADMIN") ||
