@@ -28,6 +28,7 @@ public class AdminAuthService {
     private final JwtEncoder jwt;
     private final MfaCrypto mfa;
     private final AdminAuthorization authorization;
+    private final Environment environment;
     private final String dummyHash;
     private final boolean adminMfaRequired;
 
@@ -35,7 +36,7 @@ public class AdminAuthService {
             MfaCrypto mfa, AdminAuthorization authorization, Environment environment,
             @Value("${auth.admin-mfa-required:true}") boolean configuredMfaRequired) {
         this.jdbc = jdbc; this.tokens = tokens; this.encoder = encoder; this.jwt = jwt; this.mfa = mfa;
-        this.authorization = authorization; this.dummyHash = encoder.encode(UUID.randomUUID().toString());
+        this.authorization = authorization; this.environment = environment; this.dummyHash = encoder.encode(UUID.randomUUID().toString());
         // PO-DEC-ADM-01 (MG-022C): password-only staff sessions are permitted in every profile.
         // The flag retains the optional MFA challenge flow for a future explicit activation.
         this.adminMfaRequired = configuredMfaRequired;
@@ -214,6 +215,34 @@ public class AdminAuthService {
     }
 
     public record QaStaff(String email, String fullName, String role, String password) {}
+
+    /** Interactive staging-only CLI path; never exposed as an HTTP endpoint. */
+    public AdminDtos.Staff provisionStagingWarehouse(String password, String allowedDatabase, String correlation) {
+        if (!environment.acceptsProfiles(org.springframework.core.env.Profiles.of("staging"))
+                || !environment.acceptsProfiles(org.springframework.core.env.Profiles.of("prod"))
+                || environment.acceptsProfiles(org.springframework.core.env.Profiles.of("local", "demo", "qa"))) {
+            throw new IllegalStateException("Warehouse provisioning is restricted to the staging CLI profile.");
+        }
+        String currentDatabase = jdbc.queryForObject("select current_database()", String.class);
+        if (allowedDatabase == null || !allowedDatabase.matches("[a-z][a-z0-9_]{2,62}")
+                || !allowedDatabase.equals(currentDatabase)) {
+            throw new IllegalStateException("Warehouse provisioning is restricted to the configured staging database.");
+        }
+        if (jdbc.queryForObject("select count(*) from app_user u join user_role r on r.user_id=u.id where r.role_code='ADMIN' and u.status='ACTIVE'", Integer.class) < 1) {
+            throw new IllegalStateException("An active ADMIN account must exist before staging staff provisioning.");
+        }
+        String email = "warehouse.qa@mocgia.local";
+        if (!jdbc.queryForList("select id from app_user where email_normalized=?", email).isEmpty()) {
+            throw new IllegalStateException("Refusing to alter an existing account: " + email);
+        }
+        tokens.validatePassword(password);
+        UUID id = UUID.randomUUID();
+        jdbc.update("insert into app_user(id,email,password_hash,full_name,email_verified) values (?,?,?,?,true)",
+                id, email, encoder.encode(password), "Staging Warehouse QA");
+        jdbc.update("insert into user_role(user_id,role_code) values (?, 'WAREHOUSE')", id);
+        audit(id, "STAFF_PROVISIONED", "SUCCESS", correlation, "{\"role\":\"WAREHOUSE\",\"source\":\"STAGING_CLI\"}");
+        return staff(id);
+    }
 
     @Transactional(readOnly = true)
     public List<AdminDtos.Staff> staff(Jwt jwtToken) { authorization.requireFull(jwtToken, "ADMIN"); return jdbc.query("select u.id,u.email,u.full_name,u.status,exists(select 1 from staff_mfa m where m.user_id=u.id and m.enabled) mfa_enabled from app_user u join user_role r on r.user_id=u.id where r.role_code in ('ADMIN','OPERATIONS','WAREHOUSE','CUSTOMER_SERVICE') order by u.email", (rs,n) -> staff(rs.getObject("id",UUID.class))); }
