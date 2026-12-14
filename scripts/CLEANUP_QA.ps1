@@ -361,6 +361,10 @@ try {
     Write-Host "Cleanup stopped during '$script:Stage'. Completed API mutations: $script:CompletedActions. $_" -ForegroundColor Red
     exit 1
 } finally {
+    try {
+        $refreshCookie = $script:WebSession.Cookies.GetCookies([Uri]$AdminApiBase) | Where-Object Name -eq 'MG_ADMIN_REFRESH' | Select-Object -First 1
+        if ($refreshCookie) { $null = Invoke-Api -Method POST -Path '/auth/logout' -SkipRefresh }
+    } catch { }
     $script:AccessToken = $null
     $script:PreAuthToken = $null
     $script:CsrfToken = $null
