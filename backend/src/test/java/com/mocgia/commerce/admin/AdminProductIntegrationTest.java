@@ -125,6 +125,54 @@ class AdminProductIntegrationTest {
         assertThat(publicAfterArchive.path("data").path("items").toString()).doesNotContain(product.toString());
     }
 
+    @Test void productStatusFiltersSearchAndPaginationReturnExpectedRows() throws Exception {
+        String suffix=actor.toString().replace("-","").substring(0,8);
+        var operations=jwt().jwt(b->b.subject(actor.toString()).claim("roles",List.of("OPERATIONS")).claim("admin_mfa",true).claim("admin_pre_auth",false));
+        JsonNode createdCategory=body(mvc.perform(post("/api/v1/admin/categories").with(operations).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\":\"F"+suffix.toUpperCase()+"\",\"slug\":\"filter-fixture-"+suffix+"\",\"name\":\"Filter fixture\"}"))
+                .andExpect(status().isCreated()).andReturn());
+        UUID filterCategory=UUID.fromString(createdCategory.path("data").path("id").asText());
+        int index=0;
+        for(String state:List.of("DRAFT","PUBLISHED","ARCHIVED","DRAFT")) {
+            UUID id=UUID.randomUUID(); String slug="filter-fixture-"+suffix+"-"+index++;
+            jdbc.update("insert into product(id,slug,name,category_id,status) values(?,?,?,?,'DRAFT')",id,slug,"Status filter fixture "+suffix,filterCategory);
+            if("PUBLISHED".equals(state)) {
+                UUID fixtureSku=UUID.randomUUID();
+                String skuCode="FILTER_"+suffix.toUpperCase()+"_"+index;
+                jdbc.update("insert into sku(id,product_id,sku_code,status,fulfillment_type,width_mm,depth_mm,height_mm,package_width_mm,package_depth_mm,package_height_mm,weight_grams) values(?,?,?,'ACTIVE','stock',1,1,1,1,1,1,1)",fixtureSku,id,skuCode);
+                UUID warehouse=jdbc.queryForObject("select id from warehouse where active and publicly_sellable order by id limit 1",UUID.class);
+                jdbc.update("insert into inventory_balance(sku_id,warehouse_id,on_hand) values(?,?,1)",fixtureSku,warehouse);
+                jdbc.update("insert into sku_price(id,sku_id,amount,effective_from) values(?,?,1000,now()-interval '1 minute')",UUID.randomUUID(),fixtureSku);
+                jdbc.update("update product set status='PUBLISHED' where id=?",id);
+            } else if("ARCHIVED".equals(state)) {
+                jdbc.update("update product set status='ARCHIVED' where id=?",id);
+            }
+        }
+        String q="filter-fixture-"+suffix;
+        assertProductFilterCount(operations,"NON_ARCHIVED",q,3);
+        assertProductFilterCount(operations,"ALL",q,4);
+        assertProductFilterCount(operations,"ARCHIVED",q,1);
+        assertProductFilterCount(operations,"DRAFT",q,2);
+        assertProductFilterCount(operations,"PUBLISHED",q,1);
+
+        JsonNode first=body(mvc.perform(get("/api/v1/admin/products?page=0&pageSize=2&q="+q+"&status=ALL").with(operations)).andExpect(status().isOk()).andReturn());
+        JsonNode second=body(mvc.perform(get("/api/v1/admin/products?page=1&pageSize=2&search="+q+"&status=ALL").with(operations)).andExpect(status().isOk()).andReturn());
+        assertThat(first.path("data").path("total").asInt()).isEqualTo(4);
+        assertThat(first.path("data").path("page").asInt()).isZero();
+        assertThat(first.path("data").path("pageSize").asInt()).isEqualTo(2);
+        assertThat(first.path("data").path("totalPages").asInt()).isEqualTo(2);
+        assertThat(first.path("data").path("items").size()).isEqualTo(2);
+        assertThat(second.path("data").path("items").size()).isEqualTo(2);
+        Set<String> firstIds=new HashSet<>(); first.path("data").path("items").forEach(item->firstIds.add(item.path("id").asText()));
+        second.path("data").path("items").forEach(item->assertThat(firstIds).doesNotContain(item.path("id").asText()));
+    }
+
+    private void assertProductFilterCount(org.springframework.test.web.servlet.request.RequestPostProcessor staff,String status,String q,int expected) throws Exception {
+        JsonNode response=body(mvc.perform(get("/api/v1/admin/products?page=0&pageSize=20&q="+q+"&status="+status).with(staff)).andExpect(status().isOk()).andReturn());
+        assertThat(response.path("data").path("total").asInt()).as("status filter %s",status).isEqualTo(expected);
+        assertThat(response.path("data").path("items").size()).isEqualTo(expected);
+    }
+
     @Test void adminCanManageAndDeleteEligibleDraftWhileOperationsCannotDelete() throws Exception {
         UUID adminId=UUID.randomUUID();
         String suffix=actor.toString().replace("-","").substring(0,8);
