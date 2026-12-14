@@ -62,6 +62,11 @@ export class AdminApiError extends Error {
 const configuredBase = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8081";
 
 function apiRoot(): string {
+  if (typeof window === "undefined") {
+    const internal = process.env.API_INTERNAL_BASE_URL;
+    return `${(internal || configuredBase).replace(/\/$/, "")}/api/v1`;
+  }
+  if (configuredBase === "same-origin") return `${window.location.origin}/api/v1`;
   if (typeof window !== "undefined") {
     try {
       const parsed = new URL(configuredBase);

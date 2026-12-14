@@ -17,6 +17,11 @@ export function queryString(params: SearchParams) { const query = new URLSearchP
 export function formatMoney(money: Money) { return `${money.amount.replace(/\B(?=(\d{3})+(?!\d))/g, ".")} ${money.currency === "VND" ? "₫" : money.currency}`; }
 const configuredCatalogBase = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8081";
 function catalogApiBase(): string {
+  if (typeof window === "undefined") {
+    const internal = process.env.API_INTERNAL_BASE_URL;
+    return `${(internal || configuredCatalogBase).replace(/\/$/, "")}/api/v1`;
+  }
+  if (configuredCatalogBase === "same-origin") return `${window.location.origin}/api/v1`;
   if (typeof window !== "undefined") {
     try {
       const parsed = new URL(configuredCatalogBase);

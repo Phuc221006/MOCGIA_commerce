@@ -1,0 +1,7 @@
+target/
+.coordination/
+.env
+.env.*
+*.log
+src/test/
+.git/
