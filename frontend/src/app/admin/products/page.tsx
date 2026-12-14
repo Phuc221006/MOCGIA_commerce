@@ -38,7 +38,7 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
   const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [q, setQ] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState("NON_ARCHIVED");
   const [page, setPage] = useState(1); // UI 1-based; API is 0-based
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -199,23 +199,36 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
       />
 
       {data ? (
-        <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-lg border border-[#e5e2dc] bg-white p-3">
-            <div className="text-xs text-[#71717a]">Tổng số</div>
-            <div className="text-lg font-bold">{data.counts?.total ?? data.totalItems}</div>
-          </div>
-          <div className="rounded-lg border border-[#e5e2dc] bg-white p-3">
-            <div className="text-xs text-[#71717a]">PUBLISHED</div>
-            <div className="text-lg font-bold text-emerald-700">{data.counts?.published ?? 0}</div>
-          </div>
-          <div className="rounded-lg border border-[#e5e2dc] bg-white p-3">
-            <div className="text-xs text-[#71717a]">DRAFT</div>
-            <div className="text-lg font-bold text-stone-700">{data.counts?.draft ?? 0}</div>
-          </div>
-          <div className="rounded-lg border border-[#e5e2dc] bg-white p-3">
-            <div className="text-xs text-[#71717a]">ARCHIVED</div>
-            <div className="text-lg font-bold text-red-700">{data.counts?.archived ?? 0}</div>
-          </div>
+        <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4" role="group" aria-label="Lọc sản phẩm theo trạng thái">
+          {(
+            [
+              { key: "ALL", label: "Tất cả", count: data.counts?.total ?? data.totalItems, textClass: "text-[#18181b]" },
+              { key: "PUBLISHED", label: "Đang hoạt động", count: data.counts?.published ?? 0, textClass: "text-emerald-700" },
+              { key: "DRAFT", label: "Nháp", count: data.counts?.draft ?? 0, textClass: "text-stone-700" },
+              { key: "ARCHIVED", label: "Lưu trữ", count: data.counts?.archived ?? 0, textClass: "text-red-700" },
+            ] as const
+          ).map((card) => {
+            const selected = status === card.key;
+            return (
+              <button
+                key={card.key}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => {
+                  setStatus(selected ? "NON_ARCHIVED" : card.key);
+                  setPage(1);
+                }}
+                className={`cursor-pointer rounded-lg border p-3 text-left transition-all duration-150 ${
+                  selected
+                    ? "border-[#7c4d2b] bg-[#faf5f0] ring-2 ring-[#7c4d2b]/20"
+                    : "border-[#e5e2dc] bg-white hover:border-[#7c4d2b]/50 hover:bg-[#faf8f5]"
+                }`}
+              >
+                <div className="text-xs font-medium text-[#71717a]">{card.label}</div>
+                <div className={`text-lg font-bold ${card.textClass}`}>{card.count}</div>
+              </button>
+            );
+          })}
         </div>
       ) : null}
 
@@ -228,10 +241,11 @@ function ProductListBody({ session }: { session: AdminSessionContext }) {
           ))}
         </select>
         <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Lọc trạng thái" className="rounded-md border border-[#e5e2dc] bg-white px-3 py-2 text-sm">
-          <option value="">Tất cả trạng thái</option>
-          <option value="PUBLISHED">PUBLISHED</option>
-          <option value="DRAFT">DRAFT</option>
-          <option value="ARCHIVED">ARCHIVED</option>
+          <option value="NON_ARCHIVED">Mặc định (Ẩn lưu trữ)</option>
+          <option value="ALL">Tất cả trạng thái</option>
+          <option value="PUBLISHED">Đang hoạt động (PUBLISHED)</option>
+          <option value="DRAFT">Nháp (DRAFT)</option>
+          <option value="ARCHIVED">Lưu trữ (ARCHIVED)</option>
         </select>
       </FilterBar>
 
